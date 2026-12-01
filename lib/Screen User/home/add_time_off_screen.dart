@@ -191,6 +191,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
   // ── Submit ────────────────────────────────────────────────────────────────
 
   void _submitForm() async {
+    if (_isLoading) return;
     if (!_formKey.currentState!.validate()) return;
     if (_selectedJenis == null) {
       _snack('Pilih jenis izin', err: true);

@@ -57,6 +57,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
   String? _currentUserId;
   String? _currentUserName;
   String? _selectedStatus;
+  String? _selectedJenisIzin;
   String? _selectedUserId;
   String? _selectedDepartment;
 
@@ -78,6 +79,16 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
           ..sort();
 
     return ['Semua Departemen', ...departments];
+  }
+
+  List<String> get _jenisIzinOptions {
+    final values = _sourceTimeOffs
+        .map((item) => item.jenisTimeOff.trim())
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return values;
   }
 
   /// Identitas dan kuota tetap berasal dari API karyawan, sedangkan jumlah
@@ -282,6 +293,10 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
       setState(() {
         _sourceTimeOffs =
             (futures[0] as ApiResponse<List<AdminTimeOffData>>).data ?? [];
+        if (_selectedJenisIzin != null &&
+            !_jenisIzinOptions.contains(_selectedJenisIzin)) {
+          _selectedJenisIzin = null;
+        }
         _syncPeriodTimeOffs();
         _users = (futures[1] as ApiResponse<List<UserWithTimeOffs>>).data ?? [];
         _calculateDepartmentStats();
@@ -593,6 +608,14 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
             )
             .toList();
       }
+    }
+
+    if (_selectedJenisIzin != null) {
+      f = f
+          .where((i) =>
+              i.jenisTimeOff.trim().toLowerCase() ==
+              _selectedJenisIzin!.toLowerCase())
+          .toList();
     }
 
     if (_selectedUserId != null) {
@@ -2132,12 +2155,16 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
         if (isWide) ...[
           _buildStatusFilter(),
           const SizedBox(height: 8),
+          _buildJenisIzinFilter(),
+          const SizedBox(height: 8),
           _buildDepartmentFilter(),
           const SizedBox(height: 8),
           _buildWorkPeriodFilter(), // ← ganti _buildTimeRangeFilter()
           const SizedBox(height: 8),
           _buildUserFilter(),
-        ] else
+        ] else ...[
+          _buildJenisIzinFilter(),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(child: _buildStatusFilter()),
@@ -2145,6 +2172,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
               Expanded(child: _buildDepartmentFilter()),
             ],
           ),
+        ],
       ],
     ),
   );
@@ -2186,6 +2214,41 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
           _selectedStatus = v;
           _applyFilters();
         });
+      },
+    );
+  }
+
+  Widget _buildJenisIzinFilter() {
+    final options = _jenisIzinOptions;
+    final selected = options.contains(_selectedJenisIzin)
+        ? _selectedJenisIzin
+        : null;
+    return DropdownButtonFormField<String?>(
+      value: selected,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: 'Jenis Izin',
+        labelStyle: TextStyle(fontSize: _fs(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        isDense: true,
+      ),
+      style: TextStyle(fontSize: _fs(13), color: Colors.black),
+      items: [
+        const DropdownMenuItem<String?>(
+          value: null,
+          child: Text('Semua Jenis Izin'),
+        ),
+        ...options.map(
+          (jenis) => DropdownMenuItem<String?>(
+            value: jenis,
+            child: Text(jenis, overflow: TextOverflow.ellipsis),
+          ),
+        ),
+      ],
+      onChanged: (value) {
+        setState(() => _selectedJenisIzin = value);
+        _applyFilters();
       },
     );
   }
@@ -3652,6 +3715,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
             onPressed: () {
               setState(() {
                 _selectedStatus = null;
+                _selectedJenisIzin = null;
                 _selectedUserId = null;
                 _selectedDepartment = null;
                 _searchController.clear();

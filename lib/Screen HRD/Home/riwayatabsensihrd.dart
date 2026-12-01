@@ -1892,7 +1892,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
       for (final user in users.values) {
         final perPeriod = <AttendancePeriodCount>[];
         for (final period in selected) {
-          var work = 0, present = 0, sick = 0, permit = 0, absent = 0;
+          var work = 0, present = 0, late = 0, sick = 0, permit = 0, absent = 0;
           var date = _onlyDate(period.tanggalMulai);
           final end = _onlyDate(period.tanggalSelesai);
           while (!date.isAfter(end) && !date.isAfter(today)) {
@@ -1908,6 +1908,13 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
               final status = (record?.checkInStatus ?? '').toLowerCase();
               if (record?.checkInTime != null) {
                 present++;
+                final displayStatus = record!.displayStatus.toLowerCase();
+                if (status.contains('terlambat') ||
+                    status == 'late' ||
+                    status == 'very_late' ||
+                    displayStatus.contains('terlambat')) {
+                  late++;
+                }
               } else if (approved.contains('sakit') ||
                   status.contains('sakit')) {
                 sick++;
@@ -1924,7 +1931,15 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
             date = date.add(const Duration(days: 1));
           }
           perPeriod.add(
-            AttendancePeriodCount(period, work, present, sick, permit, absent),
+            AttendancePeriodCount(
+              period,
+              work,
+              present,
+              late,
+              sick,
+              permit,
+              absent,
+            ),
           );
         }
         recap.add(
