@@ -73,10 +73,8 @@ class _FamilyInfoScreenState extends State<FamilyInfoScreen> {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => AddFamilyMemberScreen(
-          userId: widget.userId,
-          memberToEdit: member,
-        ),
+        builder: (context) =>
+            AddFamilyMemberScreen(userId: widget.userId, memberToEdit: member),
       ),
     );
 
@@ -149,8 +147,12 @@ class _FamilyInfoScreenState extends State<FamilyInfoScreen> {
   Widget _buildFamilyMemberCard(FamilyMember member) {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFD8E9FA)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -158,7 +160,7 @@ class _FamilyInfoScreenState extends State<FamilyInfoScreen> {
           children: [
             CircleAvatar(
               radius: 28,
-              backgroundColor: const Color(0xFF007AFF).withOpacity(0.1),
+              backgroundColor: const Color(0xFFEAF4FF),
               child: Text(
                 member.name.isNotEmpty
                     ? member.name
@@ -168,7 +170,7 @@ class _FamilyInfoScreenState extends State<FamilyInfoScreen> {
                           .join()
                     : '-',
                 style: const TextStyle(
-                  color: Color(0xFF007AFF),
+                  color: Color(0xFF1769AA),
                   fontWeight: FontWeight.w600,
                   fontSize: 18,
                 ),
@@ -183,7 +185,8 @@ class _FamilyInfoScreenState extends State<FamilyInfoScreen> {
                     member.name,
                     style: const TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF142A44),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -279,11 +282,11 @@ class _FamilyInfoScreenState extends State<FamilyInfoScreen> {
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: Color(0xFF007AFF),
+          backgroundColor: const Color(0xFF1769AA),
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
       ),
@@ -315,14 +318,14 @@ class _FamilyInfoScreenState extends State<FamilyInfoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Text(
           'Informasi Keluarga',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: const Color(0xFF142A44),
             letterSpacing: 0.3,
           ),
         ),
@@ -330,12 +333,12 @@ class _FamilyInfoScreenState extends State<FamilyInfoScreen> {
         elevation: 0,
         backgroundColor: Colors.white,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
+          icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF1769AA)),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: Colors.black87),
+            icon: const Icon(Icons.refresh, color: Color(0xFF1769AA)),
             onPressed: _loadFamilyMembers,
           ),
         ],
@@ -355,7 +358,7 @@ class _FamilyInfoScreenState extends State<FamilyInfoScreen> {
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
+                          colors: [Color(0xFF1769AA), Color(0xFF142A44)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -474,7 +477,8 @@ class _FamilyInfoScreenState extends State<FamilyInfoScreen> {
                     else
                       ...List.generate(
                         _familyMembers.length,
-                        (index) => _buildFamilyMemberCard(_familyMembers[index]),
+                        (index) =>
+                            _buildFamilyMemberCard(_familyMembers[index]),
                       ),
 
                     _buildAddMemberButton(),

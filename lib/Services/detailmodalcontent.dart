@@ -2,7 +2,6 @@
 // ignore_for_file: library_private_types_in_public_api, use_build_context_synchronously, deprecated_member_use
 
 import 'dart:io' show File;
-import 'dart:typed_data';
 
 import 'package:absensikaryawan/Screen%20admin/service/web_preview.dart';
 import 'package:absensikaryawan/Services/reimbursementmodel.dart';
@@ -431,7 +430,7 @@ class _DetailModalContentState extends State<DetailModalContent> {
                     maxScale: 5,
                     child: Center(
                       child: Image.memory(
-                        Uint8List.fromList(attachment.bytes),
+                        attachment.bytes,
                         fit: BoxFit.contain,
                         errorBuilder: (_, __, ___) => const Padding(
                           padding: EdgeInsets.all(28),
@@ -464,7 +463,12 @@ class _DetailModalContentState extends State<DetailModalContent> {
       builder: (context, scrollController) {
         return SingleChildScrollView(
           controller: scrollController,
-          padding: EdgeInsets.all(widget.getResponsivePadding(context, 24)),
+          padding: EdgeInsets.fromLTRB(
+            widget.getResponsivePadding(context, 20),
+            12,
+            widget.getResponsivePadding(context, 20),
+            widget.getResponsivePadding(context, 28),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -474,7 +478,7 @@ class _DetailModalContentState extends State<DetailModalContent> {
                   height: 5,
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: Colors.grey[400],
+                    color: const Color(0xFFB6CCE0),
                     borderRadius: BorderRadius.circular(5),
                   ),
                 ),
@@ -568,7 +572,7 @@ class _DetailModalContentState extends State<DetailModalContent> {
                   _buildPaymentProofPreview(_detailItem!),
                   const SizedBox(height: 20),
                 ],
-                const Divider(),
+                const Divider(color: Color(0xFFD8E9FA)),
                 widget.buildDetailRow('Kategori', _detailItem!.category),
                 widget.buildDetailRow('Tanggal', _detailItem!.formattedDate),
                 widget.buildDetailRow('Jumlah', _detailItem!.formattedAmount),
@@ -653,36 +657,57 @@ class _DetailModalContentState extends State<DetailModalContent> {
   }
 
   Widget _buildHeader(ReimbursementData item) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Flexible(
-          child: Text(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.receipt_long_rounded, color: Colors.white, size: 28),
+          const SizedBox(height: 14),
+          Text(
             item.title,
             style: TextStyle(
-              fontSize: widget.getResponsiveFontSize(context, 18),
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF1E293B),
+              fontSize: widget.getResponsiveFontSize(context, 19),
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
             ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: item.statusColorValue.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text(
-            item.statusLabel,
+          const SizedBox(height: 8),
+          Text(
+            item.formattedAmount,
             style: TextStyle(
-              fontSize: widget.getResponsiveFontSize(context, 14),
-              fontWeight: FontWeight.w600,
-              color: item.statusColorValue,
+              fontSize: widget.getResponsiveFontSize(context, 24),
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
             ),
           ),
-        ),
-      ],
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              item.statusLabel,
+              style: TextStyle(
+                fontSize: widget.getResponsiveFontSize(context, 12),
+                fontWeight: FontWeight.w700,
+                color: item.statusColorValue,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -782,7 +807,8 @@ class _DetailModalContentState extends State<DetailModalContent> {
         Padding(
           padding: const EdgeInsets.all(6),
           child: Image.memory(
-            Uint8List.fromList(attachment.bytes),
+            attachment.bytes,
+            cacheWidth: 1200,
             fit: BoxFit.contain,
             errorBuilder: (_, __, ___) =>
                 const Center(child: Text('Gambar tidak dapat ditampilkan.')),
@@ -964,7 +990,8 @@ class _DetailModalContentState extends State<DetailModalContent> {
         Padding(
           padding: const EdgeInsets.all(6),
           child: Image.memory(
-            Uint8List.fromList(attachment.bytes),
+            attachment.bytes,
+            cacheWidth: 1200,
             fit: BoxFit.contain,
             errorBuilder: (_, __, ___) => const Center(
               child: Text('Gambar bukti transfer tidak dapat ditampilkan.'),
@@ -1108,7 +1135,8 @@ class _DetailModalContentState extends State<DetailModalContent> {
         Padding(
           padding: const EdgeInsets.all(6),
           child: Image.memory(
-            Uint8List.fromList(attachment.bytes),
+            attachment.bytes,
+            cacheWidth: 1200,
             fit: BoxFit.contain,
             errorBuilder: (_, __, ___) =>
                 const Center(child: Text('Gambar tidak dapat ditampilkan.')),

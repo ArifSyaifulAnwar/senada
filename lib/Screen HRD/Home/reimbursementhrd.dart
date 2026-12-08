@@ -316,7 +316,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF3B82F6),
+        backgroundColor: const Color(0xFF1769AA),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
@@ -370,9 +370,15 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
     );
     final paid = data.where((item) => hasStatus(item, 'paid'));
     final rejected = data.where((item) => hasStatus(item, 'rejected'));
-    final approvedAmount = approved.fold<double>(0, (sum, item) => sum + item.amount);
+    final approvedAmount = approved.fold<double>(
+      0,
+      (sum, item) => sum + item.amount,
+    );
     final paidAmount = paid.fold<double>(0, (sum, item) => sum + item.amount);
-    final pendingAmount = pending.fold<double>(0, (sum, item) => sum + item.amount);
+    final pendingAmount = pending.fold<double>(
+      0,
+      (sum, item) => sum + item.amount,
+    );
 
     return AdminReimbursementStatistics(
       totalSubmissions: data.length,
@@ -437,7 +443,8 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
         return item.title.toLowerCase().contains(searchKeyword) ||
             item.category.toLowerCase().contains(searchKeyword) ||
             item.userName.toLowerCase().contains(searchKeyword) ||
-            (item.description?.toLowerCase().contains(searchKeyword) ?? false) ||
+            (item.description?.toLowerCase().contains(searchKeyword) ??
+                false) ||
             (item.financeTargetUserName?.toLowerCase().contains(
                   searchKeyword,
                 ) ??
@@ -552,7 +559,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
     final isWeb = _isReimbursementWebLayout(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: _buildAppBar(isWeb),
       body: _isLoading
           ? const Center(
@@ -561,7 +568,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                 children: [
                   CircularProgressIndicator(
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      Color(0xFF6366F1),
+                      Color(0xFF1769AA),
                     ),
                   ),
                   SizedBox(height: 16),
@@ -588,12 +595,12 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: const Color(0xFF6366F1).withOpacity(0.10),
+              color: const Color(0xFF1769AA).withOpacity(0.10),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
               Icons.receipt_long,
-              color: Color(0xFF6366F1),
+              color: Color(0xFF1769AA),
               size: 20,
             ),
           ),
@@ -647,9 +654,9 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
           ? null
           : TabBar(
               controller: _tabController,
-              labelColor: const Color(0xFF6366F1),
+              labelColor: const Color(0xFF1769AA),
               unselectedLabelColor: Colors.grey,
-              indicatorColor: const Color(0xFF6366F1),
+              indicatorColor: const Color(0xFF1769AA),
               indicatorWeight: 3,
               isScrollable: true,
               tabs: const [
@@ -723,12 +730,12 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                     ),
                     decoration: BoxDecoration(
                       color: selected
-                          ? const Color(0xFF6366F1).withOpacity(0.08)
+                          ? const Color(0xFF1769AA).withOpacity(0.08)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(10),
                       border: selected
                           ? Border.all(
-                              color: const Color(0xFF6366F1).withOpacity(0.20),
+                              color: const Color(0xFF1769AA).withOpacity(0.20),
                             )
                           : null,
                     ),
@@ -738,7 +745,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                           tab.icon,
                           size: 17,
                           color: selected
-                              ? const Color(0xFF6366F1)
+                              ? const Color(0xFF1769AA)
                               : Colors.grey[500],
                         ),
                         const SizedBox(width: 10),
@@ -750,7 +757,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                                 ? FontWeight.w600
                                 : FontWeight.normal,
                             color: selected
-                                ? const Color(0xFF6366F1)
+                                ? const Color(0xFF1769AA)
                                 : Colors.grey[600],
                           ),
                         ),
@@ -805,7 +812,9 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
     final userIds = periodData.map((item) => item.userId).toSet();
 
     return userIds.map((userId) {
-      final records = periodData.where((item) => item.userId == userId).toList();
+      final records = periodData
+          .where((item) => item.userId == userId)
+          .toList();
       final knownUser = previousById[userId];
       final employee = employeesById[userId];
       final first = records.first;
@@ -833,7 +842,11 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
         name: employee?.name ?? knownUser?.name ?? first.userName,
         department: employee?.department ?? knownUser?.department ?? '-',
         mail: employee?.email ?? knownUser?.mail ?? first.userEmail,
-        jobs: employee?.jobs ?? employee?.jobPosition ?? knownUser?.jobs ?? first.userJob,
+        jobs:
+            employee?.jobs ??
+            employee?.jobPosition ??
+            knownUser?.jobs ??
+            first.userJob,
         totalReimbursements: records.length,
         pendingCount: pending,
         approvedCount: approved,
@@ -865,7 +878,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1F2937),
+            color: Color(0xFF142A44),
           ),
         ),
         const SizedBox(height: 8),
@@ -961,16 +974,16 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+          colors: [Color(0xFF1769AA), Color(0xFF142A44)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withOpacity(0.30),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: const Color(0xFF1769AA).withOpacity(0.16),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -1117,11 +1130,11 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                     prefixIcon: const Icon(Icons.search),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                      borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                      borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                     ),
                     filled: true,
                     fillColor: const Color(0xFFF9FAFB),
@@ -1166,7 +1179,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            color: const Color(0xFFF8FAFC),
+            color: const Color(0xFFF5F9FF),
             child: Row(
               children: [
                 Expanded(
@@ -1175,7 +1188,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                     style: TextStyle(
                       fontSize: _getResponsiveFontSize(context, 16),
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1F2937),
+                      color: const Color(0xFF142A44),
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1186,14 +1199,14 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6366F1).withOpacity(0.08),
+                    color: const Color(0xFF1769AA).withOpacity(0.08),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     '${_filteredReimbursements.length} data',
                     style: TextStyle(
                       fontSize: _getResponsiveFontSize(context, 12),
-                      color: const Color(0xFF6366F1),
+                      color: const Color(0xFF1769AA),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1263,9 +1276,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
   Widget _buildReportsTab() {
     final totalNominal = _calculateTotalReimbursementAmount();
     final periodData = _periodReimbursements;
-    final average = periodData.isEmpty
-        ? 0.0
-        : totalNominal / periodData.length;
+    final average = periodData.isEmpty ? 0.0 : totalNominal / periodData.length;
     final approvalRate = _calculateApprovalRate();
 
     return RefreshIndicator(
@@ -1281,7 +1292,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
               style: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 18),
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF142A44),
               ),
             ),
             const SizedBox(height: 6),
@@ -1318,7 +1329,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                       'Rata-rata per pengajuan',
                       _formatCurrency(average),
                       Icons.insights,
-                      const Color(0xFF6366F1),
+                      const Color(0xFF1769AA),
                     ),
                     _buildReportMetricCard(
                       'Tingkat persetujuan',
@@ -1339,7 +1350,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                   subtitle:
                       'Analisis bulanan, kategori, departemen, dan karyawan.',
                   icon: Icons.assessment,
-                  color: const Color(0xFF6366F1),
+                  color: const Color(0xFF1769AA),
                   buttonLabel: 'Buka Laporan',
                   onTap: _showReimbursementReport,
                 );
@@ -1348,7 +1359,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                   subtitle:
                       'Pantau penggunaan anggaran serta peringatan biaya.',
                   icon: Icons.account_balance_wallet,
-                  color: const Color(0xFF8B5CF6),
+                  color: const Color(0xFF0E4C82),
                   buttonLabel: 'Lihat Anggaran',
                   onTap: _showBudgetOverview,
                 );
@@ -1387,7 +1398,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Row(
         children: [
@@ -1410,7 +1421,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 18),
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF142A44),
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1470,7 +1481,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
             style: TextStyle(
               fontSize: _getResponsiveFontSize(context, 16),
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
           ),
           const SizedBox(height: 6),
@@ -1522,7 +1533,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
               style: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 20),
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF142A44),
               ),
             ),
             const SizedBox(height: 8),
@@ -1549,7 +1560,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                   icon: const Icon(Icons.refresh),
                   label: const Text('Coba Lagi'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6366F1),
+                    backgroundColor: const Color(0xFF1769AA),
                     foregroundColor: Colors.white,
                   ),
                 ),
@@ -1579,7 +1590,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
               style: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 18),
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF142A44),
               ),
             ),
             TextButton.icon(
@@ -1589,7 +1600,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
               icon: const Icon(Icons.assessment, size: 16),
               label: const Text('Lihat Laporan'),
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF6366F1),
+                foregroundColor: const Color(0xFF1769AA),
               ),
             ),
           ],
@@ -1611,7 +1622,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                   title: 'Total Pengajuan',
                   value: stats.totalSubmissions.toString(),
                   icon: Icons.receipt_long,
-                  color: const Color(0xFF6366F1),
+                  color: const Color(0xFF1769AA),
                   trend: _calculateTrend('total'),
                   onTap: () => _navigateToReimbursementsWithFilter('all'),
                 ),
@@ -1666,7 +1677,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -1680,7 +1691,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
         children: [
           Row(
             children: [
-              const Icon(Icons.insights, color: Color(0xFF6366F1), size: 20),
+              const Icon(Icons.insights, color: Color(0xFF1769AA), size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1688,7 +1699,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 16),
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF142A44),
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1762,7 +1773,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
               style: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 14),
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF142A44),
               ),
               textAlign: TextAlign.right,
               overflow: TextOverflow.ellipsis,
@@ -1796,7 +1807,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                 ? Colors.red.withOpacity(0.5)
                 : isHighlighted
                 ? color.withOpacity(0.5)
-                : const Color(0xFFE5E7EB),
+                : const Color(0xFFD8E9FA),
             width: urgent || isHighlighted ? 2 : 1,
           ),
           boxShadow: [
@@ -1891,7 +1902,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 24),
                     fontWeight: FontWeight.w700,
-                    color: urgent ? Colors.red : const Color(0xFF1F2937),
+                    color: urgent ? Colors.red : const Color(0xFF142A44),
                   ),
                 ),
               ),
@@ -1991,7 +2002,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
         ),
         child: Row(
           children: [
@@ -2040,7 +2051,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 16),
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF142A44),
                   ),
                 ),
               ],
@@ -2050,7 +2061,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                 _navigateToReimbursementsWithFilter('pending');
               },
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF6366F1),
+                foregroundColor: const Color(0xFF1769AA),
               ),
               child: const Text('Lihat Semua'),
             ),
@@ -2077,7 +2088,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
           style: TextStyle(
             fontSize: _getResponsiveFontSize(context, 16),
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF142A44),
           ),
         ),
         const SizedBox(height: 16),
@@ -2085,8 +2096,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
         LayoutBuilder(
           builder: (context, constraints) {
             final crossAxisCount = constraints.maxWidth > 600 ? 4 : 2;
-            final textScale =
-                MediaQuery.textScalerOf(context).scale(18) / 18;
+            final textScale = MediaQuery.textScalerOf(context).scale(18) / 18;
             return GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -2113,7 +2123,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                   title: 'Generate Report',
                   subtitle: 'Monthly report',
                   icon: Icons.assessment,
-                  color: const Color(0xFF6366F1),
+                  color: const Color(0xFF1769AA),
                   onTap: () {
                     _showReimbursementReport();
                   },
@@ -2122,7 +2132,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                   title: 'Budget Overview',
                   subtitle: 'Check budget',
                   icon: Icons.account_balance_wallet,
-                  color: const Color(0xFF8B5CF6),
+                  color: const Color(0xFF0E4C82),
                   onTap: () {
                     _showBudgetOverview();
                   },
@@ -2150,7 +2160,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.05),
@@ -2180,7 +2190,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                     style: TextStyle(
                       fontSize: _getResponsiveFontSize(context, 13),
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1F2937),
+                      color: const Color(0xFF142A44),
                     ),
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
@@ -2317,7 +2327,11 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
         ..._users.map(
           (user) => DropdownMenuItem<String?>(
             value: user.userId,
-            child: Text(user.name, overflow: TextOverflow.ellipsis, maxLines: 1),
+            child: Text(
+              user.name,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ),
         ),
       ],
@@ -2358,15 +2372,16 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      elevation: isUrgent ? 4 : 2,
+      elevation: 0,
+      color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         side: isUrgent
             ? const BorderSide(color: Color(0xFFEF4444), width: 1)
-            : BorderSide.none,
+            : const BorderSide(color: Color(0xFFD8E9FA)),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         onTap: () => _showReimbursementDetail(item),
         child: Padding(
           padding: EdgeInsets.all(isTablet ? 20 : 16),
@@ -2414,7 +2429,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                       style: TextStyle(
                         fontSize: _getResponsiveFontSize(context, 16),
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1E293B),
+                        color: const Color(0xFF142A44),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -2449,13 +2464,13 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                 children: [
                   CircleAvatar(
                     radius: 16,
-                    backgroundColor: const Color(0xFF6366F1).withOpacity(0.1),
+                    backgroundColor: const Color(0xFF1769AA).withOpacity(0.1),
                     child: Text(
                       item.userName.isNotEmpty
                           ? item.userName[0].toUpperCase()
                           : 'U',
                       style: const TextStyle(
-                        color: Color(0xFF6366F1),
+                        color: Color(0xFF1769AA),
                         fontWeight: FontWeight.w600,
                         fontSize: 12,
                       ),
@@ -2470,7 +2485,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                           item.userName,
                           style: TextStyle(
                             fontSize: _getResponsiveFontSize(context, 14),
-                            color: const Color(0xFF1E293B),
+                            color: const Color(0xFF142A44),
                             fontWeight: FontWeight.w600,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -2498,7 +2513,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                     const Icon(
                       Icons.account_balance,
                       size: 14,
-                      color: Color(0xFF8B5CF6),
+                      color: Color(0xFF0E4C82),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -2506,7 +2521,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                         'Diajukan ke Finance: ${item.financeTargetUserName}',
                         style: TextStyle(
                           fontSize: _getResponsiveFontSize(context, 12),
-                          color: const Color(0xFF8B5CF6),
+                          color: const Color(0xFF0E4C82),
                           fontWeight: FontWeight.w600,
                         ),
                         overflow: TextOverflow.ellipsis,
@@ -2523,7 +2538,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: const Color(0xFFF5F9FF),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -2563,7 +2578,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6366F1).withOpacity(0.1),
+                          color: const Color(0xFF1769AA).withOpacity(0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -2571,7 +2586,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                           style: TextStyle(
                             fontSize: _getResponsiveFontSize(context, 13),
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF6366F1),
+                            color: const Color(0xFF1769AA),
                           ),
                           textAlign: TextAlign.center,
                           overflow: TextOverflow.ellipsis,
@@ -2638,7 +2653,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                                 icon: const Icon(Icons.arrow_forward, size: 16),
                                 label: const Text('→ Finance'),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF3B82F6),
+                                  backgroundColor: const Color(0xFF1769AA),
                                   foregroundColor: Colors.white,
                                   elevation: 0,
                                 ),
@@ -2713,7 +2728,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
+                    color: const Color(0xFFF5F9FF),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
@@ -2786,11 +2801,11 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                 children: [
                   CircleAvatar(
                     radius: 24,
-                    backgroundColor: const Color(0xFF6366F1).withOpacity(0.1),
+                    backgroundColor: const Color(0xFF1769AA).withOpacity(0.1),
                     child: Text(
                       user.name.isNotEmpty ? user.name[0].toUpperCase() : 'U',
                       style: const TextStyle(
-                        color: Color(0xFF6366F1),
+                        color: Color(0xFF1769AA),
                         fontWeight: FontWeight.w600,
                         fontSize: 18,
                       ),
@@ -2806,7 +2821,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                           style: TextStyle(
                             fontSize: _getResponsiveFontSize(context, 16),
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF1E293B),
+                            color: const Color(0xFF142A44),
                           ),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
@@ -2890,7 +2905,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: reimbursementPercentage / 100,
-                    backgroundColor: const Color(0xFFE5E7EB),
+                    backgroundColor: const Color(0xFFD8E9FA),
                     valueColor: AlwaysStoppedAnimation<Color>(
                       isHighAmount ? Colors.orange : const Color(0xFF10B981),
                     ),
@@ -3018,7 +3033,7 @@ class _HalamanHRDReimbursementState extends State<HalamanHRDReimbursement>
                 icon: const Icon(Icons.refresh),
                 label: const Text('Coba Lagi'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6366F1),
+                  backgroundColor: const Color(0xFF1769AA),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
@@ -3259,17 +3274,16 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       _selectedPeriod!.tanggalSelesai.month,
       _selectedPeriod!.tanggalSelesai.day,
     );
-    return widget.allReimbursements
-        .cast<AdminReimbursementData>()
-        .where((item) {
-          final submittedDate = DateTime(
-            item.submittedAt.year,
-            item.submittedAt.month,
-            item.submittedAt.day,
-          );
-          return !submittedDate.isBefore(start) && !submittedDate.isAfter(end);
-        })
-        .toList();
+    return widget.allReimbursements.cast<AdminReimbursementData>().where((
+      item,
+    ) {
+      final submittedDate = DateTime(
+        item.submittedAt.year,
+        item.submittedAt.month,
+        item.submittedAt.day,
+      );
+      return !submittedDate.isBefore(start) && !submittedDate.isAfter(end);
+    }).toList();
   }
 
   List<UserWithReimbursements> get _selectedPeriodUsers {
@@ -3345,14 +3359,14 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                 style: TextStyle(
                   fontSize: _getResponsiveFontSize(context, 20),
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
               Row(
                 children: [
                   IconButton(
                     onPressed: _exportReport,
-                    icon: const Icon(Icons.download, color: Color(0xFF6366F1)),
+                    icon: const Icon(Icons.download, color: Color(0xFF1769AA)),
                     tooltip: 'Export Report',
                   ),
                   IconButton(
@@ -3380,9 +3394,9 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: const Color(0xFFF5F9FF),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -3392,7 +3406,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
             style: TextStyle(
               fontSize: _getResponsiveFontSize(context, 16),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
           ),
           const SizedBox(height: 12),
@@ -3414,12 +3428,12 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFF6366F1) : Colors.white,
+                    color: isSelected ? const Color(0xFF1769AA) : Colors.white,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: isSelected
-                          ? const Color(0xFF6366F1)
-                          : const Color(0xFFE5E7EB),
+                          ? const Color(0xFF1769AA)
+                          : const Color(0xFFD8E9FA),
                     ),
                   ),
                   child: Text(
@@ -3577,9 +3591,8 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
   }
 
   Widget _buildUserReport() {
-    final sortedUsers = List<UserWithReimbursements>.from(
-      _selectedPeriodUsers,
-    )..sort((a, b) => b.totalAmount.compareTo(a.totalAmount));
+    final sortedUsers = List<UserWithReimbursements>.from(_selectedPeriodUsers)
+      ..sort((a, b) => b.totalAmount.compareTo(a.totalAmount));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -3623,13 +3636,13 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF6366F1).withOpacity(0.1),
+        color: const Color(0xFF1769AA).withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF6366F1).withOpacity(0.3)),
+        border: Border.all(color: const Color(0xFF1769AA).withOpacity(0.3)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.assessment, color: Color(0xFF6366F1), size: 24),
+          const Icon(Icons.assessment, color: Color(0xFF1769AA), size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -3640,7 +3653,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 18),
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF142A44),
                   ),
                 ),
                 Text(
@@ -3671,7 +3684,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
           'Total Pengajuan',
           stats['totalCount'].toString(),
           Icons.receipt_long,
-          const Color(0xFF6366F1),
+          const Color(0xFF1769AA),
         ),
         _buildStatCard(
           'Total Nilai',
@@ -3689,7 +3702,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
           'Approval Rate',
           '${stats['approvalRate']}%',
           Icons.check_circle,
-          const Color(0xFF8B5CF6),
+          const Color(0xFF0E4C82),
         ),
       ],
     );
@@ -3706,7 +3719,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -3729,7 +3742,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                 style: TextStyle(
                   fontSize: _getResponsiveFontSize(context, 20),
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
             ),
@@ -3755,7 +3768,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -3765,7 +3778,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
             style: TextStyle(
               fontSize: _getResponsiveFontSize(context, 16),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
           ),
           const SizedBox(height: 12),
@@ -3820,7 +3833,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -3830,7 +3843,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
             style: TextStyle(
               fontSize: _getResponsiveFontSize(context, 16),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
           ),
           const SizedBox(height: 12),
@@ -3841,7 +3854,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: const Color(0xFFF5F9FF),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -3879,7 +3892,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                     style: TextStyle(
                       fontSize: _getResponsiveFontSize(context, 14),
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF6366F1),
+                      color: const Color(0xFF1769AA),
                     ),
                   ),
                 ],
@@ -3897,7 +3910,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -3907,7 +3920,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
             style: TextStyle(
               fontSize: _getResponsiveFontSize(context, 16),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
           ),
           const SizedBox(height: 12),
@@ -3933,7 +3946,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                         style: TextStyle(
                           fontSize: _getResponsiveFontSize(context, 14),
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF6366F1),
+                          color: const Color(0xFF1769AA),
                         ),
                       ),
                     ],
@@ -3941,9 +3954,9 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                   const SizedBox(height: 4),
                   LinearProgressIndicator(
                     value: percentage / 100,
-                    backgroundColor: const Color(0xFFE5E7EB),
+                    backgroundColor: const Color(0xFFD8E9FA),
                     valueColor: const AlwaysStoppedAnimation<Color>(
-                      Color(0xFF6366F1),
+                      Color(0xFF1769AA),
                     ),
                     minHeight: 6,
                   ),
@@ -3962,14 +3975,14 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.category, color: const Color(0xFF6366F1), size: 20),
+              Icon(Icons.category, color: const Color(0xFF1769AA), size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -3977,7 +3990,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 16),
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF142A44),
                   ),
                 ),
               ),
@@ -4008,7 +4021,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4023,7 +4036,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 16),
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF142A44),
                   ),
                 ),
               ),
@@ -4063,17 +4076,17 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: const Color(0xFF6366F1).withOpacity(0.1),
+            backgroundColor: const Color(0xFF1769AA).withOpacity(0.1),
             child: Text(
               user.name.isNotEmpty ? user.name[0].toUpperCase() : 'U',
               style: const TextStyle(
-                color: Color(0xFF6366F1),
+                color: Color(0xFF1769AA),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -4088,7 +4101,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 14),
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF142A44),
                   ),
                 ),
                 Text(
@@ -4109,7 +4122,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                 style: TextStyle(
                   fontSize: _getResponsiveFontSize(context, 14),
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF6366F1),
+                  color: const Color(0xFF1769AA),
                 ),
               ),
               Text(
@@ -4134,7 +4147,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
           style: TextStyle(
             fontSize: _getResponsiveFontSize(context, 16),
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF142A44),
           ),
         ),
         Text(
@@ -4154,7 +4167,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4164,7 +4177,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
             style: TextStyle(
               fontSize: _getResponsiveFontSize(context, 16),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
           ),
           const SizedBox(height: 12),
@@ -4187,7 +4200,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4197,7 +4210,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
             style: TextStyle(
               fontSize: _getResponsiveFontSize(context, 16),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
           ),
           const SizedBox(height: 12),
@@ -4219,7 +4232,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                     style: TextStyle(
                       fontSize: _getResponsiveFontSize(context, 14),
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1F2937),
+                      color: const Color(0xFF142A44),
                     ),
                   ),
                 ],
@@ -4251,7 +4264,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                 style: TextStyle(
                   fontSize: _getResponsiveFontSize(context, 16),
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
             ],
@@ -4335,7 +4348,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       case 2:
         return const Color(0xFFCD7F32); // Bronze
       default:
-        return const Color(0xFF6366F1);
+        return const Color(0xFF1769AA);
     }
   }
 
@@ -4577,7 +4590,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4587,7 +4600,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
             style: TextStyle(
               fontSize: _getResponsiveFontSize(context, 16),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
           ),
           const SizedBox(height: 12),
@@ -4622,7 +4635,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                         width: 40,
                         height: height,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6366F1),
+                          color: const Color(0xFF1769AA),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -4653,7 +4666,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4663,7 +4676,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
             style: TextStyle(
               fontSize: _getResponsiveFontSize(context, 16),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
           ),
           const SizedBox(height: 12),
@@ -4672,7 +4685,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: const Color(0xFFF5F9FF),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -4711,7 +4724,7 @@ class _ReimbursementReportModalState extends State<ReimbursementReportModal> {
                       style: TextStyle(
                         fontSize: _getResponsiveFontSize(context, 12),
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF6366F1),
+                        color: const Color(0xFF1769AA),
                       ),
                       textAlign: TextAlign.right,
                     ),
@@ -5644,19 +5657,19 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                 style: TextStyle(
                   fontSize: _getResponsiveFontSize(context, 20),
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
               Row(
                 children: [
                   IconButton(
                     onPressed: _exportBudgetReport,
-                    icon: const Icon(Icons.download, color: Color(0xFF8B5CF6)),
+                    icon: const Icon(Icons.download, color: Color(0xFF0E4C82)),
                     tooltip: 'Export Budget Report',
                   ),
                   IconButton(
                     onPressed: _editBudgets,
-                    icon: const Icon(Icons.edit, color: Color(0xFF6366F1)),
+                    icon: const Icon(Icons.edit, color: Color(0xFF1769AA)),
                     tooltip: 'Edit Budget Limits',
                   ),
                   IconButton(
@@ -5714,9 +5727,9 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: const Color(0xFFF5F9FF),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -5726,7 +5739,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
             style: TextStyle(
               fontSize: _getResponsiveFontSize(context, 16),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
           ),
           const SizedBox(height: 12),
@@ -5751,13 +5764,13 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFF8B5CF6)
+                              ? const Color(0xFF0E4C82)
                               : Colors.white,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: isSelected
-                                ? const Color(0xFF8B5CF6)
-                                : const Color(0xFFE5E7EB),
+                                ? const Color(0xFF0E4C82)
+                                : const Color(0xFFD8E9FA),
                           ),
                         ),
                         child: Text(
@@ -5841,7 +5854,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -5877,7 +5890,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                       style: TextStyle(
                         fontSize: _getResponsiveFontSize(context, 18),
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF1F2937),
+                        color: const Color(0xFF142A44),
                       ),
                     ),
                     Text(
@@ -5924,7 +5937,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                     style: TextStyle(
                       fontSize: _getResponsiveFontSize(context, 14),
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1F2937),
+                      color: const Color(0xFF142A44),
                     ),
                   ),
                   Text(
@@ -5940,7 +5953,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
               const SizedBox(height: 8),
               LinearProgressIndicator(
                 value: utilizationPercentage / 100,
-                backgroundColor: const Color(0xFFE5E7EB),
+                backgroundColor: const Color(0xFFD8E9FA),
                 valueColor: AlwaysStoppedAnimation<Color>(statusColor),
                 minHeight: 8,
               ),
@@ -5963,7 +5976,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                         style: TextStyle(
                           fontSize: _getResponsiveFontSize(context, 16),
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF1F2937),
+                          color: const Color(0xFF142A44),
                         ),
                       ),
                     ],
@@ -5983,7 +5996,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                         style: TextStyle(
                           fontSize: _getResponsiveFontSize(context, 16),
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF1F2937),
+                          color: const Color(0xFF142A44),
                         ),
                       ),
                     ],
@@ -6012,7 +6025,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                   'Avg Monthly',
                   _formatCurrency(budgetData['avgMonthly']),
                   Icons.trending_up,
-                  const Color(0xFF6366F1),
+                  const Color(0xFF1769AA),
                 ),
               ),
             ],
@@ -6056,7 +6069,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                     style: TextStyle(
                       fontSize: _getResponsiveFontSize(context, 12),
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1F2937),
+                      color: const Color(0xFF142A44),
                     ),
                   ),
                 ),
@@ -6076,21 +6089,21 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.category, color: Color(0xFF6366F1), size: 20),
+              const Icon(Icons.category, color: Color(0xFF1769AA), size: 20),
               const SizedBox(width: 8),
               Text(
                 'Budget per Kategori',
                 style: TextStyle(
                   fontSize: _getResponsiveFontSize(context, 16),
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
             ],
@@ -6107,12 +6120,12 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: const Color(0xFFF5F9FF),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: utilizationPercentage > 85
                       ? Colors.red.withOpacity(0.3)
-                      : const Color(0xFFE5E7EB),
+                      : const Color(0xFFD8E9FA),
                 ),
               ),
               child: Column(
@@ -6127,7 +6140,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                           style: TextStyle(
                             fontSize: _getResponsiveFontSize(context, 14),
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF1F2937),
+                            color: const Color(0xFF142A44),
                           ),
                         ),
                       ),
@@ -6155,7 +6168,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: (utilizationPercentage / 100).clamp(0.0, 1.0),
-                    backgroundColor: const Color(0xFFE5E7EB),
+                    backgroundColor: const Color(0xFFD8E9FA),
                     valueColor: AlwaysStoppedAnimation<Color>(statusColor),
                     minHeight: 6,
                   ),
@@ -6199,7 +6212,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -6213,7 +6226,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                 style: TextStyle(
                   fontSize: _getResponsiveFontSize(context, 16),
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
             ],
@@ -6230,12 +6243,12 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: const Color(0xFFF5F9FF),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: utilizationPercentage > 85
                       ? Colors.red.withOpacity(0.3)
-                      : const Color(0xFFE5E7EB),
+                      : const Color(0xFFD8E9FA),
                 ),
               ),
               child: Column(
@@ -6253,7 +6266,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                               style: TextStyle(
                                 fontSize: _getResponsiveFontSize(context, 14),
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF1F2937),
+                                color: const Color(0xFF142A44),
                               ),
                             ),
                             Text(
@@ -6290,7 +6303,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: (utilizationPercentage / 100).clamp(0.0, 1.0),
-                    backgroundColor: const Color(0xFFE5E7EB),
+                    backgroundColor: const Color(0xFFD8E9FA),
                     valueColor: AlwaysStoppedAnimation<Color>(statusColor),
                     minHeight: 6,
                   ),
@@ -6334,7 +6347,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -6348,7 +6361,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                 style: TextStyle(
                   fontSize: _getResponsiveFontSize(context, 16),
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
             ],
@@ -6414,9 +6427,9 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: const Color(0xFFF5F9FF),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -6445,7 +6458,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
               style: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 14),
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF142A44),
               ),
             ),
           ),
@@ -6507,7 +6520,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -6521,7 +6534,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                 style: TextStyle(
                   fontSize: _getResponsiveFontSize(context, 16),
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
               const SizedBox(width: 8),
@@ -6571,7 +6584,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                           style: TextStyle(
                             fontSize: _getResponsiveFontSize(context, 14),
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF1F2937),
+                            color: const Color(0xFF142A44),
                           ),
                         ),
                         Text(
@@ -6605,21 +6618,21 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.analytics, color: Color(0xFF8B5CF6), size: 20),
+              const Icon(Icons.analytics, color: Color(0xFF0E4C82), size: 20),
               const SizedBox(width: 8),
               Text(
                 'Budget Forecast',
                 style: TextStyle(
                   fontSize: _getResponsiveFontSize(context, 16),
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
             ],
@@ -6630,7 +6643,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF8B5CF6).withOpacity(0.1),
+              color: const Color(0xFF0E4C82).withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Column(
@@ -6641,7 +6654,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 14),
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF142A44),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -6664,9 +6677,9 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: const Color(0xFFF5F9FF),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
+                border: Border.all(color: const Color(0xFFD8E9FA)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -6679,7 +6692,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
                         style: TextStyle(
                           fontSize: _getResponsiveFontSize(context, 14),
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1F2937),
+                          color: const Color(0xFF142A44),
                         ),
                       ),
                       Text(
@@ -6778,7 +6791,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
       case 'warning':
         return Colors.orange;
       case 'info':
-        return const Color(0xFF6366F1);
+        return const Color(0xFF1769AA);
       default:
         return Colors.grey;
     }
@@ -7037,7 +7050,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Action initiated for ${alert['title']}'),
-        backgroundColor: const Color(0xFF6366F1),
+        backgroundColor: const Color(0xFF1769AA),
       ),
     );
   }
@@ -7104,7 +7117,7 @@ class _BudgetOverviewModalState extends State<BudgetOverviewModal> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('PDF export will be implemented'),
-        backgroundColor: Color(0xFF8B5CF6),
+        backgroundColor: Color(0xFF0E4C82),
       ),
     );
   }

@@ -60,8 +60,8 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
   }
 
   void _scrollListener() {
-    if (_scrollController.position.pixels ==
-        _scrollController.position.maxScrollExtent) {
+    if (_scrollController.hasClients &&
+        _scrollController.position.extentAfter < 240) {
       if (!_isLoadingMore && _hasMoreData) {
         _loadMoreNotifications();
       }
@@ -361,10 +361,18 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
 
     return Card(
       margin: EdgeInsets.only(bottom: _getResponsivePadding(context, 12)),
-      elevation: notification.isRead ? 1 : 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: notification.isImportant
+              ? const Color(0xFFEF4444)
+              : const Color(0xFFD8E9FA),
+        ),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         onTap: () {
           _markAsRead(notification.id);
           if (notification.referenceType != null &&
@@ -375,11 +383,11 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
         child: Container(
           padding: EdgeInsets.all(_getResponsivePadding(context, 16)),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             border: notification.isImportant
                 ? Border.all(color: Colors.red, width: 1)
                 : null,
-            color: notification.isRead ? Colors.white : color.withOpacity(0.03),
+            color: notification.isRead ? Colors.white : const Color(0xFFF5F9FF),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -402,21 +410,28 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
                       children: [
                         Row(
                           children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: color.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                category,
-                                style: TextStyle(
-                                  fontSize: _getResponsiveFontSize(context, 10),
-                                  fontWeight: FontWeight.w600,
-                                  color: color,
+                            Flexible(
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: color.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  category,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: _getResponsiveFontSize(
+                                      context,
+                                      10,
+                                    ),
+                                    fontWeight: FontWeight.w600,
+                                    color: color,
+                                  ),
                                 ),
                               ),
                             ),
@@ -463,7 +478,7 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
                   fontWeight: notification.isRead
                       ? FontWeight.w500
                       : FontWeight.w600,
-                  color: const Color(0xFF1E293B),
+                  color: const Color(0xFF142A44),
                 ),
               ),
 
@@ -685,6 +700,8 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
   Widget _buildFilterChips() {
     final filterOptions = _categories.map((cat) => cat.displayName).toList();
 
+    if (filterOptions.isEmpty) return const SizedBox.shrink();
+
     return SizedBox(
       height: 50,
       child: ListView.builder(
@@ -705,7 +722,9 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
                 style: TextStyle(
                   fontSize: _getResponsiveFontSize(context, 12),
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                  color: isSelected ? Colors.white : const Color(0xFF64748B),
+                  color: isSelected
+                      ? const Color(0xFF1769AA)
+                      : const Color(0xFF64748B),
                 ),
               ),
               selected: isSelected,
@@ -715,8 +734,14 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
                 });
                 _loadNotifications(refresh: true);
               },
-              backgroundColor: Colors.grey[100],
-              selectedColor: const Color(0xFF3B82F6),
+              backgroundColor: Colors.white,
+              selectedColor: const Color(0xFFEAF4FF),
+              checkmarkColor: const Color(0xFF1769AA),
+              side: BorderSide(
+                color: isSelected
+                    ? const Color(0xFF1769AA)
+                    : const Color(0xFFD8E9FA),
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -794,7 +819,7 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
               icon: Icon(Icons.refresh),
               label: Text('Coba Lagi'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
+                backgroundColor: const Color(0xFF1769AA),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -863,14 +888,14 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
     final totalCount = _stats?.totalNotifications ?? 0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: const Text(
           'Notifikasi',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: Color(0xFF142A44),
             letterSpacing: 0.3,
           ),
         ),
@@ -880,13 +905,13 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
         leading: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
-              color: Colors.black87,
+              color: Color(0xFF1769AA),
               size: 18,
             ),
             onPressed: () => Navigator.of(context).pop(),
@@ -895,7 +920,7 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
         actions: [
           if (unreadCount > 0)
             IconButton(
-              icon: Icon(Icons.mark_email_read, color: Colors.black),
+              icon: const Icon(Icons.mark_email_read, color: Color(0xFF1769AA)),
               onPressed: _markAllAsRead,
               tooltip: 'Tandai semua sebagai dibaca',
             ),
@@ -904,7 +929,7 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
               _showUnreadOnly
                   ? Icons.mark_email_unread
                   : Icons.mark_email_read_outlined,
-              color: Colors.black,
+              color: const Color(0xFF1769AA),
             ),
             onPressed: () {
               setState(() {
@@ -930,36 +955,41 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
                   child: Container(
                     padding: EdgeInsets.all(_getResponsivePadding(context, 16)),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withOpacity(0.1),
+                      color: const Color(0xFFEAF4FF),
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFD8E9FA)),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.notifications,
-                          color: const Color(0xFF3B82F6),
+                          color: const Color(0xFF1769AA),
                           size: 24,
                         ),
                         SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Total Notifikasi',
-                              style: TextStyle(
-                                fontSize: _getResponsiveFontSize(context, 12),
-                                color: const Color(0xFF64748B),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Total Notifikasi',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: _getResponsiveFontSize(context, 12),
+                                  color: const Color(0xFF64748B),
+                                ),
                               ),
-                            ),
-                            Text(
-                              '$totalCount',
-                              style: TextStyle(
-                                fontSize: _getResponsiveFontSize(context, 18),
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFF3B82F6),
+                              Text(
+                                '$totalCount',
+                                style: TextStyle(
+                                  fontSize: _getResponsiveFontSize(context, 18),
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFF1769AA),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -972,6 +1002,7 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
                     decoration: BoxDecoration(
                       color: Colors.orange.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFFDE7C2)),
                     ),
                     child: Row(
                       children: [
@@ -981,25 +1012,29 @@ class _HalamanNotifikasiState extends State<HalamanNotifikasi>
                           size: 24,
                         ),
                         SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Belum Dibaca',
-                              style: TextStyle(
-                                fontSize: _getResponsiveFontSize(context, 12),
-                                color: const Color(0xFF64748B),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Belum Dibaca',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: _getResponsiveFontSize(context, 12),
+                                  color: const Color(0xFF64748B),
+                                ),
                               ),
-                            ),
-                            Text(
-                              '$unreadCount',
-                              style: TextStyle(
-                                fontSize: _getResponsiveFontSize(context, 18),
-                                fontWeight: FontWeight.bold,
-                                color: Colors.orange,
+                              Text(
+                                '$unreadCount',
+                                style: TextStyle(
+                                  fontSize: _getResponsiveFontSize(context, 18),
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.orange,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),

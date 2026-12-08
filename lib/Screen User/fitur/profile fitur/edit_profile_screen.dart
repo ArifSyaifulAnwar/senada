@@ -297,7 +297,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF007AFF),
+              primary: Color(0xFF1769AA),
               onPrimary: Colors.white,
               surface: Colors.white,
               onSurface: Colors.black87,
@@ -327,7 +327,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF007AFF),
+              primary: Color(0xFF1769AA),
               onPrimary: Colors.white,
               surface: Colors.white,
               onSurface: Colors.black87,
@@ -390,7 +390,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               decoration: InputDecoration(
                 hintText: hintText,
                 prefixIcon: icon != null
-                    ? Icon(icon, color: const Color(0xFF007AFF))
+                    ? Icon(icon, color: const Color(0xFF1769AA))
                     : null,
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(
@@ -460,7 +460,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     'Pilih $label',
                     style: TextStyle(color: Colors.grey[400]),
                   ),
-                  icon: const Icon(Icons.expand_more, color: Color(0xFF007AFF)),
+                  icon: const Icon(Icons.expand_more, color: Color(0xFF1769AA)),
                   items: items.map((item) {
                     return DropdownMenuItem(
                       value: item,
@@ -523,7 +523,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               child: Row(
                 children: [
-                  Icon(icon, color: const Color(0xFF007AFF)),
+                  Icon(icon, color: const Color(0xFF1769AA)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -563,10 +563,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       margin: const EdgeInsets.only(bottom: 24),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF007AFF).withValues(alpha: 0.08),
+        color: const Color(0xFF1769AA).withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF007AFF).withValues(alpha: 0.2),
+          color: const Color(0xFF1769AA).withValues(alpha: 0.2),
         ),
       ),
       child: Column(
@@ -574,7 +574,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.image, color: const Color(0xFF007AFF), size: 20),
+              Icon(Icons.image, color: const Color(0xFF1769AA), size: 20),
               const SizedBox(width: 8),
               Text(
                 'Foto Profil',
@@ -637,7 +637,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               icon: const Icon(Icons.camera_alt),
               label: const Text('Pilih Foto'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF007AFF),
+                backgroundColor: const Color(0xFF1769AA),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
@@ -659,7 +659,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         color: Colors.grey[50],
         borderRadius: BorderRadius.circular(8),
         border: Border(
-          left: BorderSide(color: const Color(0xFF007AFF), width: 4),
+          left: BorderSide(color: const Color(0xFF1769AA), width: 4),
         ),
       ),
       child: Text(
@@ -667,7 +667,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w700,
-          color: Color(0xFF007AFF),
+          color: Color(0xFF1769AA),
           letterSpacing: 0.3,
         ),
       ),
@@ -872,7 +872,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _saveProfile,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF007AFF),
+                  backgroundColor: const Color(0xFF1769AA),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(

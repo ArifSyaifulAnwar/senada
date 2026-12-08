@@ -4,13 +4,16 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:absensikaryawan/Services/employee_service.dart';
+import 'package:absensikaryawan/models/employee_data.dart';
 import 'package:absensikaryawan/models/employee_models.dart';
 import 'package:absensikaryawan/widget/employee_profile_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-bool _isWeb(BuildContext context) => MediaQuery.of(context).size.width >= 768;
+export 'package:absensikaryawan/models/employee_data.dart';
+
+bool _isWeb(BuildContext context) => MediaQuery.of(context).size.width >= 1100;
 
 class HalamanListEmployee extends StatefulWidget {
   const HalamanListEmployee({super.key});
@@ -20,106 +23,6 @@ class HalamanListEmployee extends StatefulWidget {
 }
 
 // ── EmployeeData ──────────────────────────────────────────────────────────────
-class EmployeeData {
-  final int id;
-  final String userId; // ← BARU: userid dari udt_users
-  final String nama;
-  final String email;
-  final String telepon;
-  final String jabatan;
-  final String departemen;
-  final String status;
-  final String tanggalBergabung;
-  final String alamat;
-  final String foto;
-  final String nomorKaryawan;
-  final String manager;
-  final String? managerUserId; // ← BARU: userid manager (untuk dropdown)
-  final List<String> skills;
-
-  // personal
-  final String? gender; // ← BARU: dari kolom gender (bukan jobs)
-  final String? additionalPhone;
-  final String? citizenIdAddress;
-  final String? residentialAddress;
-  final String? postalCode;
-  final String? jobs; // jabatan teks bebas
-  final String? placeOfBirth;
-  final String? birthDate;
-  final String? maritalStatus;
-  final String? bloodType;
-  final String? religion;
-  final String? nik;
-  final String? nip;
-  final String? npwp;
-  final String? bpjsKetenagakerjaan; // ← BARU
-  final String? passportNumber;
-  final String? passportExpiry;
-
-  // company
-  final String? barcode;
-  final String? branch;
-  final String? companyName;
-  final String? jobLevel;
-  final String? employmentStatus;
-  final String? endContractDate;
-  final int? workingPeriodYear;
-  final int? workingPeriodMonth;
-  final int? workingPeriodDay;
-  final String? bankName;
-  final String? bankAccountNumber;
-  final String? bankAccountName;
-  final bool active;
-
-  EmployeeData({
-    required this.id,
-    required this.userId,
-    required this.nama,
-    required this.email,
-    required this.telepon,
-    required this.jabatan,
-    required this.departemen,
-    required this.status,
-    required this.tanggalBergabung,
-    required this.alamat,
-    required this.foto,
-    required this.nomorKaryawan,
-    required this.manager,
-    this.managerUserId,
-    required this.skills,
-    this.gender,
-    this.additionalPhone,
-    this.citizenIdAddress,
-    this.residentialAddress,
-    this.postalCode,
-    this.jobs,
-    this.placeOfBirth,
-    this.birthDate,
-    this.maritalStatus,
-    this.bloodType,
-    this.religion,
-    this.nik,
-    this.nip,
-    this.npwp,
-    this.bpjsKetenagakerjaan,
-    this.passportNumber,
-    this.passportExpiry,
-    this.barcode,
-    this.branch,
-    this.companyName,
-    this.jobLevel,
-    this.employmentStatus,
-    this.endContractDate,
-    this.workingPeriodYear,
-    this.workingPeriodMonth,
-    this.workingPeriodDay,
-    this.bankName,
-    this.bankAccountNumber,
-    this.bankAccountName,
-    this.active = true,
-  });
-}
-
 // ── State ─────────────────────────────────────────────────────────────────────
 class _HalamanListEmployeeState extends State<HalamanListEmployee> {
   bool isLoading = false;
@@ -295,7 +198,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: _buildAppBar(),
       body: SafeArea(
         child: _isWeb(context) ? _buildWebLayout() : _buildMobileLayout(),
@@ -307,8 +210,8 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
     title: const Text(
       'Daftar Karyawan',
       style: TextStyle(
-        color: Color(0xFF1E293B),
-        fontWeight: FontWeight.w600,
+        color: Color(0xFF142A44),
+        fontWeight: FontWeight.w800,
         fontSize: 18,
       ),
     ),
@@ -327,7 +230,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
             ),
             child: const Icon(
               Icons.filter_list,
-              color: Color(0xFF3B82F6),
+              color: Color(0xFF1769AA),
               size: 20,
             ),
           ),
@@ -345,7 +248,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
             ),
             child: const Icon(
               Icons.refresh,
-              color: Color(0xFF3B82F6),
+              color: Color(0xFF1769AA),
               size: 20,
             ),
           ),
@@ -368,7 +271,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildErrorBanner(),
-            _buildStatsGrid(crossAxisCount: 2, ratio: 1.2),
+            _buildMobileOverview(),
             const SizedBox(height: 20),
             _buildSearchBar(),
             const SizedBox(height: 16),
@@ -380,7 +283,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
                   padding: EdgeInsets.all(40),
                   child: CircularProgressIndicator(
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      Color(0xFF3B82F6),
+                      Color(0xFF1769AA),
                     ),
                   ),
                 ),
@@ -458,7 +361,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
                       ? const Center(
                           child: CircularProgressIndicator(
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              Color(0xFF3B82F6),
+                              Color(0xFF1769AA),
                             ),
                           ),
                         )
@@ -603,7 +506,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
                     ),
                     decoration: BoxDecoration(
                       color: sel
-                          ? const Color(0xFF3B82F6)
+                          ? const Color(0xFF1769AA)
                           : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -641,7 +544,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: sel ? const Color(0xFF3B82F6) : Colors.grey.shade100,
+                  color: sel ? const Color(0xFF1769AA) : Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -679,7 +582,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
                 color: sel
-                    ? const Color(0xFF3B82F6).withOpacity(0.08)
+                    ? const Color(0xFF1769AA).withOpacity(0.08)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -690,14 +593,14 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
                     size: 14,
-                    color: sel ? const Color(0xFF3B82F6) : Colors.grey[400],
+                    color: sel ? const Color(0xFF1769AA) : Colors.grey[400],
                   ),
                   const SizedBox(width: 8),
                   Text(
                     s,
                     style: TextStyle(
                       fontSize: 12,
-                      color: sel ? const Color(0xFF3B82F6) : Colors.grey[700],
+                      color: sel ? const Color(0xFF1769AA) : Colors.grey[700],
                     ),
                   ),
                 ],
@@ -725,7 +628,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
           child: const Icon(
             Icons.person_outline,
             size: 40,
-            color: Color(0xFF3B82F6),
+            color: Color(0xFF1769AA),
           ),
         ),
         const SizedBox(height: 16),
@@ -789,7 +692,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF3B82F6),
+                        color: Color(0xFF1769AA),
                       ),
                     ),
                     Text(
@@ -1091,104 +994,93 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
     );
   }
 
-  Widget _buildStatsGrid({required int crossAxisCount, required double ratio}) {
+  Widget _buildMobileOverview() {
     final stats = getEmployeeStats();
-    final data = [
-      {
-        'title': 'Total Karyawan',
-        'value': stats['Total'].toString(),
-        'color': Colors.blue,
-        'icon': Icons.people,
-      },
-      {
-        'title': 'Karyawan Aktif',
-        'value': stats['Aktif'].toString(),
-        'color': Colors.green,
-        'icon': Icons.check_circle,
-      },
-      {
-        'title': 'Sedang Cuti',
-        'value': stats['Cuti'].toString(),
-        'color': Colors.orange,
-        'icon': Icons.access_time,
-      },
-      {
-        'title': 'Non-Aktif',
-        'value': stats['Non-Aktif'].toString(),
-        'color': Colors.red,
-        'icon': Icons.cancel,
-      },
-    ];
-    return GridView.builder(
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: ratio,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1769AA), Color(0xFF142A44)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x261769AA),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: 4,
-      itemBuilder: (ctx, i) => _buildStatBox(
-        data[i]['title'] as String,
-        data[i]['value'] as String,
-        data[i]['color'] as Color,
-        data[i]['icon'] as IconData,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'DIREKTORI KARYAWAN',
+            style: TextStyle(
+              color: Color(0xFFC7E5FF),
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Temukan rekan kerja',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _overviewChip(Icons.groups_rounded, 'Total', stats['Total'] ?? 0),
+              _overviewChip(
+                Icons.verified_outlined,
+                'Aktif',
+                stats['Aktif'] ?? 0,
+              ),
+              _overviewChip(
+                Icons.event_available_outlined,
+                'Cuti',
+                stats['Cuti'] ?? 0,
+              ),
+              _overviewChip(
+                Icons.person_off_outlined,
+                'Nonaktif',
+                stats['Non-Aktif'] ?? 0,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildStatBox(
-    String title,
-    String value,
-    Color color,
-    IconData icon,
-  ) => Container(
-    padding: const EdgeInsets.all(14),
+  Widget _overviewChip(IconData icon, String label, int value) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: Colors.white.withOpacity(0.14),
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: color.withOpacity(0.2)),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.04),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ],
+      border: Border.all(color: Colors.white.withOpacity(0.18)),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(icon, color: color, size: 18),
-            ),
-            const Spacer(),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
+        Icon(icon, color: Colors.white, size: 16),
+        const SizedBox(width: 6),
         Text(
-          title,
+          '$label $value',
           style: const TextStyle(
+            color: Colors.white,
             fontSize: 12,
-            color: Color(0xFF64748B),
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -1196,28 +1088,28 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
   );
 
   Widget _buildSearchBar() => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0xFFE2E8F0)),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFFD8E9FA)),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(0.04),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
+          color: const Color(0xFF1769AA).withOpacity(0.06),
+          blurRadius: 14,
+          offset: const Offset(0, 5),
         ),
       ],
     ),
     child: Row(
       children: [
-        const Icon(Icons.search, color: Color(0xFF94A3B8), size: 18),
+        const Icon(Icons.search_rounded, color: Color(0xFF1769AA), size: 20),
         const SizedBox(width: 10),
         Expanded(
           child: TextField(
             controller: _searchController,
             decoration: const InputDecoration(
-              hintText: 'Cari karyawan...',
+              hintText: 'Cari nama atau jabatan...',
               border: InputBorder.none,
               isDense: true,
               hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
@@ -1247,9 +1139,9 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
       const Text(
         'Daftar Karyawan',
         style: TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: Color(0xFF1E293B),
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
+          color: Color(0xFF142A44),
         ),
       ),
       Row(
@@ -1257,7 +1149,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
@@ -1277,7 +1169,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFD8E9FA)),
               ),
               child: const Icon(Icons.sort, size: 16, color: Color(0xFF64748B)),
             ),
@@ -1291,85 +1183,108 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
 
   Widget _buildEmployeeCard(EmployeeData emp, {required bool isWeb}) {
     final isSelected = isWeb && _selectedEmployee?.id == emp.id;
-    return GestureDetector(
-      onTap: () => isWeb ? _selectEmployeeWeb(emp) : _showDetailEmployee(emp),
-      child: Container(
-        margin: EdgeInsets.only(bottom: isWeb ? 6 : 10),
-        padding: EdgeInsets.all(isWeb ? 12 : 14),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFF3B82F6).withOpacity(0.06)
-              : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? const Color(0xFF3B82F6).withOpacity(0.3)
-                : Colors.transparent,
-          ),
-          boxShadow: isWeb
-              ? null
-              : [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: isWeb ? 40 : 52,
-              height: isWeb ? 40 : 52,
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(isWeb ? 20 : 26),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(isWeb ? 20 : 26),
-                child: _buildProfileImage(emp.id, emp.foto, isWeb ? 40 : 52),
+    final avatarSize = isWeb ? 44.0 : 54.0;
+    return Padding(
+      padding: EdgeInsets.only(bottom: isWeb ? 8 : 12),
+      child: Material(
+        color: isSelected ? const Color(0xFFEAF4FF) : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () =>
+              isWeb ? _selectEmployeeWeb(emp) : _showDetailEmployee(emp),
+          child: Container(
+            padding: EdgeInsets.all(isWeb ? 12 : 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: isSelected
+                    ? const Color(0xFF1769AA)
+                    : const Color(0xFFD8E9FA),
               ),
             ),
-            SizedBox(width: isWeb ? 10 : 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    emp.nama,
-                    style: TextStyle(
-                      fontSize: isWeb ? 13 : 15,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1E293B),
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    emp.jabatan,
-                    style: TextStyle(
-                      fontSize: isWeb ? 11 : 12,
-                      color: const Color(0xFF3B82F6),
-                      fontWeight: FontWeight.w500,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (!isWeb)
-                    Text(
-                      emp.departemen,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF64748B),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFD8E9FA)),
                       ),
-                      overflow: TextOverflow.ellipsis,
+                      child: ClipOval(
+                        child: _buildProfileImage(emp.id, emp.foto, avatarSize),
+                      ),
                     ),
-                ],
-              ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            emp.nama,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: isWeb ? 14 : 16,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF142A44),
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            emp.jabatan,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF1769AA),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Color(0xFF94A3B8),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: Color(0xFFE8F0F8)),
+                const SizedBox(height: 11),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.apartment_rounded,
+                      size: 15,
+                      color: Color(0xFF64748B),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        emp.departemen.isEmpty
+                            ? 'Departemen belum tersedia'
+                            : emp.departemen,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _buildStatusBadge(emp.status),
+                  ],
+                ),
+              ],
             ),
-            if (isWeb)
-              Icon(Icons.chevron_right, size: 16, color: Colors.grey[400])
-            else
-              _buildStatusBadge(emp.status),
-          ],
+          ),
         ),
       ),
     );
@@ -1478,7 +1393,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF3B82F6),
+                            color: Color(0xFF1769AA),
                           ),
                         ),
                         Text(
@@ -1873,7 +1788,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
           icon: const Icon(Icons.refresh),
           label: const Text('Muat Ulang'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF3B82F6),
+            backgroundColor: const Color(0xFF1769AA),
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
@@ -1926,113 +1841,153 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
   void _showFilterSheet() {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFFF5F9FF),
+      showDragHandle: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => StatefulBuilder(
         builder: (ctx, setM) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(2),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(ctx).height * 0.85,
+            ),
+            child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(ctx).bottom,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Filter Karyawan',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF142A44),
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Filter Karyawan',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Departemen',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF64748B),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children:
-                      [
-                            'Semua',
-                            'IT Development',
-                            'Design',
-                            'Human Resources',
-                            'Marketing',
-                          ]
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Departemen',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children:
+                          [
+                                'Semua',
+                                'IT Development',
+                                'Design',
+                                'Human Resources',
+                                'Marketing',
+                              ]
+                              .map(
+                                (d) => FilterChip(
+                                  label: Text(d),
+                                  selected: selectedDepartment == d,
+                                  backgroundColor: Colors.white,
+                                  selectedColor: const Color(0xFFEAF4FF),
+                                  checkmarkColor: const Color(0xFF1769AA),
+                                  side: BorderSide(
+                                    color: selectedDepartment == d
+                                        ? const Color(0xFF1769AA)
+                                        : const Color(0xFFD8E9FA),
+                                  ),
+                                  labelStyle: TextStyle(
+                                    color: selectedDepartment == d
+                                        ? const Color(0xFF1769AA)
+                                        : const Color(0xFF142A44),
+                                    fontWeight: selectedDepartment == d
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                  onSelected: (_) =>
+                                      setM(() => selectedDepartment = d),
+                                ),
+                              )
+                              .toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Status',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: ['Semua', 'Aktif', 'Cuti', 'Non-Aktif']
                           .map(
-                            (d) => FilterChip(
-                              label: Text(d),
-                              selected: selectedDepartment == d,
-                              onSelected: (_) =>
-                                  setM(() => selectedDepartment = d),
+                            (s) => FilterChip(
+                              label: Text(s),
+                              selected: selectedStatus == s,
+                              backgroundColor: Colors.white,
+                              selectedColor: const Color(0xFFEAF4FF),
+                              checkmarkColor: const Color(0xFF1769AA),
+                              side: BorderSide(
+                                color: selectedStatus == s
+                                    ? const Color(0xFF1769AA)
+                                    : const Color(0xFFD8E9FA),
+                              ),
+                              labelStyle: TextStyle(
+                                color: selectedStatus == s
+                                    ? const Color(0xFF1769AA)
+                                    : const Color(0xFF142A44),
+                                fontWeight: selectedStatus == s
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
+                              onSelected: (_) => setM(() => selectedStatus = s),
                             ),
                           )
                           .toList(),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Status',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF64748B),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: ['Semua', 'Aktif', 'Cuti', 'Non-Aktif']
-                      .map(
-                        (s) => FilterChip(
-                          label: Text(s),
-                          selected: selectedStatus == s,
-                          onSelected: (_) => setM(() => selectedStatus = s),
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          setState(() {});
+                          Navigator.pop(context);
+                          _refreshData();
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1769AA),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                      )
-                      .toList(),
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      setState(() {});
-                      Navigator.pop(context);
-                      _refreshData();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF3B82F6),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        child: const Text(
+                          'Terapkan Filter',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
                     ),
-                    child: const Text(
-                      'Terapkan Filter',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -2077,7 +2032,7 @@ class _HalamanListEmployeeState extends State<HalamanListEmployee> {
                   sortBy == s
                       ? Icons.radio_button_checked
                       : Icons.radio_button_unchecked,
-                  color: sortBy == s ? const Color(0xFF3B82F6) : Colors.grey,
+                  color: sortBy == s ? const Color(0xFF1769AA) : Colors.grey,
                 ),
                 title: Text(s),
                 onTap: () {

@@ -356,14 +356,14 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
     //final Map<String, int> count = _getSummary();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: const Text(
           'Lembur',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: Color(0xFF142A44),
             letterSpacing: 0.3,
           ),
         ),
@@ -373,13 +373,13 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
         leading: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
-              color: Colors.black87,
+              color: Color(0xFF1769AA),
               size: 18,
             ),
             onPressed: () => Navigator.of(context).pop(),
@@ -389,11 +389,15 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
           Container(
             margin: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(12),
             ),
             child: IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.black87, size: 18),
+              icon: const Icon(
+                Icons.refresh,
+                color: Color(0xFF1769AA),
+                size: 18,
+              ),
               onPressed: _refreshData,
             ),
           ),
@@ -413,6 +417,8 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
               // const SizedBox(height: 24),
 
               // Filter Section
+              _buildIntroBanner(),
+              const SizedBox(height: 18),
               _buildFilterSection(),
 
               const SizedBox(height: 24),
@@ -424,21 +430,22 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
                     width: 4,
                     height: 24,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6),
+                      color: const Color(0xFF1769AA),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
-                    "Riwayat Lembur",
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 18,
-                      color: Color(0xFF1F2937),
-                      letterSpacing: -0.3,
+                  const Expanded(
+                    child: Text(
+                      "Riwayat Lembur",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 18,
+                        color: Color(0xFF142A44),
+                        letterSpacing: -0.3,
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   Text(
                     "${_filteredOvertimeList.length} data",
                     style: const TextStyle(
@@ -472,7 +479,7 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF3B82F6).withOpacity(0.3),
+              color: const Color(0xFF1769AA).withOpacity(0.3),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -485,7 +492,7 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
             style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
           ),
           icon: const Icon(Icons.add_rounded, size: 22),
-          backgroundColor: const Color(0xFF3B82F6),
+          backgroundColor: const Color(0xFF1769AA),
           foregroundColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -496,12 +503,53 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
     );
   }
 
+  Widget _buildIntroBanner() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.schedule_rounded, color: Colors.white, size: 30),
+          SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pengajuan lembur',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Catat jam tambahan dan pantau persetujuannya.',
+                  style: TextStyle(color: Color(0xFFE2F2FF), fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildFilterSection() {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -520,13 +568,13 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3B82F6).withOpacity(0.1),
+                    color: const Color(0xFF1769AA).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
                     Icons.date_range_rounded,
                     size: 20,
-                    color: Color(0xFF3B82F6),
+                    color: Color(0xFF1769AA),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -665,7 +713,7 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
       child: Padding(
         padding: EdgeInsets.all(60),
         child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF3B82F6)),
+          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1769AA)),
         ),
       ),
     );
@@ -724,7 +772,7 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3B82F6),
+              backgroundColor: const Color(0xFF1769AA),
               foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -783,23 +831,23 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          ElevatedButton.icon(
-            onPressed: _navigateToFormSubmit,
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text(
-              "Ajukan Lembur",
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3B82F6),
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
+          // ElevatedButton.icon(
+          //   onPressed: _navigateToFormSubmit,
+          //   icon: const Icon(Icons.add_rounded, size: 18),
+          //   label: const Text(
+          //     "Ajukan Lembur",
+          //     style: TextStyle(fontWeight: FontWeight.w600),
+          //   ),
+          //   style: ElevatedButton.styleFrom(
+          //     backgroundColor: const Color(0xFF1769AA),
+          //     foregroundColor: Colors.white,
+          //     elevation: 0,
+          //     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          //     shape: RoundedRectangleBorder(
+          //       borderRadius: BorderRadius.circular(12),
+          //     ),
+          //   ),
+          // ),
         ],
       ),
     );
@@ -938,14 +986,14 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF3B82F6).withOpacity(0.1),
+                                color: const Color(0xFF1769AA).withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 "${overtime.totalJam.toStringAsFixed(1)} jam",
                                 style: const TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFF3B82F6),
+                                  color: Color(0xFF1769AA),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -979,7 +1027,7 @@ class _OvertimeScreenState extends State<OvertimeScreen> {
                             Icon(
                               Icons.edit_rounded,
                               size: 18,
-                              color: Color(0xFF3B82F6),
+                              color: Color(0xFF1769AA),
                             ),
                             SizedBox(width: 12),
                             Text('Edit'),

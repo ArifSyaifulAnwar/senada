@@ -75,8 +75,8 @@ extension AssetStatusX on AssetStatus {
 extension AssetCategoryX on AssetCategory {
   String get label => this == AssetCategory.dipinjam ? 'Dipinjam' : 'Diambil';
   Color get color => this == AssetCategory.dipinjam
-      ? const Color(0xFF6366F1)
-      : const Color(0xFF10B981);
+      ? const Color(0xFF1769AA)
+      : const Color(0xFF0F8B8D);
   IconData get icon => this == AssetCategory.dipinjam
       ? Icons.swap_horiz_rounded
       : Icons.shopping_basket_rounded;
@@ -88,7 +88,7 @@ extension AssetCategoryX on AssetCategory {
 }
 
 const _heroGradient = LinearGradient(
-  colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+  colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
 );
@@ -139,6 +139,8 @@ class _AssetScreenState extends State<AssetScreen>
   List<InventoryItemModel> _availableInventoryItems = [];
   bool _isLoadingAvailableInventory = false;
   List<InventoryRequestModel> _myInventoryRequests = [];
+  List<Map<String, dynamic>> _myNewItemRequests = [];
+  List<Map<String, dynamic>> _pendingNewItemRequests = [];
   bool _isLoadingMyInventoryRequests = false;
   int? _downloadingInventoryLetterId;
 
@@ -171,6 +173,7 @@ class _AssetScreenState extends State<AssetScreen>
       _loadOffices(),
       _loadAvailableInventoryItems(),
       _loadMyInventoryRequests(),
+      _loadNewItemRequests(),
     ]);
   }
 
@@ -182,7 +185,9 @@ class _AssetScreenState extends State<AssetScreen>
     );
     if (mounted) {
       setState(() {
-        if (res.success && res.data != null) _availableInventoryItems = res.data!;
+        if (res.success && res.data != null) {
+          _availableInventoryItems = res.data!;
+        }
         _isLoadingAvailableInventory = false;
       });
     }
@@ -196,6 +201,23 @@ class _AssetScreenState extends State<AssetScreen>
         if (res.success && res.data != null) _myInventoryRequests = res.data!;
         _isLoadingMyInventoryRequests = false;
       });
+    }
+  }
+
+  Future<void> _loadNewItemRequests() async {
+    final mine = await InventoryService.getNewItemRequests(
+      userId: widget.userId,
+    );
+    if (mounted && mine.success) {
+      setState(() => _myNewItemRequests = mine.data ?? []);
+    }
+    if (!_isHeadHrd) return;
+    final pending = await InventoryService.getNewItemRequests(
+      userId: widget.userId,
+      pendingOnly: true,
+    );
+    if (mounted && pending.success) {
+      setState(() => _pendingNewItemRequests = pending.data ?? []);
     }
   }
 
@@ -744,6 +766,7 @@ class _AssetScreenState extends State<AssetScreen>
       _loadMyRequests(),
       _loadAvailableInventoryItems(),
       _loadMyInventoryRequests(),
+      _loadNewItemRequests(),
       if (_canManageStock) _loadAllItems(),
       if (_isHeadHrd) _loadReportPeriods(),
       if (_isHeadHrd) _loadInventoryItems(),
@@ -787,6 +810,7 @@ class _AssetScreenState extends State<AssetScreen>
         onSubmitted: () {
           _loadAvailableInventoryItems();
           _loadMyInventoryRequests();
+          _loadNewItemRequests();
         },
       ),
     );
@@ -925,7 +949,7 @@ class _AssetScreenState extends State<AssetScreen>
   Widget build(BuildContext context) {
     if (_isCheckingAccess || _tabController == null) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: const Color(0xFFF5F9FF),
         body: Container(
           decoration: const BoxDecoration(gradient: _heroGradient),
           child: const Center(
@@ -938,14 +962,14 @@ class _AssetScreenState extends State<AssetScreen>
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       body: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) => [
           SliverAppBar(
             pinned: true,
             stretch: true,
             expandedHeight: 132,
-            backgroundColor: const Color(0xFF4F46E5),
+            backgroundColor: const Color(0xFF1769AA),
             elevation: 0,
             leading: Container(
               margin: const EdgeInsets.all(8),
@@ -1009,10 +1033,10 @@ class _AssetScreenState extends State<AssetScreen>
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(46),
               child: Container(
-                color: const Color(0xFF4F46E5),
+                color: const Color(0xFF1769AA),
                 child: TabBar(
                   controller: _tabController,
-                  isScrollable: _canManageStock,
+                  isScrollable: true,
                   labelColor: Colors.white,
                   unselectedLabelColor: Colors.white.withOpacity(0.6),
                   indicator: BoxDecoration(
@@ -1075,19 +1099,7 @@ class _AssetScreenState extends State<AssetScreen>
           }
 
           if (idx == inventoryTabIndex) {
-            return FloatingActionButton.extended(
-              onPressed: () => _openInventoryForm(),
-              backgroundColor: const Color(0xFF0EA5E9),
-              elevation: 3,
-              icon: const Icon(Icons.add_rounded, color: Colors.white),
-              label: const Text(
-                'Tambah Inventaris',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            );
+            return const SizedBox.shrink();
           }
 
           if (idx == ajukanInventarisTabIndex) {
@@ -1107,15 +1119,14 @@ class _AssetScreenState extends State<AssetScreen>
           }
 
           final onKelolaStok = idx == stockTabIndex;
+          if (onKelolaStok) return const SizedBox.shrink();
           return FloatingActionButton.extended(
-            onPressed: onKelolaStok ? () => _openStockForm() : _openRequestForm,
-            backgroundColor: onKelolaStok
-                ? const Color(0xFFEA580C)
-                : const Color(0xFF4F46E5),
+            onPressed: _openRequestForm,
+            backgroundColor: const Color(0xFF1769AA),
             elevation: 3,
             icon: const Icon(Icons.add_rounded, color: Colors.white),
             label: Text(
-              onKelolaStok ? 'Tambah Barang' : 'Ajukan',
+              'Ajukan',
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w700,
@@ -1418,7 +1429,7 @@ class _AssetScreenState extends State<AssetScreen>
   Widget _buildMyRequestsTab() {
     if (_isLoadingRequests) {
       return const Center(
-        child: CircularProgressIndicator(color: Color(0xFF4F46E5)),
+        child: CircularProgressIndicator(color: Color(0xFF1769AA)),
       );
     }
     if (_myRequests.isEmpty) return _buildEmptyRequests();
@@ -1426,7 +1437,7 @@ class _AssetScreenState extends State<AssetScreen>
     return RefreshIndicator(
       onRefresh: _loadMyRequests,
       child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         itemCount: _myRequests.length,
         itemBuilder: (_, i) => _buildRequestCard(_myRequests[i]),
       ),
@@ -1815,22 +1826,171 @@ class _AssetScreenState extends State<AssetScreen>
         child: CircularProgressIndicator(color: Color(0xFF0EA5E9)),
       );
     }
-    if (_myInventoryRequests.isEmpty) {
+    if (_myInventoryRequests.isEmpty && _myNewItemRequests.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _loadMyInventoryRequests,
+        onRefresh: () async {
+          await _loadMyInventoryRequests();
+          await _loadNewItemRequests();
+        },
         child: ListView(children: [_buildEmptyMyInventoryRequests()]),
       );
     }
 
     return RefreshIndicator(
-      onRefresh: _loadMyInventoryRequests,
-      child: ListView.builder(
+      onRefresh: () async {
+        await _loadMyInventoryRequests();
+        await _loadNewItemRequests();
+      },
+      child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-        itemCount: _myInventoryRequests.length,
-        itemBuilder: (_, i) =>
-            _buildMyInventoryRequestCard(_myInventoryRequests[i]),
+        children: [
+          if (_myNewItemRequests.isNotEmpty) ...[
+            const Text(
+              'Usulan Barang Baru',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF142A44),
+              ),
+            ),
+            const SizedBox(height: 10),
+            ..._myNewItemRequests.map(_buildNewItemRequestCard),
+            const SizedBox(height: 18),
+          ],
+          ..._myInventoryRequests.map(_buildMyInventoryRequestCard),
+        ],
       ),
     );
+  }
+
+  String _newRequestField(Map<String, dynamic> item, String key) =>
+      (item[key] ?? item[key[0].toLowerCase() + key.substring(1)] ?? '')
+          .toString();
+
+  Widget _buildNewItemRequestCard(
+    Map<String, dynamic> item, {
+    bool review = false,
+  }) {
+    final status = _newRequestField(item, 'Status');
+    final nama = _newRequestField(item, 'NamaBarang');
+    final catatan = _newRequestField(item, 'Catatan');
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFD8E9FA)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.add_box_outlined, color: Color(0xFF1769AA)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    nama,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF142A44),
+                    ),
+                  ),
+                ),
+                Text(
+                  status,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1769AA),
+                  ),
+                ),
+              ],
+            ),
+            if (review) Text(_newRequestField(item, 'UserName')),
+            if (catatan.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(catatan),
+            ],
+            const SizedBox(height: 6),
+            Text(
+              'Rencana: ${_newRequestField(item, 'TanggalPinjam').split('T').first} – '
+              '${_newRequestField(item, 'TanggalRencanaKembali').split('T').first}',
+              style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+            ),
+            if (!review && status == 'Approved')
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text(
+                  'Disetujui sebagai usulan; barang belum otomatis tersedia.',
+                  style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                ),
+              ),
+            if (!review && status == 'Rejected')
+              Text('Alasan: ${_newRequestField(item, 'RejectionReason')}'),
+            if (review) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: [
+                  OutlinedButton(
+                    onPressed: () => _reviewNewItem(item, false),
+                    child: const Text('Tolak'),
+                  ),
+                  FilledButton(
+                    onPressed: () => _reviewNewItem(item, true),
+                    child: const Text('Setujui Usulan'),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _reviewNewItem(Map<String, dynamic> item, bool approve) async {
+    String? reason;
+    if (!approve) {
+      final ctrl = TextEditingController();
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Tolak usulan barang?'),
+          content: TextField(
+            controller: ctrl,
+            maxLength: 500,
+            decoration: const InputDecoration(labelText: 'Alasan penolakan'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Tolak'),
+            ),
+          ],
+        ),
+      );
+      reason = ctrl.text.trim();
+      Future.delayed(const Duration(milliseconds: 350), ctrl.dispose);
+      if (confirmed != true || reason.isEmpty) return;
+    }
+    final id = int.tryParse(_newRequestField(item, 'Id'));
+    if (id == null) return;
+    final result = await InventoryService.reviewNewItemRequest(
+      id: id,
+      reviewedBy: widget.userId,
+      status: approve ? 'Approved' : 'Rejected',
+      rejectionReason: reason,
+    );
+    if (!mounted) return;
+    _snack(result.message, err: !result.success);
+    if (result.success) _loadNewItemRequests();
   }
 
   Widget _buildEmptyMyInventoryRequests() => Center(
@@ -1943,7 +2103,11 @@ class _AssetScreenState extends State<AssetScreen>
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.date_range_rounded, size: 11, color: Colors.grey[500]),
+                Icon(
+                  Icons.date_range_rounded,
+                  size: 11,
+                  color: Colors.grey[500],
+                ),
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
@@ -1966,7 +2130,10 @@ class _AssetScreenState extends State<AssetScreen>
                 ),
                 child: Text(
                   req.catatan!,
-                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF374151)),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0xFF374151),
+                  ),
                 ),
               ),
             ],
@@ -2041,19 +2208,57 @@ class _AssetScreenState extends State<AssetScreen>
     if (_allItems.isEmpty) {
       return RefreshIndicator(
         onRefresh: _loadAllItems,
-        child: ListView(children: [_buildEmptyStock()]),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          children: [_buildStockHeader(), _buildEmptyStock()],
+        ),
       );
     }
 
     return RefreshIndicator(
       onRefresh: _loadAllItems,
       child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-        itemCount: _allItems.length,
-        itemBuilder: (_, i) => _buildStockCard(_allItems[i]),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        itemCount: _allItems.length + 1,
+        itemBuilder: (_, i) =>
+            i == 0 ? _buildStockHeader() : _buildStockCard(_allItems[i - 1]),
       ),
     );
   }
+
+  Widget _buildStockHeader() => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${_allItems.length} barang dalam katalog stok',
+          style: const TextStyle(
+            color: Color(0xFF64748B),
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: () => _openStockForm(),
+            icon: const Icon(Icons.add_rounded, size: 19),
+            label: const Text('Tambah Barang'),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF1769AA),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildEmptyStock() => Padding(
     padding: const EdgeInsets.all(40),
@@ -2063,13 +2268,13 @@ class _AssetScreenState extends State<AssetScreen>
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFF7ED),
+            color: const Color(0xFFEAF4FF),
             shape: BoxShape.circle,
           ),
           child: const Icon(
             Icons.warehouse_rounded,
             size: 48,
-            color: Color(0xFFEA580C),
+            color: Color(0xFF1769AA),
           ),
         ),
         const SizedBox(height: 16),
@@ -2078,7 +2283,7 @@ class _AssetScreenState extends State<AssetScreen>
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF374151),
+            color: Color(0xFF142A44),
           ),
         ),
         const SizedBox(height: 6),
@@ -2099,6 +2304,7 @@ class _AssetScreenState extends State<AssetScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -2142,7 +2348,7 @@ class _AssetScreenState extends State<AssetScreen>
                               style: const TextStyle(
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF1F2937),
+                                color: Color(0xFF142A44),
                               ),
                             ),
                           ),
@@ -2251,7 +2457,7 @@ class _AssetScreenState extends State<AssetScreen>
                 const SizedBox(width: 6),
                 _iconBtn(
                   Icons.edit_outlined,
-                  const Color(0xFF4F46E5),
+                  const Color(0xFF1769AA),
                   19,
                   () => _openStockForm(existing: item),
                 ),
@@ -2662,16 +2868,39 @@ class _AssetScreenState extends State<AssetScreen>
   // ── TAB 5: Inventaris (Head HRD only) ────────────────────────────────────
   Widget _buildInventoryTab() {
     return RefreshIndicator(
-      onRefresh: _loadInventoryItems,
+      onRefresh: () async {
+        await _loadInventoryItems();
+        await _loadNewItemRequests();
+      },
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         children: [
+          if (_pendingNewItemRequests.isNotEmpty) ...[
+            const Text(
+              'Usulan Barang Baru',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF142A44),
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Persetujuan ini tidak otomatis menyerahkan barang.',
+              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+            ),
+            const SizedBox(height: 12),
+            ..._pendingNewItemRequests.map(
+              (item) => _buildNewItemRequestCard(item, review: true),
+            ),
+            const SizedBox(height: 20),
+          ],
           // ── Header Inventaris: ringkasan total barang ────────────────────
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF0EA5E9), Color(0xFF0284C7)],
+                colors: [Color(0xFF1769AA), Color(0xFF124F82)],
               ),
               borderRadius: BorderRadius.circular(16),
             ),
@@ -2717,6 +2946,23 @@ class _AssetScreenState extends State<AssetScreen>
             ),
           ),
           const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => _openInventoryForm(),
+              icon: const Icon(Icons.add_rounded, size: 19),
+              label: const Text('Tambah Inventaris'),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF1769AA),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
 
           // ── Filter status ──────────────────────────────────────────────
           SizedBox(
@@ -2724,7 +2970,7 @@ class _AssetScreenState extends State<AssetScreen>
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
-                _inventoryFilterChip(null, 'Semua', const Color(0xFF0EA5E9)),
+                _inventoryFilterChip(null, 'Semua', const Color(0xFF1769AA)),
                 _inventoryFilterChip(
                   'Tersedia',
                   'Tersedia',
@@ -2733,7 +2979,7 @@ class _AssetScreenState extends State<AssetScreen>
                 _inventoryFilterChip(
                   'Dipinjam',
                   'Dipinjam',
-                  const Color(0xFF6366F1),
+                  const Color(0xFF1769AA),
                 ),
                 _inventoryFilterChip('Rusak', 'Rusak', const Color(0xFFF59E0B)),
                 _inventoryFilterChip(
@@ -2750,7 +2996,7 @@ class _AssetScreenState extends State<AssetScreen>
             const Padding(
               padding: EdgeInsets.all(40),
               child: Center(
-                child: CircularProgressIndicator(color: Color(0xFF0EA5E9)),
+                child: CircularProgressIndicator(color: Color(0xFF1769AA)),
               ),
             )
           else if (_inventoryItems.isEmpty)
@@ -2833,12 +3079,13 @@ class _AssetScreenState extends State<AssetScreen>
   );
 
   Widget _buildInventoryCard(InventoryItemModel item) {
-    final c = item.statusColor;
+    final c = item.dipinjam ? const Color(0xFF1769AA) : item.statusColor;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -2968,8 +3215,8 @@ class _AssetScreenState extends State<AssetScreen>
                         ),
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF6366F1),
-                        side: const BorderSide(color: Color(0xFF6366F1)),
+                        foregroundColor: const Color(0xFF1769AA),
+                        side: const BorderSide(color: Color(0xFF1769AA)),
                         padding: const EdgeInsets.symmetric(vertical: 9),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -2993,8 +3240,8 @@ class _AssetScreenState extends State<AssetScreen>
                         ),
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF6366F1),
-                        side: const BorderSide(color: Color(0xFF6366F1)),
+                        foregroundColor: const Color(0xFF1769AA),
+                        side: const BorderSide(color: Color(0xFF1769AA)),
                         padding: const EdgeInsets.symmetric(vertical: 9),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -3028,7 +3275,7 @@ class _AssetScreenState extends State<AssetScreen>
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0EA5E9),
+                        backgroundColor: const Color(0xFF1769AA),
                         foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 9),
@@ -3039,28 +3286,31 @@ class _AssetScreenState extends State<AssetScreen>
                     ),
                   ),
                 ],
-                const SizedBox(width: 6),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
                 _iconBtn(
                   Icons.history_rounded,
                   Colors.grey[600]!,
                   18,
                   () => _showHandoverLog(item),
                 ),
-                const SizedBox(width: 6),
                 _iconBtn(
                   Icons.report_problem_outlined,
                   Colors.orange[700]!,
                   18,
                   () => _markConditionDialog(item),
                 ),
-                const SizedBox(width: 6),
                 _iconBtn(
                   Icons.edit_outlined,
-                  const Color(0xFF4F46E5),
+                  const Color(0xFF1769AA),
                   18,
                   () => _openInventoryForm(existing: item),
                 ),
-                const SizedBox(width: 6),
                 _iconBtn(
                   Icons.delete_outline_rounded,
                   Colors.red[400]!,
@@ -3295,7 +3545,7 @@ class _AssetRequestFormState extends State<_AssetRequestForm> {
     final c = _kategori.color;
 
     return DraggableScrollableSheet(
-      initialChildSize: 0.85,
+      initialChildSize: 0.88,
       minChildSize: 0.5,
       maxChildSize: 0.95,
       builder: (_, scrollCtrl) => Container(
@@ -3333,14 +3583,33 @@ class _AssetRequestFormState extends State<_AssetRequestForm> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Text(
-                    'Ajukan Asset',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Ajukan Asset',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF142A44),
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Pilih barang sesuai kebutuhan kerja Anda',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1),
+            const Divider(height: 1, color: Color(0xFFD8E9FA)),
             Expanded(
               child: ListView(
                 controller: scrollCtrl,
@@ -3386,9 +3655,9 @@ class _AssetRequestFormState extends State<_AssetRequestForm> {
                   const SizedBox(height: 10),
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: const Color(0xFFF5F9FF),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: const Color(0xFFD8E9FA)),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<AssetOfficeModel>(
@@ -3403,11 +3672,14 @@ class _AssetRequestFormState extends State<_AssetRequestForm> {
                               color: Colors.grey[400],
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              'Pilih lokasi kantor...',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.grey[500],
+                            Flexible(
+                              child: Text(
+                                'Pilih lokasi kantor...',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey[500],
+                                ),
                               ),
                             ),
                           ],
@@ -3421,14 +3693,18 @@ class _AssetRequestFormState extends State<_AssetRequestForm> {
                                     const Icon(
                                       Icons.location_on_rounded,
                                       size: 16,
-                                      color: Color(0xFF4F46E5),
+                                      color: Color(0xFF1769AA),
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(
-                                      o.officeName,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
+                                    Expanded(
+                                      child: Text(
+                                        o.officeName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -3592,10 +3868,15 @@ class _AssetRequestFormState extends State<_AssetRequestForm> {
 
             // ── Submit Button ──────────────────────────────────────────
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                12,
+                20,
+                12 + MediaQuery.of(context).padding.bottom,
+              ),
               decoration: BoxDecoration(
                 color: Colors.white,
-                border: Border(top: BorderSide(color: Colors.grey.shade200)),
+                border: const Border(top: BorderSide(color: Color(0xFFD8E9FA))),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.05),
@@ -3609,7 +3890,7 @@ class _AssetRequestFormState extends State<_AssetRequestForm> {
                 child: ElevatedButton(
                   onPressed: _isSubmitting ? null : _submit,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: c,
+                    backgroundColor: const Color(0xFF1769AA),
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 15),
@@ -3657,10 +3938,10 @@ class _AssetRequestFormState extends State<_AssetRequestForm> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
         decoration: BoxDecoration(
-          color: selected ? c.withOpacity(0.08) : const Color(0xFFF8FAFC),
+          color: selected ? c.withOpacity(0.08) : const Color(0xFFF5F9FF),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? c : const Color(0xFFE2E8F0),
+            color: selected ? c : const Color(0xFFD8E9FA),
             width: selected ? 1.6 : 1,
           ),
         ),
@@ -5006,7 +5287,10 @@ class _InventoryItemFormState extends State<_InventoryItemForm> {
                           value: 'Rusak Berat',
                           child: Text('Rusak Berat'),
                         ),
-                        DropdownMenuItem(value: 'Hilang', child: Text('Hilang')),
+                        DropdownMenuItem(
+                          value: 'Hilang',
+                          child: Text('Hilang'),
+                        ),
                       ],
                       onChanged: (v) => setState(() => _kondisi = v ?? 'Baik'),
                     ),
@@ -5933,6 +6217,8 @@ class _InventoryRequestForm extends StatefulWidget {
 
 class _InventoryRequestFormState extends State<_InventoryRequestForm> {
   InventoryItemModel? _selectedItem;
+  bool _requestNewItem = false;
+  final _newItemCtrl = TextEditingController();
   DateTime? _tanggalPinjam = DateTime.now();
   DateTime? _tanggalRencanaKembali;
   final _catatanCtrl = TextEditingController();
@@ -5946,6 +6232,7 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
 
   @override
   void dispose() {
+    _newItemCtrl.dispose();
     _catatanCtrl.dispose();
     super.dispose();
   }
@@ -5972,9 +6259,17 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
   }
 
   Future<void> _submit() async {
-    if (_selectedItem == null) {
+    if (_requestNewItem && _newItemCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pilih barang Inventaris terlebih dahulu')),
+        const SnackBar(content: Text('Isi nama barang yang ingin diajukan')),
+      );
+      return;
+    }
+    if (!_requestNewItem && _selectedItem == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pilih barang Inventaris terlebih dahulu'),
+        ),
       );
       return;
     }
@@ -5997,15 +6292,24 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
 
     setState(() => _isSubmitting = true);
 
-    final res = await InventoryService.createInventoryRequest(
-      inventoryItemId: _selectedItem!.id,
-      userId: widget.userId,
-      tanggalPinjam: _tanggalPinjam!,
-      tanggalRencanaKembali: _tanggalRencanaKembali!,
-      catatan: _catatanCtrl.text.trim().isEmpty
-          ? null
-          : _catatanCtrl.text.trim(),
-    );
+    final catatan = _catatanCtrl.text.trim().isEmpty
+        ? null
+        : _catatanCtrl.text.trim();
+    final res = _requestNewItem
+        ? await InventoryService.createNewItemRequest(
+            userId: widget.userId,
+            namaBarang: _newItemCtrl.text.trim(),
+            tanggalPinjam: _tanggalPinjam!,
+            tanggalRencanaKembali: _tanggalRencanaKembali!,
+            catatan: catatan,
+          )
+        : await InventoryService.createInventoryRequest(
+            inventoryItemId: _selectedItem!.id,
+            userId: widget.userId,
+            tanggalPinjam: _tanggalPinjam!,
+            tanggalRencanaKembali: _tanggalRencanaKembali!,
+            catatan: catatan,
+          );
 
     if (!mounted) return;
 
@@ -6032,7 +6336,7 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
-      initialChildSize: 0.8,
+      initialChildSize: 0.86,
       minChildSize: 0.5,
       maxChildSize: 0.95,
       builder: (_, scrollCtrl) => Container(
@@ -6058,7 +6362,7 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0EA5E9),
+                      color: const Color(0xFF1769AA),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(
@@ -6068,34 +6372,86 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Text(
-                    'Ajukan Peminjaman Inventaris',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Pinjam Inventaris',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF142A44),
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Pinjam barang tersedia atau usulkan barang baru',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1),
+            const Divider(height: 1, color: Color(0xFFD8E9FA)),
             Expanded(
               child: ListView(
                 controller: scrollCtrl,
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                 children: [
                   const Text(
                     'Barang',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 10),
-                  if (widget.presetItem != null)
+                  if (widget.presetItem == null) ...[
+                    SegmentedButton<bool>(
+                      segments: const [
+                        ButtonSegment(
+                          value: false,
+                          label: Text('Barang tersedia'),
+                        ),
+                        ButtonSegment(value: true, label: Text('Barang baru')),
+                      ],
+                      selected: {_requestNewItem},
+                      onSelectionChanged: (value) => setState(() {
+                        _requestNewItem = value.first;
+                      }),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_requestNewItem)
+                    TextField(
+                      controller: _newItemCtrl,
+                      maxLength: 200,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: InputDecoration(
+                        hintText: 'Contoh: Laptop desain grafis',
+                        helperText:
+                            'Usulan akan ditinjau HRD; belum otomatis dipinjamkan.',
+                        helperMaxLines: 2,
+                        filled: true,
+                        fillColor: const Color(0xFFF5F9FF),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    )
+                  else if (widget.presetItem != null)
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
+                        color: const Color(0xFFF5F9FF),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: const Color(0xFFD8E9FA)),
                       ),
                       child: Text(
                         '${widget.presetItem!.namaBarang} (${widget.presetItem!.kodeAset})',
@@ -6108,9 +6464,9 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
                   else
                     Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
+                        color: const Color(0xFFF5F9FF),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: const Color(0xFFD8E9FA)),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<InventoryItemModel>(
@@ -6130,6 +6486,8 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
                                   value: i,
                                   child: Text(
                                     '${i.namaBarang} (${i.kodeAset})',
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
                                     style: const TextStyle(fontSize: 13),
                                   ),
                                 ),
@@ -6157,9 +6515,11 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
                               vertical: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
+                              color: const Color(0xFFF5F9FF),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                              border: Border.all(
+                                color: const Color(0xFFD8E9FA),
+                              ),
                             ),
                             child: Row(
                               children: [
@@ -6176,6 +6536,8 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
                                     children: [
                                       Text(
                                         'Tanggal Pinjam',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 9.5,
                                           color: Colors.grey[500],
@@ -6187,11 +6549,13 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
                                                 'dd MMM yyyy',
                                               ).format(_tanggalPinjam!)
                                             : 'Pilih tanggal',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w700,
                                           color: _tanggalPinjam != null
-                                              ? const Color(0xFF1F2937)
+                                              ? const Color(0xFF142A44)
                                               : Colors.grey[400],
                                         ),
                                       ),
@@ -6213,9 +6577,11 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
                               vertical: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
+                              color: const Color(0xFFF5F9FF),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                              border: Border.all(
+                                color: const Color(0xFFD8E9FA),
+                              ),
                             ),
                             child: Row(
                               children: [
@@ -6232,6 +6598,8 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
                                     children: [
                                       Text(
                                         'Rencana Kembali',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 9.5,
                                           color: Colors.grey[500],
@@ -6243,11 +6611,13 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
                                                 'dd MMM yyyy',
                                               ).format(_tanggalRencanaKembali!)
                                             : 'Pilih tanggal',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w700,
                                           color: _tanggalRencanaKembali != null
-                                              ? const Color(0xFF1F2937)
+                                              ? const Color(0xFF142A44)
                                               : Colors.grey[400],
                                         ),
                                       ),
@@ -6274,49 +6644,59 @@ class _InventoryRequestFormState extends State<_InventoryRequestForm> {
                     decoration: InputDecoration(
                       hintText: 'Tambahkan catatan jika perlu',
                       filled: true,
-                      fillColor: const Color(0xFFF8FAFC),
+                      fillColor: const Color(0xFFF5F9FF),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton(
-                      onPressed: _isSubmitting ? null : _submit,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0EA5E9),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.white,
-                                ),
-                              ),
-                            )
-                          : const Text(
-                              'Ajukan Peminjaman',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
                     ),
                   ),
                 ],
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                12,
+                20,
+                12 + MediaQuery.of(context).padding.bottom,
+              ),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: Color(0xFFD8E9FA))),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: _isSubmitting ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF1769AA),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
+                          ),
+                        )
+                      : const Text(
+                          'Ajukan Peminjaman',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                ),
               ),
             ),
           ],
@@ -6438,10 +6818,7 @@ class _AssetReportDetailSheet extends StatelessWidget {
                         ),
                         if (header.organization?.isNotEmpty == true)
                           _detailInfoRow('Departemen', header.organization!),
-                        _detailInfoRow(
-                          'Total Transaksi',
-                          '${details.length}',
-                        ),
+                        _detailInfoRow('Total Transaksi', '${details.length}'),
                       ],
                     ),
                   ),

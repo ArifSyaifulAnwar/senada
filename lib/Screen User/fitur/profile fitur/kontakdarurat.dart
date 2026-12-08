@@ -271,17 +271,17 @@ class _EmergencyContactScreenState extends State<EmergencyContactScreen>
         margin: EdgeInsets.only(bottom: 16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.08),
-              blurRadius: 10,
-              offset: Offset(0, 4),
+              color: const Color(0xFF1769AA).withOpacity(0.07),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
             ),
           ],
           border: contact.isPrimary
-              ? Border.all(color: Color(0xFF007AFF), width: 2)
-              : Border.all(color: Colors.grey.withOpacity(0.1), width: 1),
+              ? Border.all(color: const Color(0xFF1769AA), width: 2)
+              : Border.all(color: const Color(0xFFD8E9FA)),
         ),
         child: Padding(
           padding: EdgeInsets.all(20),
@@ -297,7 +297,7 @@ class _EmergencyContactScreenState extends State<EmergencyContactScreen>
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: Color(0xFF007AFF).withOpacity(0.1),
+                      color: const Color(0xFFEAF4FF),
                       borderRadius: BorderRadius.circular(28),
                     ),
                     child: Center(
@@ -306,7 +306,7 @@ class _EmergencyContactScreenState extends State<EmergencyContactScreen>
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF007AFF),
+                          color: const Color(0xFF1769AA),
                         ),
                       ),
                     ),
@@ -337,7 +337,7 @@ class _EmergencyContactScreenState extends State<EmergencyContactScreen>
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Color(0xFF007AFF),
+                                  color: Color(0xFF1769AA),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
@@ -357,7 +357,7 @@ class _EmergencyContactScreenState extends State<EmergencyContactScreen>
                           contact.relationship,
                           style: TextStyle(
                             fontSize: 14,
-                            color: Color(0xFF007AFF),
+                            color: Color(0xFF1769AA),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -539,14 +539,14 @@ class _EmergencyContactScreenState extends State<EmergencyContactScreen>
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: Color(0xFF007AFF),
+          backgroundColor: const Color(0xFF1769AA),
           foregroundColor: Colors.white,
           padding: EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
           elevation: 0,
-          shadowColor: Color(0xFF007AFF).withOpacity(0.3),
+          shadowColor: const Color(0xFF1769AA).withOpacity(0.2),
         ),
       ),
     );
@@ -593,14 +593,14 @@ class _EmergencyContactScreenState extends State<EmergencyContactScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFAFAFA),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Text(
           'Kontak Darurat',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: const Color(0xFF142A44),
             letterSpacing: 0.3,
           ),
         ),
@@ -610,17 +610,21 @@ class _EmergencyContactScreenState extends State<EmergencyContactScreen>
         leading: Container(
           margin: EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
-            icon: Icon(Icons.arrow_back_ios, color: Colors.black87, size: 18),
+            icon: const Icon(
+              Icons.arrow_back_ios,
+              color: Color(0xFF1769AA),
+              size: 18,
+            ),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh, color: Colors.black87),
+            icon: const Icon(Icons.refresh, color: Color(0xFF1769AA)),
             onPressed: _loadEmergencyContacts,
           ),
         ],
@@ -642,7 +646,7 @@ class _EmergencyContactScreenState extends State<EmergencyContactScreen>
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
+                          colors: [Color(0xFF1769AA), Color(0xFF142A44)],
                         ),
                         borderRadius: BorderRadius.circular(16),
                       ),

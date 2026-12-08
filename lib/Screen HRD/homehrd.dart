@@ -112,7 +112,7 @@ class _HomePageHRDState extends State<HomePageHRD> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final double scale = size.width / 375.0;
+    final double scale = (size.width / 375.0).clamp(0.9, 1.15);
     final bool isWeb = _isWideScreen(context);
 
     List<Widget> pages = [
@@ -141,7 +141,7 @@ class _HomePageHRDState extends State<HomePageHRD> {
         // ── WEB: tidak ada bottom nav bar & tidak ada FAB ──
         if (isWeb) {
           return Scaffold(
-            backgroundColor: const Color(0xFFFAFAFA),
+            backgroundColor: const Color(0xFFF5F9FF),
             body: Row(
               children: [
                 // Sidebar navigasi kiri
@@ -158,28 +158,19 @@ class _HomePageHRDState extends State<HomePageHRD> {
           body: pages[myCurrentIndex],
           floatingActionButtonLocation:
               FloatingActionButtonLocation.centerDocked,
-          floatingActionButton: Container(
+          floatingActionButton: SizedBox(
             width: 60 * scale,
             height: 60 * scale,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF2E57C9),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.blueAccent.withOpacity(0.4),
-                  blurRadius: 12 * scale,
-                  offset: Offset(0, 6 * scale),
-                ),
-              ],
-            ),
             child: FloatingActionButton(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
+              backgroundColor: const Color(0xFF1769AA),
+              foregroundColor: Colors.white,
+              elevation: 4,
+              shape: const CircleBorder(),
+              tooltip: 'Buka absensi',
               onPressed: () => setState(() => myCurrentIndex = 2),
               child: Icon(
-                Icons.camera_alt,
+                Icons.camera_alt_rounded,
                 size: 24 * scale,
-                color: Colors.white,
               ),
             ),
           ),
@@ -237,7 +228,7 @@ class _HomePageHRDState extends State<HomePageHRD> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: const Color(0xFF2E57C9),
+                color: const Color(0xFF1769AA),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(Icons.apartment, color: Colors.white, size: 22),
@@ -266,7 +257,7 @@ class _HomePageHRDState extends State<HomePageHRD> {
         padding: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF2E57C9).withOpacity(0.1)
+              ? const Color(0xFFEAF4FF)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
@@ -276,14 +267,14 @@ class _HomePageHRDState extends State<HomePageHRD> {
             Icon(
               item.icon,
               size: 22,
-              color: isSelected ? const Color(0xFF2E57C9) : Colors.grey[500],
+              color: isSelected ? const Color(0xFF1769AA) : Colors.grey[500],
             ),
             const SizedBox(height: 3),
             Text(
               item.label,
               style: TextStyle(
                 fontSize: 9,
-                color: isSelected ? const Color(0xFF2E57C9) : Colors.grey[500],
+                color: isSelected ? const Color(0xFF1769AA) : Colors.grey[500],
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
               ),
               textAlign: TextAlign.center,
@@ -306,13 +297,13 @@ class _HomePageHRDState extends State<HomePageHRD> {
       child: Container(
         padding: EdgeInsets.all(6 * scale),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.blue.shade50 : Colors.transparent,
+          color: isSelected ? const Color(0xFFEAF4FF) : Colors.transparent,
           borderRadius: BorderRadius.circular(12 * scale),
         ),
         child: Icon(
           icon,
           size: 24 * scale,
-          color: isSelected ? const Color(0xFF2E57C9) : Colors.grey,
+          color: isSelected ? const Color(0xFF1769AA) : Colors.grey,
         ),
       ),
     );

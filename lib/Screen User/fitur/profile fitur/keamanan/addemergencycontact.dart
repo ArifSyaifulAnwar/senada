@@ -216,7 +216,7 @@ class _AddEmergencyContactScreenState extends State<AddEmergencyContactScreen>
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: const Color(0xFF007AFF), width: 2),
+        borderSide: BorderSide(color: const Color(0xFF1769AA), width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -405,7 +405,7 @@ class _AddEmergencyContactScreenState extends State<AddEmergencyContactScreen>
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
+            colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
           ),
           borderRadius: BorderRadius.circular(16),
         ),
@@ -750,12 +750,12 @@ class _AddEmergencyContactScreenState extends State<AddEmergencyContactScreen>
                               Container(
                                 padding: EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: Color(0xFF007AFF).withOpacity(0.1),
+                                  color: Color(0xFF1769AA).withOpacity(0.1),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Icon(
                                   Icons.star_outline,
-                                  color: Color(0xFF007AFF),
+                                  color: Color(0xFF1769AA),
                                   size: 20,
                                 ),
                               ),
@@ -790,7 +790,7 @@ class _AddEmergencyContactScreenState extends State<AddEmergencyContactScreen>
                                     _isPrimary = value;
                                   });
                                 },
-                                activeColor: Color(0xFF007AFF),
+                                activeColor: Color(0xFF1769AA),
                               ),
                             ],
                           ),
@@ -809,8 +809,8 @@ class _AddEmergencyContactScreenState extends State<AddEmergencyContactScreen>
                                 ? null
                                 : LinearGradient(
                                     colors: [
-                                      const Color(0xFF007AFF),
-                                      const Color(0xFF5856D6),
+                                      const Color(0xFF1769AA),
+                                      const Color(0xFF0E4C82),
                                     ],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
@@ -821,7 +821,7 @@ class _AddEmergencyContactScreenState extends State<AddEmergencyContactScreen>
                                 : [
                                     BoxShadow(
                                       color: const Color(
-                                        0xFF007AFF,
+                                        0xFF1769AA,
                                       ).withOpacity(0.3),
                                       blurRadius: 12,
                                       offset: Offset(0, 6),
@@ -983,7 +983,7 @@ class _AddEmergencyContactScreenState extends State<AddEmergencyContactScreen>
             icon: Icon(Icons.refresh),
             label: Text('Coba Lagi'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xFF007AFF),
+              backgroundColor: Color(0xFF1769AA),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),

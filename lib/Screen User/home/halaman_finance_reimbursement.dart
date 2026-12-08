@@ -45,11 +45,11 @@ class HalamanFinanceReimbursement extends StatefulWidget {
 class _HalamanFinanceReimbursementState
     extends State<HalamanFinanceReimbursement>
     with SingleTickerProviderStateMixin {
-  static const Color _primary = Color(0xFF6366F1);
+  static const Color _primary = Color(0xFF1769AA);
   static const Color _success = Color(0xFF10B981);
   static const Color _warning = Color(0xFFF59E0B);
   static const Color _danger = Color(0xFFEF4444);
-  static const Color _info = Color(0xFF3B82F6);
+  static const Color _info = Color(0xFF0EA5E9);
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -689,7 +689,7 @@ class _HalamanFinanceReimbursementState
     final isWeb = _isWebLayout(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: _buildAppBar(isWeb),
       body: _isLoading
           ? _buildLoadingState()
@@ -705,6 +705,7 @@ class _HalamanFinanceReimbursementState
     return AppBar(
       elevation: 0,
       backgroundColor: Colors.white,
+      foregroundColor: const Color(0xFF142A44),
       centerTitle: !isWeb,
       title: Row(
         mainAxisSize: MainAxisSize.min,
@@ -712,7 +713,7 @@ class _HalamanFinanceReimbursementState
           Container(
             padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
-              color: _primary.withOpacity(0.10),
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(9),
             ),
             child: const Icon(
@@ -724,10 +725,10 @@ class _HalamanFinanceReimbursementState
           const SizedBox(width: 10),
           Flexible(
             child: Text(
-              'Manajemen Reimbursement',
+              isWeb ? 'Manajemen Reimbursement' : 'Panel Finance',
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF142A44),
                 fontWeight: FontWeight.w700,
                 fontSize: isWeb ? 20 : 17,
               ),
@@ -739,7 +740,7 @@ class _HalamanFinanceReimbursementState
         padding: const EdgeInsets.all(8),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: const Color(0xFFF3F4F6),
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
@@ -754,7 +755,7 @@ class _HalamanFinanceReimbursementState
           padding: const EdgeInsets.all(8),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F4F6),
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(12),
             ),
             child: IconButton(
@@ -769,11 +770,16 @@ class _HalamanFinanceReimbursementState
           ? null
           : TabBar(
               controller: _tabController,
-              isScrollable: true,
+              isScrollable: false,
               labelColor: _primary,
-              unselectedLabelColor: const Color(0xFF6B7280),
+              unselectedLabelColor: const Color(0xFF64748B),
               indicatorColor: _primary,
               indicatorWeight: 3,
+              labelStyle: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+              unselectedLabelStyle: const TextStyle(fontSize: 11),
               tabs: const [
                 Tab(
                   icon: Icon(Icons.dashboard_rounded, size: 18),
@@ -1093,7 +1099,7 @@ class _HalamanFinanceReimbursementState
       onRefresh: _refreshData,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
         children: [
           _buildWelcomeBanner(),
           const SizedBox(height: 16),
@@ -1162,16 +1168,16 @@ class _HalamanFinanceReimbursementState
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [_primary, Color(0xFF8B5CF6)],
+          colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: _primary.withOpacity(0.28),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: _primary.withOpacity(0.14),
+            blurRadius: 18,
+            offset: const Offset(0, 7),
           ),
         ],
       ),
@@ -1198,7 +1204,7 @@ class _HalamanFinanceReimbursementState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Finance Department',
+                      'PANEL FINANCE',
                       style: TextStyle(fontSize: 11, color: Colors.white70),
                     ),
                     const SizedBox(height: 4),
@@ -1206,8 +1212,8 @@ class _HalamanFinanceReimbursementState
                       name,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 18,
                       ),
                     ),
                   ],
@@ -1219,8 +1225,8 @@ class _HalamanFinanceReimbursementState
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.11),
-              borderRadius: BorderRadius.circular(12),
+              color: Colors.white.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
               children: [
@@ -1288,12 +1294,14 @@ class _HalamanFinanceReimbursementState
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Statistik Reimbursement',
-              style: TextStyle(
-                fontSize: 17,
-                color: Color(0xFF1F2937),
-                fontWeight: FontWeight.w700,
+            const Expanded(
+              child: Text(
+                'Statistik Reimbursement',
+                style: TextStyle(
+                  fontSize: 17,
+                  color: Color(0xFF142A44),
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
             TextButton.icon(
@@ -1314,7 +1322,7 @@ class _HalamanFinanceReimbursementState
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: constraints.maxWidth >= 650 ? 1.55 : 1.30,
+              childAspectRatio: constraints.maxWidth >= 650 ? 1.55 : 1.20,
               children: [
                 _buildStatCard(
                   title: 'Total Masuk',
@@ -1367,15 +1375,15 @@ class _HalamanFinanceReimbursementState
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: urgent ? color.withOpacity(0.55) : const Color(0xFFE5E7EB),
-            width: urgent ? 2 : 1,
+            color: urgent ? color.withOpacity(0.35) : const Color(0xFFD8E9FA),
+            width: 1,
           ),
           boxShadow: [
             BoxShadow(
@@ -1750,8 +1758,8 @@ class _HalamanFinanceReimbursementState
       children: [
         _buildFilterPanel(),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-          color: const Color(0xFFF8FAFC),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          color: const Color(0xFFF5F9FF),
           child: Row(
             children: [
               const Expanded(
@@ -1759,8 +1767,8 @@ class _HalamanFinanceReimbursementState
                   'Daftar Pengajuan',
                   style: TextStyle(
                     fontSize: 15,
-                    color: Color(0xFF1F2937),
-                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF142A44),
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
@@ -1786,7 +1794,7 @@ class _HalamanFinanceReimbursementState
 
                       if (!grid) {
                         return ListView.builder(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
                           itemCount: _filteredItems.length,
                           itemBuilder: (context, index) =>
                               _buildReimbursementCard(_filteredItems[index]),
@@ -1794,7 +1802,7 @@ class _HalamanFinanceReimbursementState
                       }
 
                       return GridView.builder(
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(16),
                         itemCount: _filteredItems.length,
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
@@ -1819,10 +1827,26 @@ class _HalamanFinanceReimbursementState
       value: _selectedPeriod,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: 'Periode',
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-        contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-        isDense: true,
+        labelText: 'Periode kerja',
+        prefixIcon: const Icon(
+          Icons.calendar_month_rounded,
+          color: _primary,
+          size: 20,
+        ),
+        filled: true,
+        fillColor: Colors.white,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: _primary, width: 1.5),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 14,
+          horizontal: 14,
+        ),
       ),
       items: [
         const DropdownMenuItem<WorkPeriodModel?>(
@@ -1849,7 +1873,7 @@ class _HalamanFinanceReimbursementState
 
   Widget _buildFilterPanel() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
       color: Colors.white,
       child: Column(
         children: [
@@ -1860,22 +1884,26 @@ class _HalamanFinanceReimbursementState
               final search = TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  hintText: 'Cari nama, judul, kategori, atau jabatan...',
-                  prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                  hintText: 'Cari nama atau judul pengajuan',
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    size: 20,
+                    color: _primary,
+                  ),
                   filled: true,
-                  fillColor: const Color(0xFFF9FAFB),
+                  fillColor: const Color(0xFFF5F9FF),
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
                     vertical: 12,
                     horizontal: 12,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                    borderRadius: BorderRadius.circular(13),
+                    borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                    borderRadius: BorderRadius.circular(13),
+                    borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                   ),
                 ),
               );
@@ -1928,7 +1956,8 @@ class _HalamanFinanceReimbursementState
                   const SizedBox(height: 10),
                   _buildPeriodDropdown(),
                   const SizedBox(height: 10),
-                  statusFilter,
+                  // Status dipilih melalui chip di bawah agar tidak ada dua
+                  // kontrol dengan fungsi sama pada layar sempit.
                 ],
               );
             },
@@ -1936,36 +1965,33 @@ class _HalamanFinanceReimbursementState
           const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerLeft,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: _statusOptions.map((option) {
-                  final selected = _selectedStatus == option.value;
-
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: FilterChip(
-                      selected: selected,
-                      label: Text(option.label),
-                      onSelected: (_) {
-                        setState(() {
-                          _selectedStatus = option.value;
-                          _filteredItems = _filterItems(_allItems);
-                        });
-                      },
-                      selectedColor: _primary.withOpacity(0.12),
-                      checkmarkColor: _primary,
-                      labelStyle: TextStyle(
-                        color: selected ? _primary : const Color(0xFF6B7280),
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        fontSize: 12,
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
+            child: Wrap(
+              spacing: 7,
+              runSpacing: 3,
+              children: _statusOptions.map((option) {
+                final selected = _selectedStatus == option.value;
+                return ChoiceChip(
+                  selected: selected,
+                  label: Text(option.label),
+                  onSelected: (_) {
+                    setState(() {
+                      _selectedStatus = option.value;
+                      _filteredItems = _filterItems(_allItems);
+                    });
+                  },
+                  selectedColor: const Color(0xFFEAF4FF),
+                  backgroundColor: Colors.white,
+                  side: BorderSide(
+                    color: selected ? _primary : const Color(0xFFD8E9FA),
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  labelStyle: TextStyle(
+                    color: selected ? _primary : const Color(0xFF64748B),
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 12,
+                  ),
+                );
+              }).toList(),
             ),
           ),
         ],
@@ -2194,26 +2220,23 @@ class _HalamanFinanceReimbursementState
 
     return InkWell(
       onTap: () => _showDetail(item),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       child: Container(
         margin: compact ? EdgeInsets.zero : const EdgeInsets.only(bottom: 14),
         padding: EdgeInsets.all(compact ? 12 : 16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: urgent
-                ? _danger.withOpacity(0.40)
-                : item.isPendingFinance
-                ? _warning.withOpacity(0.34)
-                : const Color(0xFFE5E7EB),
-            width: urgent ? 1.6 : 1,
+                ? _warning.withOpacity(0.50)
+                : const Color(0xFFD8E9FA),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 9,
-              offset: const Offset(0, 3),
+              color: _primary.withOpacity(0.06),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -2225,10 +2248,10 @@ class _HalamanFinanceReimbursementState
                 Expanded(
                   child: Text(
                     item.title.isEmpty ? 'Reimbursement' : item.title,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: const Color(0xFF1F2937),
+                      color: const Color(0xFF142A44),
                       fontSize: compact ? 13 : 15,
                       fontWeight: FontWeight.w800,
                     ),
@@ -2288,8 +2311,8 @@ class _HalamanFinanceReimbursementState
             Container(
               padding: EdgeInsets.all(compact ? 8 : 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(9),
+                color: const Color(0xFFF5F9FF),
+                borderRadius: BorderRadius.circular(11),
               ),
               child: Row(
                 children: [
@@ -2374,6 +2397,10 @@ class _HalamanFinanceReimbursementState
                       style: OutlinedButton.styleFrom(
                         foregroundColor: _danger,
                         side: BorderSide(color: _danger.withOpacity(0.55)),
+                        minimumSize: const Size(0, 42),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(11),
+                        ),
                       ),
                     ),
                   ),
@@ -2386,6 +2413,11 @@ class _HalamanFinanceReimbursementState
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _success,
                         foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 42),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(11),
+                        ),
                       ),
                     ),
                   ),
@@ -3363,7 +3395,7 @@ class _HalamanFinanceReimbursementState
       'webp',
       'bmp',
     ].contains(extension)) {
-      return const Color(0xFF8B5CF6);
+      return const Color(0xFF1769AA);
     }
     if (extension == 'pdf') return _danger;
     if (const ['doc', 'docx'].contains(extension)) return _info;
@@ -3795,7 +3827,7 @@ class FinanceReimbursementReportModal extends StatefulWidget {
 
 class _FinanceReimbursementReportModalState
     extends State<FinanceReimbursementReportModal> {
-  static const Color _primary = Color(0xFF6366F1);
+  static const Color _primary = Color(0xFF1769AA);
 
   String _selectedReportType = 'period';
   WorkPeriodModel? _selectedPeriod;
@@ -4200,7 +4232,7 @@ class _FinanceReimbursementReportModalState
         _statTile(
           'Total',
           '$total',
-          const Color(0xFF6366F1),
+          const Color(0xFF1769AA),
           Icons.receipt_long_rounded,
         ),
         _statTile(
@@ -4230,7 +4262,7 @@ class _FinanceReimbursementReportModalState
         _statTile(
           'Total Nilai',
           _fmtCurr(totalAmt),
-          const Color(0xFF8B5CF6),
+          const Color(0xFF0EA5E9),
           Icons.account_balance_wallet_rounded,
           smallText: true,
         ),

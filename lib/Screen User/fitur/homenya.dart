@@ -24,6 +24,7 @@ import 'package:absensikaryawan/Services/teguran_service.dart';
 import 'package:absensikaryawan/Services/time_off_service.dart';
 import 'package:absensikaryawan/Services/token_service.dart';
 import 'package:absensikaryawan/designnya/attendance_summary.dart';
+import 'package:absensikaryawan/designnya/mobile_home_header.dart';
 import 'package:absensikaryawan/designnya/tanggal.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -633,8 +634,8 @@ class _HomePageState extends State<HomeScreen> {
 
   Color _getSliderColor() {
     if (_hasCheckedOut) return Colors.grey;
-    if (_hasCheckedIn) return const Color(0xFFFC8980);
-    return Colors.blue;
+    if (_hasCheckedIn) return const Color(0xFF1769AA);
+    return const Color(0xFF1769AA);
   }
 
   String _getSliderText() {
@@ -673,7 +674,7 @@ class _HomePageState extends State<HomeScreen> {
         : (bottomSafeArea > 0 ? bottomSafeArea + 16 : 40);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: const Color(0xFFF5F9FF),
       body: SafeArea(
         child: isWeb
             ? _buildWebLayout(
@@ -700,30 +701,70 @@ class _HomePageState extends State<HomeScreen> {
     return Column(
       children: [
         Expanded(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(vertical: 16, horizontal: hPad),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildProfileSection(scale, hPad),
-                SizedBox(height: 20 * scale),
-                _buildAttendanceStatusInfo(scale),
-                SizedBox(height: 20 * scale),
-                const TanggalanHorizontal(),
-                SizedBox(height: 20 * scale),
-                const AttendanceSummary(),
-                SizedBox(height: 20 * scale),
-                _buildServiceIconsSection(scale, isWeb: false),
-                SizedBox(height: 20 * scale),
-                _buildActivitiesSection(scale),
-                SizedBox(height: 20 * scale),
-                _buildTasksAndTimesheetSection(scale),
-                if (_errorMessage != null) _buildDebugInfo(scale, hPad),
-              ],
+          child: RefreshIndicator(
+            onRefresh: () async {
+              await Future.wait([
+                _checkTodayAttendanceStatus(),
+                _checkHariIniHome(),
+                _loadUnreadNotificationCount(),
+              ]);
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  MobileHomeHeader(
+                    role: 'Karyawan',
+                    profile: _buildProfileSection(scale, hPad),
+                    attendanceStatus: _buildAttendanceStatusInfo(scale),
+                  ),
+                  SizedBox(height: 24 * scale),
+                  const TanggalanHorizontal(),
+                  SizedBox(height: 24 * scale),
+                  _buildServiceIconsSection(scale, isWeb: false),
+                  SizedBox(height: 24 * scale),
+                  _buildMobileSectionLabel('Informasi kerja', 'Jadwal Kerja'),
+                  const SizedBox(height: 12),
+                  const AttendanceSummary(),
+                  SizedBox(height: 24 * scale),
+                  _buildActivitiesSection(scale),
+                  SizedBox(height: 20 * scale),
+                  _buildTasksAndTimesheetSection(scale),
+                  if (_errorMessage != null) _buildDebugInfo(scale, hPad),
+                ],
+              ),
             ),
           ),
         ),
         _buildSlideButton(scale, hPad, slidePad, screenHeight * 0.07),
+      ],
+    );
+  }
+
+  Widget _buildMobileSectionLabel(String eyebrow, String title) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          eyebrow.toUpperCase(),
+          style: const TextStyle(
+            color: Color(0xFF1769AA),
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.3,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          title,
+          style: const TextStyle(
+            color: Color(0xFF142A44),
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ],
     );
   }
@@ -808,6 +849,10 @@ class _HomePageState extends State<HomeScreen> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(hPad, 12, hPad, bottomPad),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Color(0xFFD8E9FA))),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -891,7 +936,7 @@ class _HomePageState extends State<HomeScreen> {
       _buildServiceIconData(
         Icons.calendar_today,
         "Kalender",
-        const Color(0xFF007AFF),
+        const Color(0xFF1769AA),
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const HalamanCalendar()),
@@ -900,7 +945,7 @@ class _HomePageState extends State<HomeScreen> {
       _buildServiceIconData(
         Icons.schedule,
         "Izin",
-        const Color(0xFF007AFF),
+        const Color(0xFF1769AA),
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
@@ -1000,30 +1045,31 @@ class _HomePageState extends State<HomeScreen> {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(isWeb ? 18 : 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      padding: EdgeInsets.all(isWeb ? 18 : 0),
+      decoration: isWeb
+          ? BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFE5E7EB)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.06),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            )
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Layanan',
-            style: TextStyle(
-              fontSize: isWeb ? 17 : 16,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF1F2937),
-            ),
-          ),
+          if (isWeb)
+            const Text(
+              'Layanan',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            )
+          else
+            _buildMobileSectionLabel('Akses cepat', 'Layanan'),
           const SizedBox(height: 16),
 
           LayoutBuilder(
@@ -1048,9 +1094,9 @@ class _HomePageState extends State<HomeScreen> {
                 itemCount: allServices.length,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 0.95, // FIX: lebih aman untuk teks 2 baris
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  childAspectRatio: 0.95,
                 ),
                 itemBuilder: (context, index) {
                   return _buildServiceItemUser(
@@ -1071,71 +1117,100 @@ class _HomePageState extends State<HomeScreen> {
     final double iconSize = isWeb ? 22 : 23;
     final double fontSize = isWeb ? 10.5 : 10.5;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: s.onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: s.onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: isWeb ? const Color(0xFFF9FAFB) : Colors.white,
+            borderRadius: BorderRadius.circular(isWeb ? 14 : 18),
+            border: Border.all(
+              color: isWeb ? const Color(0xFFE5E7EB) : const Color(0xFFD8E9FA),
+            ),
+            boxShadow: isWeb
+                ? null
+                : const [
+                    BoxShadow(
+                      color: Color(0x121769AA),
+                      blurRadius: 14,
+                      offset: Offset(0, 5),
+                    ),
+                  ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.max,
             children: [
-              Container(
-                width: iconBoxSize,
-                height: iconBoxSize,
-                decoration: BoxDecoration(
-                  color: s.color.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(s.icon, size: iconSize, color: s.color),
-              ),
-              if (s.badge != null && s.badge! > 0)
-                Positioned(
-                  top: -6,
-                  right: -6,
-                  child: Container(
-                    constraints: const BoxConstraints(
-                      minWidth: 20,
-                      minHeight: 20,
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: iconBoxSize,
+                    height: iconBoxSize,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEF4444),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white, width: 2),
+                      gradient: LinearGradient(
+                        colors: [
+                          s.color.withOpacity(0.18),
+                          s.color.withOpacity(0.07),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(15),
                     ),
-                    child: Center(
-                      child: Text(
-                        s.badge! > 99 ? '99+' : '${s.badge}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
+                    child: Icon(s.icon, size: iconSize, color: s.color),
+                  ),
+                  if (s.badge != null && s.badge! > 0)
+                    Positioned(
+                      top: -6,
+                      right: -6,
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minWidth: 20,
+                          minHeight: 20,
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEF4444),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: Center(
+                          child: Text(
+                            s.badge! > 99 ? '99+' : '${s.badge}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                       ),
                     ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Flexible(
+                child: Text(
+                  s.label,
+                  style: TextStyle(
+                    fontSize: fontSize,
+                    height: 1.12,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF374151),
                   ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
                 ),
+              ),
             ],
           ),
-          const SizedBox(height: 6),
-          Flexible(
-            child: Text(
-              s.label,
-              style: TextStyle(
-                fontSize: fontSize,
-                height: 1.12,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF374151),
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              softWrap: true,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1557,15 +1632,16 @@ class _HomePageState extends State<HomeScreen> {
 
   Widget _buildActivitiesSection(double scale) {
     return Container(
-      padding: EdgeInsets.all(14 * scale),
+      padding: EdgeInsets.all(18 * scale),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12 * scale),
+        borderRadius: BorderRadius.circular(20 * scale),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black12,
-            blurRadius: 4 * scale,
-            offset: Offset(0, 2 * scale),
+            color: const Color(0xFF1769AA).withOpacity(0.07),
+            blurRadius: 16 * scale,
+            offset: Offset(0, 6 * scale),
           ),
         ],
       ),
@@ -1577,8 +1653,9 @@ class _HomePageState extends State<HomeScreen> {
               Text(
                 'Aktivitas Anda Hari Ini',
                 style: TextStyle(
-                  fontSize: 15 * scale,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 16 * scale,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF142A44),
                 ),
               ),
             ],
@@ -1848,19 +1925,19 @@ class _HomePageState extends State<HomeScreen> {
     return Container(
       padding: EdgeInsets.all(11 * scale),
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(8 * scale),
-        border: Border.all(color: Colors.grey.shade200),
+        color: const Color(0xFFF5F9FF),
+        borderRadius: BorderRadius.circular(14 * scale),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Row(
         children: [
           Container(
             padding: EdgeInsets.all(7 * scale),
             decoration: BoxDecoration(
-              color: Colors.blue.shade50,
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(7 * scale),
             ),
-            child: Icon(icon, color: Colors.blue, size: 18 * scale),
+            child: Icon(icon, color: const Color(0xFF1769AA), size: 18 * scale),
           ),
           SizedBox(width: 10 * scale),
           Expanded(

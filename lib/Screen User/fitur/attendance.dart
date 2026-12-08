@@ -323,7 +323,9 @@ class _AbsensiScreenState extends State<AbsensiScreen>
   }
 
   Future<void> _captureImageFromCamera({bool isAutoRetry = false}) async {
-    if (_cameraController == null || !_cameraController!.value.isInitialized) {
+    if (_isProcessingFace ||
+        _cameraController == null ||
+        !_cameraController!.value.isInitialized) {
       return;
     }
 
@@ -336,8 +338,16 @@ class _AbsensiScreenState extends State<AbsensiScreen>
             : "📸 Mengambil foto...";
       });
 
-      // Beri autofocus dan auto-exposure waktu untuk stabil sebelum foto.
-      await Future.delayed(const Duration(milliseconds: 650));
+      // Kamera kelas bawah sering mengunci fokus pada latar. Minta fokus dan
+      // pencahayaan di tengah bidang foto sebelum mengambil gambar. Sebagian
+      // kamera/browser tidak mendukung kontrol ini; tetap izinkan foto biasa.
+      try {
+        await _cameraController!.setFocusPoint(const Offset(0.5, 0.5));
+        await _cameraController!.setExposurePoint(const Offset(0.5, 0.5));
+        await _cameraController!.setFocusMode(FocusMode.auto);
+      } catch (_) {}
+      await Future.delayed(const Duration(milliseconds: 900));
+      if (!mounted) return;
 
       final XFile imageFile = await _cameraController!.takePicture();
       if (!mounted) return;
@@ -374,9 +384,9 @@ class _AbsensiScreenState extends State<AbsensiScreen>
       if (token != null && token.isNotEmpty) {
         final resp = await http
             .get(
-              Uri.parse('$baseURL/api/asn/office/locations').replace(
-                queryParameters: {'userId': userId},
-              ),
+              Uri.parse(
+                '$baseURL/api/asn/office/locations',
+              ).replace(queryParameters: {'userId': userId}),
               headers: {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer $token',
@@ -536,7 +546,8 @@ class _AbsensiScreenState extends State<AbsensiScreen>
         _isAutoRetrying = false;
         _faceVerificationMessage =
             "❌ $failReason\n\nCoba perbaiki: posisi wajah di tengah, "
-            "pastikan cahaya cukup, hapus kacamata jika ada.";
+            "pastikan cahaya cukup, bersihkan lensa kamera, dan ketuk wajah "
+            "di layar untuk fokus sebelum mengambil foto lagi.";
       });
     }
   }
@@ -609,12 +620,16 @@ class _AbsensiScreenState extends State<AbsensiScreen>
 
   Future<void> _checkAttendanceAfterConnectionFailure(String userId) async {
     if (!mounted) return;
-    setState(() => _faceVerificationMessage =
-        'Respons terputus. Memastikan apakah absensi sudah tercatat...');
+    setState(
+      () => _faceVerificationMessage =
+          'Respons terputus. Memastikan apakah absensi sudah tercatat...',
+    );
 
     for (var attempt = 0; attempt < 3; attempt++) {
       if (attempt > 0) await Future.delayed(const Duration(seconds: 2));
-      final today = await FaceRecognitionService.getTodayAttendance(userId: userId);
+      final today = await FaceRecognitionService.getTodayAttendance(
+        userId: userId,
+      );
       if (!mounted) return;
       final raw = today['data'];
       if (today['success'] == true && raw is Map) {
@@ -1172,6 +1187,7 @@ class _AbsensiScreenState extends State<AbsensiScreen>
   Widget build(BuildContext context) {
     final isWeb = _isWideScreen(context);
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: _buildAppBar(),
       body: SafeArea(child: isWeb ? _buildWebLayout() : _buildMobileLayout()),
     );
@@ -1182,8 +1198,8 @@ class _AbsensiScreenState extends State<AbsensiScreen>
       title: Text(
         _isCheckOut ? 'Check Out Face ID' : 'Check In Face ID',
         style: const TextStyle(
-          color: Color(0xFF1E293B),
-          fontWeight: FontWeight.w600,
+          color: Color(0xFF142A44),
+          fontWeight: FontWeight.w800,
           fontSize: 18,
         ),
       ),
@@ -1202,10 +1218,7 @@ class _AbsensiScreenState extends State<AbsensiScreen>
           : null,
       actions: [
         IconButton(
-          icon: Icon(
-            Icons.refresh,
-            color: _isCheckOut ? Colors.red[400] : Colors.blue,
-          ),
+          icon: Icon(Icons.refresh, color: const Color(0xFF1769AA)),
           onPressed: (_isLoadingLocation || _isAutoRetrying)
               ? null
               : _refreshLocation,
@@ -1217,8 +1230,10 @@ class _AbsensiScreenState extends State<AbsensiScreen>
   // ── Mobile Layout ─────────────────────────────────────────────────
   Widget _buildMobileLayout() {
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
         children: [
+          _buildCheckInIntro(),
           _buildHariBanner(), // ← banner libur/WFH
           _buildLocationInfo(),
           _buildCameraPreview(),
@@ -1231,6 +1246,47 @@ class _AbsensiScreenState extends State<AbsensiScreen>
   }
 
   // ── Web Layout ────────────────────────────────────────────────────
+  Widget _buildCheckInIntro() => Container(
+    width: double.infinity,
+    margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: const Color(0xFFEAF4FF),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFD8E9FA)),
+    ),
+    child: Row(
+      children: [
+        const Icon(
+          Icons.face_retouching_natural_rounded,
+          color: Color(0xFF1769AA),
+          size: 26,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _isCheckOut ? 'Check Out' : 'Check In',
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF142A44),
+                ),
+              ),
+              const SizedBox(height: 3),
+              const Text(
+                'Pastikan wajah terlihat jelas dan lokasi aktif.',
+                style: TextStyle(fontSize: 12, color: Color(0xFF52657A)),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
   Widget _buildWebLayout() {
     final accentColor = _isCheckOut ? Colors.red[600]! : Colors.blue[700]!;
 
@@ -2071,7 +2127,7 @@ class _AbsensiScreenState extends State<AbsensiScreen>
         ? Colors.orange[700]!
         : !isInside
         ? Colors.orange[700]!
-        : (_isCheckOut ? Colors.red[500]! : Colors.blue[600]!);
+        : const Color(0xFF1769AA);
 
     return Container(
       width: double.infinity,

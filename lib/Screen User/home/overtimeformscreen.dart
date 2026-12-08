@@ -519,14 +519,14 @@ class _OvertimeFormScreenState extends State<OvertimeFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Text(
           isEditing ? 'Edit Lembur' : 'Ajukan Lembur',
           style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF1F2937),
+            color: Color(0xFF142A44),
             letterSpacing: -0.5,
           ),
         ),
@@ -537,14 +537,14 @@ class _OvertimeFormScreenState extends State<OvertimeFormScreen> {
         leading: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: const Color(0xFFF3F4F6),
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+            border: Border.all(color: const Color(0xFFD8E9FA), width: 1),
           ),
           child: IconButton(
             icon: const Icon(
               Icons.close_rounded,
-              color: Color(0xFF374151),
+              color: Color(0xFF1769AA),
               size: 20,
             ),
             onPressed: () => Navigator.of(context).pop(),
@@ -564,11 +564,11 @@ class _OvertimeFormScreenState extends State<OvertimeFormScreen> {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
+                    colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -677,7 +677,7 @@ class _OvertimeFormScreenState extends State<OvertimeFormScreen> {
                       ? _submitForm
                       : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3B82F6),
+                    backgroundColor: const Color(0xFF1769AA),
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -734,10 +734,10 @@ class _OvertimeFormScreenState extends State<OvertimeFormScreen> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: const Color(0xFF3B82F6).withOpacity(0.1),
+            color: const Color(0xFF1769AA).withOpacity(0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, size: 20, color: const Color(0xFF3B82F6)),
+          child: Icon(icon, size: 20, color: const Color(0xFF1769AA)),
         ),
         const SizedBox(width: 12),
         Text(
@@ -745,7 +745,7 @@ class _OvertimeFormScreenState extends State<OvertimeFormScreen> {
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF1F2937),
+            color: Color(0xFF142A44),
           ),
         ),
       ],
@@ -767,7 +767,7 @@ class _OvertimeFormScreenState extends State<OvertimeFormScreen> {
             return Theme(
               data: Theme.of(context).copyWith(
                 colorScheme: const ColorScheme.light(
-                  primary: Color(0xFF3B82F6),
+                  primary: Color(0xFF1769AA),
                   onPrimary: Colors.white,
                   surface: Colors.white,
                   onSurface: Color(0xFF1F2937),
@@ -834,7 +834,7 @@ class _OvertimeFormScreenState extends State<OvertimeFormScreen> {
             return Theme(
               data: Theme.of(context).copyWith(
                 colorScheme: const ColorScheme.light(
-                  primary: Color(0xFF3B82F6),
+                  primary: Color(0xFF1769AA),
                   onPrimary: Colors.white,
                   surface: Colors.white,
                   onSurface: Color(0xFF1F2937),

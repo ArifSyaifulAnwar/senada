@@ -63,14 +63,8 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
     if (userId.isEmpty) return;
     final results = await Future.wait([
       CompanyCalendarService.getWorkPeriodsByYear(now.year, userId: userId),
-      CompanyCalendarService.getWorkPeriodsByYear(
-        now.year - 1,
-        userId: userId,
-      ),
-      CompanyCalendarService.getWorkPeriodsByYear(
-        now.year + 1,
-        userId: userId,
-      ),
+      CompanyCalendarService.getWorkPeriodsByYear(now.year - 1, userId: userId),
+      CompanyCalendarService.getWorkPeriodsByYear(now.year + 1, userId: userId),
     ]);
 
     final periodsById = <int, WorkPeriod>{};
@@ -284,15 +278,11 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
           filteredData = filteredData.where((d) {
             switch (statusFilter) {
               case 'Tepat Waktu':
-                return d.status.toLowerCase().contains('tepat waktu') ||
-                    d.checkInStatus.toLowerCase() == 'on_time';
+                return _displayStatus(d) == 'Tepat Waktu';
               case 'Terlambat':
-                return d.status.toLowerCase().contains('terlambat') ||
-                    d.checkInStatus.toLowerCase() == 'late' ||
-                    d.checkInStatus.toLowerCase() == 'very_late';
+                return _displayStatus(d) == 'Terlambat';
               case 'Cuti':
-                return d.status.toLowerCase().contains('cuti') ||
-                    d.checkInStatus.toLowerCase().contains('cuti');
+                return _displayStatus(d) == 'Cuti';
               default:
                 return true;
             }
@@ -441,7 +431,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(context),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3B82F6),
+                    backgroundColor: const Color(0xFF1769AA),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -467,28 +457,11 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
   Map<String, int> _calculateFilteredStats(List<AttendanceData> data) {
     int masuk = 0, tepat = 0, terlambat = 0, cuti = 0;
     for (var d in data) {
-      switch (d.status.toLowerCase()) {
-        case 'tepat waktu':
-          masuk++;
-          tepat++;
-          break;
-        case 'terlambat':
-          masuk++;
-          terlambat++;
-          break;
-        case 'cuti':
-          cuti++;
-          break;
-      }
-      if (d.checkInStatus.toLowerCase() == 'on_time' &&
-          !d.status.toLowerCase().contains('tepat waktu')) {
-        masuk++;
-        tepat++;
-      } else if (d.checkInStatus.toLowerCase().contains('late') &&
-          !d.status.toLowerCase().contains('terlambat')) {
-        masuk++;
-        terlambat++;
-      }
+      final status = _displayStatus(d);
+      if (d.checkInTime != null || d.checkOutTime != null) masuk++;
+      if (status == 'Tepat Waktu') tepat++;
+      if (status == 'Terlambat') terlambat++;
+      if (status == 'Cuti') cuti++;
     }
     return {
       'Masuk Kantor': masuk,
@@ -499,6 +472,26 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
   }
 
   Map<String, int> getAbsensiStats() => _calculateFilteredStats(attendanceData);
+
+  String _displayStatus(AttendanceData data) {
+    final checkIn = data.checkInStatus.trim().toLowerCase();
+    final notes = data.notes.toLowerCase();
+    if (checkIn == 'on_time' ||
+        checkIn == 'early' ||
+        checkIn == 'tepat waktu') {
+      return 'Tepat Waktu';
+    }
+    if (checkIn == 'late' ||
+        checkIn == 'very_late' ||
+        checkIn.contains('terlambat')) {
+      return 'Terlambat';
+    }
+    if (checkIn == 'cuti' || checkIn == 'leave' || notes.contains('cuti')) {
+      return 'Cuti';
+    }
+    if (data.checkInTime != null || data.checkOutTime != null) return 'Masuk';
+    return 'Belum Ada Absensi';
+  }
 
   String _formatDisplayDate(DateTime date) =>
       DateFormat('dd/MM/yyyy').format(date);
@@ -541,7 +534,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
     final isWeb = _isWideScreen(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: _buildAppBar(),
       body: isWeb ? _buildWebLayout() : _buildMobileLayout(),
     );
@@ -552,8 +545,8 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
       title: const Text(
         'Riwayat Absensi',
         style: TextStyle(
-          color: Color(0xFF1E293B),
-          fontWeight: FontWeight.w600,
+          color: Color(0xFF142A44),
+          fontWeight: FontWeight.w800,
           fontSize: 18,
         ),
       ),
@@ -603,7 +596,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
               ),
               child: const Icon(
                 Icons.refresh_rounded,
-                color: Color(0xFF3B82F6),
+                color: Color(0xFF1769AA),
                 size: 20,
               ),
             ),
@@ -623,22 +616,140 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
       onRefresh: _refreshData,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildStatsGrid(stats, crossAxis: 2, ratio: 1.3),
-            const SizedBox(height: 20),
-            _buildListHeader(),
-            const SizedBox(height: 20),
-            _buildFilterRow(),
+            _buildMobileOverview(stats),
             const SizedBox(height: 24),
+            _buildListHeader(),
+            const SizedBox(height: 12),
+            _buildFilterRow(),
+            const SizedBox(height: 16),
             _buildListContent(),
           ],
         ),
       ),
     );
   }
+
+  Widget _buildMobileOverview(Map<String, int> stats) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1769AA), Color(0xFF142A44)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x261769AA),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'RINGKASAN PERIODE',
+            style: TextStyle(
+              color: Color(0xFFC7E5FF),
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: 5),
+          const Text(
+            'Kehadiran Anda',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              _mobileStat(
+                'Masuk',
+                stats['Masuk Kantor'] ?? 0,
+                Icons.login_rounded,
+              ),
+              const SizedBox(width: 8),
+              _mobileStat(
+                'Tepat waktu',
+                stats['Tepat Waktu'] ?? 0,
+                Icons.check_circle_outline,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              _mobileStat(
+                'Terlambat',
+                stats['Terlambat'] ?? 0,
+                Icons.schedule_rounded,
+              ),
+              const SizedBox(width: 8),
+              _mobileStat(
+                'Cuti',
+                stats['Cuti Karyawan'] ?? 0,
+                Icons.event_available_outlined,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _mobileStat(String label, int value, IconData icon) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.13),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withOpacity(0.16)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: const Color(0xFFD7ECFF), size: 20),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$value',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFFE4F2FF),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   // ─────────────────────────────────────────────────────────────────
   // WEB LAYOUT (filter sidebar kiri | list tengah | detail kanan)
@@ -853,7 +964,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             decoration: BoxDecoration(
               color: _selectedWorkPeriod != null
-                  ? const Color(0xFF3B82F6).withOpacity(0.08)
+                  ? const Color(0xFF1769AA).withOpacity(0.08)
                   : Colors.grey.shade50,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: Colors.grey.shade200),
@@ -863,7 +974,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                 const Icon(
                   Icons.event_note,
                   size: 16,
-                  color: Color(0xFF3B82F6),
+                  color: Color(0xFF1769AA),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -898,7 +1009,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFF3B82F6).withOpacity(0.08)
+                    ? const Color(0xFF1769AA).withOpacity(0.08)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -910,7 +1021,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                         : Icons.radio_button_unchecked,
                     size: 14,
                     color: isSelected
-                        ? const Color(0xFF3B82F6)
+                        ? const Color(0xFF1769AA)
                         : Colors.grey[400],
                   ),
                   const SizedBox(width: 8),
@@ -919,7 +1030,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                     style: TextStyle(
                       fontSize: 12,
                       color: isSelected
-                          ? const Color(0xFF3B82F6)
+                          ? const Color(0xFF1769AA)
                           : Colors.grey[700],
                     ),
                   ),
@@ -951,7 +1062,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
               color: customDateRange != null && _selectedWorkPeriod == null
-                  ? const Color(0xFF3B82F6).withOpacity(0.08)
+                  ? const Color(0xFF1769AA).withOpacity(0.08)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
             ),
@@ -963,7 +1074,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                       : Icons.radio_button_unchecked,
                   size: 14,
                   color: customDateRange != null && _selectedWorkPeriod == null
-                      ? const Color(0xFF3B82F6)
+                      ? const Color(0xFF1769AA)
                       : Colors.grey[400],
                 ),
                 const SizedBox(width: 8),
@@ -974,9 +1085,9 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                         : 'Pilih Periode',
                     style: TextStyle(
                       fontSize: 12,
-                      color: customDateRange != null &&
-                              _selectedWorkPeriod == null
-                          ? const Color(0xFF3B82F6)
+                      color:
+                          customDateRange != null && _selectedWorkPeriod == null
+                          ? const Color(0xFF1769AA)
                           : Colors.grey[700],
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -1046,12 +1157,12 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF3B82F6).withOpacity(0.06)
+              ? const Color(0xFF1769AA).withOpacity(0.06)
               : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF3B82F6).withOpacity(0.3)
+                ? const Color(0xFF1769AA).withOpacity(0.3)
                 : Colors.transparent,
           ),
           boxShadow: isSelected
@@ -1142,7 +1253,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
             child: const Icon(
               Icons.assignment_outlined,
               size: 36,
-              color: Color(0xFF3B82F6),
+              color: Color(0xFF1769AA),
             ),
           ),
           const SizedBox(height: 16),
@@ -1291,56 +1402,6 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
   // ─────────────────────────────────────────────────────────────────
   // SHARED WIDGETS
   // ─────────────────────────────────────────────────────────────────
-  Widget _buildStatsGrid(
-    Map<String, int> stats, {
-    required int crossAxis,
-    required double ratio,
-  }) {
-    final items = [
-      {
-        'title': 'Masuk Kantor',
-        'value': '${stats['Masuk Kantor']}',
-        'border': Colors.blue,
-        'val': Colors.blue,
-      },
-      {
-        'title': 'Tepat Waktu',
-        'value': '${stats['Tepat Waktu']}',
-        'border': Colors.green,
-        'val': Colors.green,
-      },
-      {
-        'title': 'Terlambat',
-        'value': '${stats['Terlambat']}',
-        'border': Colors.orange,
-        'val': Colors.orange,
-      },
-      {
-        'title': 'Cuti Karyawan',
-        'value': '${stats['Cuti Karyawan']}',
-        'border': Colors.red,
-        'val': Colors.red,
-      },
-    ];
-    return GridView.count(
-      crossAxisCount: crossAxis,
-      crossAxisSpacing: 16,
-      mainAxisSpacing: 16,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: ratio,
-      children: items
-          .map(
-            (i) => _buildInfoBox(
-              i['title'] as String,
-              i['value'] as String,
-              i['border'] as Color,
-              i['val'] as Color,
-            ),
-          )
-          .toList(),
-    );
-  }
 
   Widget _buildListHeader() {
     return Row(
@@ -1350,14 +1411,14 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
           'Riwayat Absensi',
           style: TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF1E293B),
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF142A44),
           ),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: const Color(0xFFF1F5F9),
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
@@ -1379,9 +1440,10 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: const Color(0xFF1769AA).withOpacity(0.06),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -1404,7 +1466,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                     const Icon(
                       Icons.calendar_today,
                       size: 16,
-                      color: Color(0xFF3B82F6),
+                      color: Color(0xFF1769AA),
                     ),
                     const SizedBox(width: 8),
                     Flexible(
@@ -1412,13 +1474,13 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                         _selectedWorkPeriod != null
                             ? _workPeriodLabel(_selectedWorkPeriod!)
                             : selectedTimeRange == 'Pilih Periode' &&
-                                    customDateRange != null
-                                ? '${customDateRange!.start.day}/${customDateRange!.start.month} - ${customDateRange!.end.day}/${customDateRange!.end.month}'
+                                  customDateRange != null
+                            ? '${customDateRange!.start.day}/${customDateRange!.start.month} - ${customDateRange!.end.day}/${customDateRange!.end.month}'
                             : selectedTimeRange,
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF3B82F6),
+                          color: Color(0xFF1769AA),
                         ),
                         textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
@@ -1445,7 +1507,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                     const Icon(
                       Icons.filter_alt,
                       size: 16,
-                      color: Color(0xFF10B981),
+                      color: Color(0xFF1769AA),
                     ),
                     const SizedBox(width: 8),
                     Flexible(
@@ -1454,7 +1516,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF10B981),
+                          color: Color(0xFF1769AA),
                         ),
                         textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
@@ -1509,18 +1571,22 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
   }
 
   Widget _buildAbsensiCard(AttendanceData data) {
-    return GestureDetector(
+    final status = _displayStatus(data);
+    final color = _getStatusColor(status);
+    return InkWell(
       onTap: () => _showDetailAbsensi(data),
+      borderRadius: BorderRadius.circular(18),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              color: const Color(0xFF1769AA).withOpacity(0.07),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
             ),
           ],
         ),
@@ -1536,14 +1602,10 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: _getStatusColor(data.status).withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
+                      color: color.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Icon(
-                      _getStatusIcon(data.status),
-                      color: _getStatusColor(data.status),
-                      size: 24,
-                    ),
+                    child: Icon(_getStatusIcon(status), color: color, size: 24),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -1553,66 +1615,56 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              _formatTanggal(data.attendanceDate),
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF1E293B),
+                            Flexible(
+                              child: Text(
+                                DateFormat(
+                                  'EEEE, dd MMM yyyy',
+                                  'id_ID',
+                                ).format(data.attendanceDate),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF1E293B),
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: _getStatusColor(
-                                  data.status,
-                                ).withOpacity(0.1),
+                                color: color.withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                data.status,
+                                status,
                                 style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: _getStatusColor(data.status),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: color,
                                 ),
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 8),
-                        if (data.status != 'Cuti')
-                          Row(
+                        if (data.checkInTime != null ||
+                            data.checkOutTime != null)
+                          Wrap(
+                            spacing: 12,
+                            runSpacing: 6,
                             children: [
-                              const Icon(
+                              _buildTimeLabel(
                                 Icons.login,
-                                size: 14,
-                                color: Color(0xFF64748B),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
                                 'Masuk: ${data.jamMasuk}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: Color(0xFF64748B),
-                                ),
                               ),
-                              const SizedBox(width: 14),
-                              const Icon(
+                              _buildTimeLabel(
                                 Icons.logout,
-                                size: 14,
-                                color: Color(0xFF64748B),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
                                 'Keluar: ${data.jamKeluar}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: Color(0xFF64748B),
-                                ),
                               ),
                             ],
                           ),
@@ -1673,42 +1725,18 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
     );
   }
 
-  Widget _buildInfoBox(
-    String title,
-    String value,
-    Color borderColor,
-    Color valueColor,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.all(2),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: borderColor.withOpacity(0.6)),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(fontSize: 13, color: Colors.black),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: valueColor,
-              ),
-            ),
-          ],
-        ),
+  Widget _buildTimeLabel(IconData icon, String label) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 14, color: const Color(0xFF64748B)),
+      const SizedBox(width: 4),
+      Text(
+        label,
+        style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
       ),
-    );
-  }
+    ],
+  );
+
 
   Widget _buildDetailItem(
     String label,
@@ -1771,7 +1799,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF3B82F6)),
+            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1769AA)),
           ),
           SizedBox(height: 16),
           Text(
@@ -1883,7 +1911,7 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                           selected
                               ? Icons.radio_button_checked
                               : Icons.radio_button_unchecked,
-                          color: selected ? const Color(0xFF3B82F6) : null,
+                          color: selected ? const Color(0xFF1769AA) : null,
                         ),
                         title: Text(_workPeriodLabel(period)),
                         subtitle: Text(
@@ -1974,7 +2002,8 @@ class _HalamanRiwayatAbsensiState extends State<HalamanRiwayatAbsensi> {
                       '${_formatDisplayDate(customDateRange!.start)} - ${_formatDisplayDate(customDateRange!.end)}',
                     )
                   : null,
-              selected: selectedTimeRange == 'Pilih Periode' &&
+              selected:
+                  selectedTimeRange == 'Pilih Periode' &&
                   _selectedWorkPeriod == null,
               onTap: () async {
                 final picked = await showDateRangePicker(

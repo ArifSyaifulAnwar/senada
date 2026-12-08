@@ -793,7 +793,7 @@ User yang aktif melaporkan bug atau memberikan feedback konstruktif akan mendapa
                   '• ',
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 14),
-                    color: const Color(0xFF3B82F6),
+                    color: const Color(0xFF1769AA),
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -1218,7 +1218,7 @@ User yang aktif melaporkan bug atau memberikan feedback konstruktif akan mendapa
                   icon: Icon(Icons.send),
                   label: Text('Kirim Feedback'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF3B82F6),
+                    backgroundColor: Color(0xFF1769AA),
                     foregroundColor: Colors.white,
                     padding: EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -1488,7 +1488,7 @@ User yang aktif melaporkan bug atau memberikan feedback konstruktif akan mendapa
           content: Row(
             children: [
               CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF3B82F6)),
+                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1769AA)),
               ),
               SizedBox(width: 20),
               Text('Mengirim feedback...'),
@@ -1541,7 +1541,7 @@ User yang aktif melaporkan bug atau memberikan feedback konstruktif akan mendapa
                 child: Text(
                   'OK',
                   style: TextStyle(
-                    color: Color(0xFF3B82F6),
+                    color: Color(0xFF1769AA),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1556,24 +1556,24 @@ User yang aktif melaporkan bug atau memberikan feedback konstruktif akan mendapa
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Text(
           'Bantuan & Dukungan',
           style: TextStyle(
-            color: const Color(0xFF1E293B),
-            fontWeight: FontWeight.w600,
+            color: const Color(0xFF142A44),
+            fontWeight: FontWeight.w800,
             fontSize: _getResponsiveFontSize(context, 18),
           ),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
-        centerTitle: true,
+        centerTitle: false,
         bottom: TabBar(
           controller: _tabController,
-          labelColor: const Color(0xFF3B82F6),
+          labelColor: const Color(0xFF1769AA),
           unselectedLabelColor: const Color(0xFF64748B),
-          indicatorColor: const Color(0xFF3B82F6),
+          indicatorColor: const Color(0xFF1769AA),
           labelStyle: TextStyle(
             fontSize: _getResponsiveFontSize(context, 12),
             fontWeight: FontWeight.w600,

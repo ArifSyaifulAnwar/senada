@@ -76,9 +76,11 @@ class _AllEmployeeActivitiesScreenState
       sortBy: 'name_asc',
     );
     if (!mounted || !response.success || response.data == null) return;
-    setState(() => _companyEmployees = response.data!.data
-        .where((employee) => employee.userId.trim().isNotEmpty)
-        .toList());
+    setState(
+      () => _companyEmployees = response.data!.data
+          .where((employee) => employee.userId.trim().isNotEmpty)
+          .toList(),
+    );
   }
 
   DateTime _dateOnly(DateTime value) =>
@@ -125,8 +127,14 @@ class _AllEmployeeActivitiesScreenState
     try {
       final results = await Future.wait([
         CompanyCalendarService.getWorkPeriodsByYear(now.year, userId: userId),
-        CompanyCalendarService.getWorkPeriodsByYear(now.year - 1, userId: userId),
-        CompanyCalendarService.getWorkPeriodsByYear(now.year + 1, userId: userId),
+        CompanyCalendarService.getWorkPeriodsByYear(
+          now.year - 1,
+          userId: userId,
+        ),
+        CompanyCalendarService.getWorkPeriodsByYear(
+          now.year + 1,
+          userId: userId,
+        ),
       ]);
       final periodsById = <int, WorkPeriod>{};
       for (final periods in results) {
@@ -138,12 +146,12 @@ class _AllEmployeeActivitiesScreenState
         ..sort((a, b) => b.tanggalMulai.compareTo(a.tanggalMulai));
       final today = _dateOnly(now);
       final active = periods.cast<WorkPeriod?>().firstWhere(
-            (period) =>
-                period != null &&
-                !today.isBefore(_dateOnly(period.tanggalMulai)) &&
-                !today.isAfter(_dateOnly(period.tanggalSelesai)),
-            orElse: () => periods.isNotEmpty ? periods.first : null,
-          );
+        (period) =>
+            period != null &&
+            !today.isBefore(_dateOnly(period.tanggalMulai)) &&
+            !today.isAfter(_dateOnly(period.tanggalSelesai)),
+        orElse: () => periods.isNotEmpty ? periods.first : null,
+      );
       if (!mounted) return;
       setState(() {
         _workPeriods = periods;
@@ -242,9 +250,12 @@ class _AllEmployeeActivitiesScreenState
       // API versi baru mengirim UserId. Saat server lama belum dipublish,
       // gunakan nama sebagai fallback yang sama dengan nilai dropdown agar
       // memilih karyawan tidak menghasilkan daftar kosong.
-      final employeeKey =
-          a.employeeUserId.isNotEmpty ? a.employeeUserId : a.employeeName;
-      final selectedEmployee = _employeeOptions.cast<_EmployeeFilterOption?>().firstWhere(
+      final employeeKey = a.employeeUserId.isNotEmpty
+          ? a.employeeUserId
+          : a.employeeName;
+      final selectedEmployee = _employeeOptions
+          .cast<_EmployeeFilterOption?>()
+          .firstWhere(
             (employee) => employee?.id == _employeeFilter,
             orElse: () => null,
           );
@@ -307,8 +318,12 @@ class _AllEmployeeActivitiesScreenState
     return result;
   }
 
-  int get _employeeCount =>
-      _filteredActivities.map((e) => e.employeeUserId.isNotEmpty ? e.employeeUserId : e.employeeName).toSet().length;
+  int get _employeeCount => _filteredActivities
+      .map(
+        (e) => e.employeeUserId.isNotEmpty ? e.employeeUserId : e.employeeName,
+      )
+      .toSet()
+      .length;
   int get _attachmentCount =>
       _filteredActivities.fold<int>(0, (sum, e) => sum + e.attachments.length);
 
@@ -318,32 +333,95 @@ class _AllEmployeeActivitiesScreenState
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: const Color(0xFFE0E7FF)),
-      boxShadow: [BoxShadow(color: const Color(0xFF1D4ED8).withValues(alpha: .07), blurRadius: 20, offset: const Offset(0, 8))],
+      border: Border.all(color: const Color(0xFFD8E9FA)),
+      boxShadow: [
+        BoxShadow(
+          color: const Color(0xFF1769AA).withValues(alpha: .07),
+          blurRadius: 20,
+          offset: const Offset(0, 8),
+        ),
+      ],
     ),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Container(padding: const EdgeInsets.all(11), decoration: BoxDecoration(color: const Color(0xFFEEF2FF), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.insights_rounded, color: Color(0xFF4F46E5))),
-        const SizedBox(width: 12),
-        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Ringkasan aktivitas tim', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF182230))),
-          SizedBox(height: 2), Text('Pantau aktivitas dan bukti kerja karyawan PT Anda', style: TextStyle(fontSize: 11, color: Color(0xFF667085))),
-        ])),
-      ]),
-      const SizedBox(height: 18),
-      Row(children: [
-        _teamMetric('${_filteredActivities.length}', 'Aktivitas', const Color(0xFF155EEF)),
-        _teamMetric('$_employeeCount', 'Karyawan', const Color(0xFF12B76A)),
-        _teamMetric('$_attachmentCount', 'Bukti', const Color(0xFFF79009)),
-      ]),
-    ]),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEAF4FF),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(
+                Icons.insights_rounded,
+                color: Color(0xFF1769AA),
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Ringkasan aktivitas tim',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                      color: Color(0xFF142A44),
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'Pantau aktivitas dan bukti kerja karyawan',
+                    style: TextStyle(fontSize: 11, color: Color(0xFF667085)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            _teamMetric(
+              '${_filteredActivities.length}',
+              'Aktivitas',
+              const Color(0xFF1769AA),
+            ),
+            _teamMetric('$_employeeCount', 'Karyawan', const Color(0xFF12B76A)),
+            _teamMetric('$_attachmentCount', 'Bukti', const Color(0xFFF79009)),
+          ],
+        ),
+      ],
+    ),
   );
 
-  Widget _teamMetric(String value, String label, Color color) => Expanded(child: Container(
-    padding: const EdgeInsets.symmetric(vertical: 10),
-    decoration: BoxDecoration(border: Border(right: BorderSide(color: Colors.grey.shade200))),
-    child: Column(children: [Text(value, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: color)), const SizedBox(height: 2), Text(label, style: const TextStyle(fontSize: 10, color: Color(0xFF667085)))]),
-  ));
+  Widget _teamMetric(String value, String label, Color color) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        border: Border(right: BorderSide(color: Colors.grey.shade200)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 17,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 10, color: Color(0xFF667085)),
+          ),
+        ],
+      ),
+    ),
+  );
 
   String _formatDate(DateTime d) =>
       DateFormat('dd MMM yyyy', 'id_ID').format(d);
@@ -359,17 +437,18 @@ class _AllEmployeeActivitiesScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: const Text(
           'Aktivitas Karyawan',
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        foregroundColor: const Color(0xFF142A44),
         elevation: 0,
         centerTitle: true,
         surfaceTintColor: Colors.white,
+        shape: const Border(bottom: BorderSide(color: Color(0xFFD8E9FA))),
         actions: [
           IconButton(
             tooltip: 'Export Excel',
@@ -433,7 +512,11 @@ class _AllEmployeeActivitiesScreenState
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
-        SliverToBoxAdapter(child: Column(children: [_buildTeamOverview(compact: true), _buildFilters()])),
+        SliverToBoxAdapter(
+          child: Column(
+            children: [_buildTeamOverview(compact: true), _buildFilters()],
+          ),
+        ),
         if (_filteredActivities.isEmpty)
           SliverFillRemaining(child: _buildEmptyState())
         else
@@ -482,7 +565,7 @@ class _AllEmployeeActivitiesScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: .035),
@@ -496,12 +579,16 @@ class _AllEmployeeActivitiesScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(children: [
-              Icon(Icons.tune_rounded, color: Color(0xFF155EEF), size: 19),
-              SizedBox(width: 8),
-              Text('Filter laporan',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-            ]),
+            const Row(
+              children: [
+                Icon(Icons.tune_rounded, color: Color(0xFF1769AA), size: 19),
+                SizedBox(width: 8),
+                Text(
+                  'Filter laporan',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                ),
+              ],
+            ),
             const SizedBox(height: 16),
             TextField(
               onChanged: (value) => setState(() => _searchQuery = value),
@@ -526,10 +613,12 @@ class _AllEmployeeActivitiesScreenState
               label: Text(_dateFilterLabel, overflow: TextOverflow.ellipsis),
               style: OutlinedButton.styleFrom(
                 alignment: Alignment.centerLeft,
-                foregroundColor: const Color(0xFF155EEF),
+                foregroundColor: const Color(0xFF1769AA),
                 minimumSize: const Size.fromHeight(43),
-                side: const BorderSide(color: Color(0xFFBFDBFE)),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                side: const BorderSide(color: Color(0xFFD8E9FA)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -547,9 +636,8 @@ class _AllEmployeeActivitiesScreenState
                 return ChoiceChip(
                   label: Text(category),
                   selected: selected,
-                  onSelected: (_) =>
-                      setState(() => _categoryFilter = category),
-                  selectedColor: const Color(0xFF155EEF),
+                  onSelected: (_) => setState(() => _categoryFilter = category),
+                  selectedColor: const Color(0xFF1769AA),
                   labelStyle: TextStyle(
                     color: selected ? Colors.white : const Color(0xFF344054),
                     fontSize: 11.5,
@@ -557,7 +645,7 @@ class _AllEmployeeActivitiesScreenState
                   ),
                   side: BorderSide(
                     color: selected
-                        ? const Color(0xFF155EEF)
+                        ? const Color(0xFF1769AA)
                         : const Color(0xFFD0D5DD),
                   ),
                 );
@@ -582,70 +670,90 @@ class _AllEmployeeActivitiesScreenState
                     : const Icon(Icons.file_download_outlined, size: 18),
                 label: Text(_isExporting ? 'Membuat Excel...' : 'Export Excel'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF155EEF),
+                  backgroundColor: const Color(0xFF1769AA),
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(11)),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
                 ),
               ),
             ),
             const SizedBox(height: 9),
-            Text('Export tanpa file lampiran.',
-                style: TextStyle(fontSize: 10.5, color: Colors.grey[600])),
+            Text(
+              'Export tanpa file lampiran.',
+              style: TextStyle(fontSize: 10.5, color: Colors.grey[600]),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _filterTitle(String text) => Text(text,
-      style: const TextStyle(
-          color: Color(0xFF344054), fontSize: 12, fontWeight: FontWeight.w700));
+  Widget _filterTitle(String text) => Text(
+    text,
+    style: const TextStyle(
+      color: Color(0xFF344054),
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
+    ),
+  );
 
   Widget _buildWebResultsPanel() => Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        child: _filteredActivities.isEmpty
-            ? _buildEmptyState()
-            : Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 15, 18, 10),
-                    child: Row(children: [
-                      const Expanded(
-                        child: Text('Daftar aktivitas',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 15)),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFD8E9FA)),
+    ),
+    child: _filteredActivities.isEmpty
+        ? _buildEmptyState()
+        : Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 15, 18, 10),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Daftar aktivitas',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                            color: const Color(0xFFEEF4FF),
-                            borderRadius: BorderRadius.circular(18)),
-                        child: Text('${_filteredActivities.length} aktivitas',
-                            style: const TextStyle(
-                                color: Color(0xFF155EEF),
-                                fontWeight: FontWeight.w700,
-                                fontSize: 11)),
-                      ),
-                    ]),
-                  ),
-                  const Divider(height: 1),
-                  Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                      itemCount: _filteredActivities.length,
-                      itemBuilder: (_, index) =>
-                          _buildActivityCard(_filteredActivities[index]),
                     ),
-                  ),
-                ],
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEAF4FF),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Text(
+                        '${_filteredActivities.length} aktivitas',
+                        style: const TextStyle(
+                          color: Color(0xFF1769AA),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-      );
+              const Divider(height: 1),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                  itemCount: _filteredActivities.length,
+                  itemBuilder: (_, index) =>
+                      _buildActivityCard(_filteredActivities[index]),
+                ),
+              ),
+            ],
+          ),
+  );
 
   Widget _buildFilters() {
     return Padding(
@@ -675,16 +783,19 @@ class _AllEmployeeActivitiesScreenState
               child: Text(_dateFilterLabel, overflow: TextOverflow.ellipsis),
             ),
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF007AFF),
+              foregroundColor: const Color(0xFF1769AA),
               minimumSize: const Size.fromHeight(46),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              side: const BorderSide(color: Color(0xFFBFDBFE)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              side: const BorderSide(color: Color(0xFFD8E9FA)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
-            initialValue: _employeeOptions.any((item) => item.id == _employeeFilter)
+            initialValue:
+                _employeeOptions.any((item) => item.id == _employeeFilter)
                 ? _employeeFilter
                 : 'Semua',
             isExpanded: true,
@@ -693,14 +804,20 @@ class _AllEmployeeActivitiesScreenState
               prefixIcon: const Icon(Icons.person_outline_rounded),
               filled: true,
               fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 4,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide(color: Colors.grey.shade300),
               ),
             ),
             items: [
-              const DropdownMenuItem(value: 'Semua', child: Text('Semua karyawan')),
+              const DropdownMenuItem(
+                value: 'Semua',
+                child: Text('Semua karyawan'),
+              ),
               ..._employeeOptions.map((employee) {
                 final subtitle = employee.job;
                 return DropdownMenuItem(
@@ -731,7 +848,7 @@ class _AllEmployeeActivitiesScreenState
                     label: Text(c),
                     selected: sel,
                     onSelected: (_) => setState(() => _categoryFilter = c),
-                    selectedColor: const Color(0xFF007AFF),
+                    selectedColor: const Color(0xFF1769AA),
                     labelStyle: TextStyle(
                       color: sel ? Colors.white : Colors.black87,
                       fontSize: 12,
@@ -755,7 +872,8 @@ class _AllEmployeeActivitiesScreenState
   }
 
   Widget _buildEmployeeDropdown({bool compact = false}) {
-    final currentValue = _employeeOptions.any((item) => item.id == _employeeFilter)
+    final currentValue =
+        _employeeOptions.any((item) => item.id == _employeeFilter)
         ? _employeeFilter
         : 'Semua';
     return DropdownButtonFormField<String>(
@@ -795,7 +913,10 @@ class _AllEmployeeActivitiesScreenState
   Future<void> _exportExcel() async {
     final data = _filteredActivities;
     if (data.isEmpty) {
-      _showSnack('Tidak ada aktivitas sesuai filter untuk diexport.', Colors.red);
+      _showSnack(
+        'Tidak ada aktivitas sesuai filter untuk diexport.',
+        Colors.red,
+      );
       return;
     }
     setState(() => _isExporting = true);
@@ -811,8 +932,9 @@ class _AllEmployeeActivitiesScreenState
         data,
         periodLabel: _dateFilterLabel,
         employeeLabel: selectedEmployee?.name ?? 'Semua karyawan',
-        categoryLabel:
-            _categoryFilter == 'Semua' ? 'Semua kategori' : _categoryFilter,
+        categoryLabel: _categoryFilter == 'Semua'
+            ? 'Semua kategori'
+            : _categoryFilter,
       );
       if (bytes == null) throw Exception('Gagal membuat berkas Excel.');
       final fileName =
@@ -860,11 +982,15 @@ class _AllEmployeeActivitiesScreenState
                 ),
               ),
               const SizedBox(height: 18),
-              const Text('Filter Periode Aktivitas',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              const Text(
+                'Filter Periode Aktivitas',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+              ),
               const SizedBox(height: 4),
-              const Text('Default mengikuti periode kerja bulan berjalan yang disetting HRD.',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+              const Text(
+                'Default mengikuti periode kerja bulan berjalan yang disetting HRD.',
+                style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+              ),
               const SizedBox(height: 14),
               _periodOption(
                 icon: Icons.event_note_rounded,
@@ -873,7 +999,9 @@ class _AllEmployeeActivitiesScreenState
                     ? 'Periode kerja belum tersedia'
                     : '${_formatDate(currentWorkPeriod.tanggalMulai)} - ${_formatDate(currentWorkPeriod.tanggalSelesai)}',
                 selected: _selectedWorkPeriod?.id == currentWorkPeriod?.id,
-                onTap: currentWorkPeriod == null ? null : () async {
+                onTap: currentWorkPeriod == null
+                    ? null
+                    : () async {
                         Navigator.pop(sheetContext);
                         await _selectWorkPeriod(currentWorkPeriod);
                       },
@@ -884,10 +1012,12 @@ class _AllEmployeeActivitiesScreenState
                 title: 'Pilih Periode Kerja',
                 subtitle: 'Pilih dari periode yang sudah disetting HRD',
                 selected: false,
-                onTap: _workPeriods.isEmpty ? null : () async {
-                  Navigator.pop(sheetContext);
-                  await _showWorkPeriodPicker();
-                },
+                onTap: _workPeriods.isEmpty
+                    ? null
+                    : () async {
+                        Navigator.pop(sheetContext);
+                        await _showWorkPeriodPicker();
+                      },
               ),
               const SizedBox(height: 8),
               for (final range in const [
@@ -901,7 +1031,9 @@ class _AllEmployeeActivitiesScreenState
                 _periodOption(
                   icon: Icons.radio_button_checked_rounded,
                   title: range,
-                  selected: _selectedTimeRange == range && _selectedWorkPeriod == null,
+                  selected:
+                      _selectedTimeRange == range &&
+                      _selectedWorkPeriod == null,
                   onTap: () async {
                     Navigator.pop(sheetContext);
                     await _selectRelativeRange(range);
@@ -919,31 +1051,37 @@ class _AllEmployeeActivitiesScreenState
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
       builder: (sheetContext) => SafeArea(
         child: ListView(
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           children: [
-            const Text('Pilih periode kerja HRD',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            const Text(
+              'Pilih periode kerja HRD',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 10),
-            ..._workPeriods.map((period) => ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    period.id == _selectedWorkPeriod?.id
-                        ? Icons.radio_button_checked_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    color: const Color(0xFF007AFF),
-                  ),
-                  title: Text(_workPeriodLabel(period)),
-                  subtitle: Text(
-                      '${_formatDate(period.tanggalMulai)} - ${_formatDate(period.tanggalSelesai)}'),
-                  onTap: () async {
-                    Navigator.pop(sheetContext);
-                    await _selectWorkPeriod(period);
-                  },
-                )),
+            ..._workPeriods.map(
+              (period) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  period.id == _selectedWorkPeriod?.id
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  color: const Color(0xFF1769AA),
+                ),
+                title: Text(_workPeriodLabel(period)),
+                subtitle: Text(
+                  '${_formatDate(period.tanggalMulai)} - ${_formatDate(period.tanggalSelesai)}',
+                ),
+                onTap: () async {
+                  Navigator.pop(sheetContext);
+                  await _selectWorkPeriod(period);
+                },
+              ),
+            ),
           ],
         ),
       ),
@@ -963,20 +1101,50 @@ class _AllEmployeeActivitiesScreenState
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: selected ? const Color(0xFF007AFF).withValues(alpha: .08) : Colors.transparent,
+        color: selected
+            ? const Color(0xFF1769AA).withValues(alpha: .08)
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(children: [
-        Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
-            size: 18, color: selected ? const Color(0xFF007AFF) : Colors.grey[400]),
-        const SizedBox(width: 10),
-        Icon(icon, size: 18, color: selected ? const Color(0xFF007AFF) : Colors.grey[600]),
-        const SizedBox(width: 10),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: TextStyle(fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: selected ? const Color(0xFF007AFF) : const Color(0xFF1F2937))),
-          if (subtitle != null) Text(subtitle, style: TextStyle(fontSize: 11, color: Colors.grey[600])),
-        ])),
-      ]),
+      child: Row(
+        children: [
+          Icon(
+            selected
+                ? Icons.radio_button_checked_rounded
+                : Icons.radio_button_unchecked_rounded,
+            size: 18,
+            color: selected ? const Color(0xFF1769AA) : Colors.grey[400],
+          ),
+          const SizedBox(width: 10),
+          Icon(
+            icon,
+            size: 18,
+            color: selected ? const Color(0xFF1769AA) : Colors.grey[600],
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected
+                        ? const Color(0xFF1769AA)
+                        : const Color(0xFF142A44),
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     ),
   );
 
@@ -985,13 +1153,28 @@ class _AllEmployeeActivitiesScreenState
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.event_busy_rounded, size: 56, color: Colors.grey[350]),
+            const Icon(
+              Icons.event_busy_rounded,
+              size: 52,
+              color: Color(0xFF1769AA),
+            ),
             const SizedBox(height: 16),
-            Text(
+            const Text(
               'Belum ada aktivitas',
-              style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF142A44),
+              ),
+            ),
+            const SizedBox(height: 5),
+            const Text(
+              'Coba ubah periode atau filter karyawan.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Color(0xFF667085)),
             ),
           ],
         ),
@@ -1023,13 +1206,13 @@ class _AllEmployeeActivitiesScreenState
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF007AFF).withValues(alpha: 0.1),
+                        color: const Color(0xFF1769AA).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(9),
                       ),
                       child: Icon(
                         item.icon,
                         size: 16,
-                        color: const Color(0xFF007AFF),
+                        color: const Color(0xFF1769AA),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -1042,7 +1225,7 @@ class _AllEmployeeActivitiesScreenState
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF1F2937),
+                              color: Color(0xFF142A44),
                             ),
                           ),
                           Text(
@@ -1129,14 +1312,14 @@ class _AllEmployeeActivitiesScreenState
                           CircleAvatar(
                             radius: 20,
                             backgroundColor: const Color(
-                              0xFF007AFF,
+                              0xFF1769AA,
                             ).withValues(alpha: 0.1),
                             child: Text(
                               item.employeeName.isNotEmpty
                                   ? item.employeeName[0].toUpperCase()
                                   : '?',
                               style: const TextStyle(
-                                color: Color(0xFF007AFF),
+                                color: Color(0xFF1769AA),
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -1221,14 +1404,14 @@ class _AllEmployeeActivitiesScreenState
       decoration: BoxDecoration(
         color: const Color(0xFFF9FAFB),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: const Color(0xFF007AFF), size: 17),
+              Icon(icon, color: const Color(0xFF1769AA), size: 17),
               const SizedBox(width: 7),
               Text(
                 title,
@@ -1290,7 +1473,7 @@ class _AllEmployeeActivitiesScreenState
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: const Color(0xFFD8E9FA)),
                 ),
                 child: Row(
                   children: [
@@ -1298,12 +1481,12 @@ class _AllEmployeeActivitiesScreenState
                       width: 38,
                       height: 38,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF007AFF).withValues(alpha: 0.1),
+                        color: const Color(0xFF1769AA).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
                         _fileIcon(att.fileType),
-                        color: const Color(0xFF007AFF),
+                        color: const Color(0xFF1769AA),
                         size: 20,
                       ),
                     ),
@@ -1333,7 +1516,7 @@ class _AllEmployeeActivitiesScreenState
                       icon: const Icon(Icons.visibility_outlined, size: 18),
                       label: const Text('Preview'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF007AFF),
+                        foregroundColor: const Color(0xFF1769AA),
                       ),
                     ),
                   ),
@@ -1346,7 +1529,7 @@ class _AllEmployeeActivitiesScreenState
                       icon: const Icon(Icons.download_rounded, size: 18),
                       label: const Text('Download'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF007AFF),
+                        backgroundColor: const Color(0xFF1769AA),
                         foregroundColor: Colors.white,
                       ),
                     ),

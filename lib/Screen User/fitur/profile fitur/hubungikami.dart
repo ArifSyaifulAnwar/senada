@@ -166,13 +166,13 @@ class _HalamanHubungiKamiState extends State<HalamanHubungiKami> {
       margin: EdgeInsets.all(_getResponsivePadding(context, 20)),
       padding: EdgeInsets.all(_getResponsivePadding(context, 16)),
       decoration: BoxDecoration(
-        color: const Color(0xFF3B82F6).withOpacity(0.1),
+        color: const Color(0xFF1769AA).withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.2)),
+        border: Border.all(color: const Color(0xFF1769AA).withOpacity(0.2)),
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline, color: const Color(0xFF3B82F6), size: 24),
+          Icon(Icons.info_outline, color: const Color(0xFF1769AA), size: 24),
           SizedBox(width: _getResponsivePadding(context, 12)),
           Expanded(
             child: Column(
@@ -183,7 +183,7 @@ class _HalamanHubungiKamiState extends State<HalamanHubungiKami> {
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 14),
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF3B82F6),
+                    color: const Color(0xFF1769AA),
                   ),
                 ),
                 SizedBox(height: 4),
@@ -446,7 +446,7 @@ class _HalamanHubungiKamiState extends State<HalamanHubungiKami> {
             child: ElevatedButton(
               onPressed: _isLoading ? null : _submitContactForm,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF3B82F6),
+                backgroundColor: const Color(0xFF1769AA),
                 foregroundColor: Colors.white,
                 padding: EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
@@ -791,33 +791,33 @@ class _HalamanHubungiKamiState extends State<HalamanHubungiKami> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Text(
           'Hubungi Kami',
           style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF1E293B),
+            fontWeight: FontWeight.w800,
+            color: const Color(0xFF142A44),
             fontSize: _getResponsiveFontSize(context, 18),
           ),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
-        centerTitle: true,
+        centerTitle: false,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF142A44)),
           onPressed: () {
             Navigator.pop(context);
           },
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.contact_support, color: Colors.black),
+            icon: const Icon(Icons.contact_support_outlined, color: Color(0xFF1769AA)),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('Kami siap membantu Anda kapan saja!'),
-                  backgroundColor: const Color(0xFF3B82F6),
+                  backgroundColor: const Color(0xFF1769AA),
                 ),
               );
             },

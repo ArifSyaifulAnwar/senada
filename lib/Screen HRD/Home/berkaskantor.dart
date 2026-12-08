@@ -86,8 +86,10 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
   List<OfficeFileItem> get _filteredFiles {
     final q = _searchKeyword.trim().toLowerCase();
     return _files.where((f) {
-      final matchesCategory = _categoryFilter == 'Semua' || f.category == _categoryFilter;
-      final matchesSearch = q.isEmpty ||
+      final matchesCategory =
+          _categoryFilter == 'Semua' || f.category == _categoryFilter;
+      final matchesSearch =
+          q.isEmpty ||
           f.name.toLowerCase().contains(q) ||
           f.category.toLowerCase().contains(q) ||
           (f.description ?? '').toLowerCase().contains(q);
@@ -102,11 +104,14 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
   }
 
   String _buildDisplayFileName(OfficeFileItem file) {
-    String sanitize(String s) => s.trim().replaceAll(RegExp(r'[^A-Za-z0-9]+'), '');
+    String sanitize(String s) =>
+        s.trim().replaceAll(RegExp(r'[^A-Za-z0-9]+'), '');
     final namePart = sanitize(file.name);
     final dotIndex = file.name.lastIndexOf('.');
     final ext = dotIndex >= 0 ? file.name.substring(dotIndex) : '';
-    if (namePart.toLowerCase().endsWith(ext.replaceAll('.', '').toLowerCase())) {
+    if (namePart.toLowerCase().endsWith(
+      ext.replaceAll('.', '').toLowerCase(),
+    )) {
       return file.name;
     }
     return namePart.isEmpty ? 'Berkas$ext' : '$namePart$ext';
@@ -210,7 +215,10 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
         title: const Text('Hapus Berkas'),
         content: Text('Yakin ingin menghapus "${file.name}"?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Hapus', style: TextStyle(color: Colors.red)),
@@ -226,7 +234,10 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
       builder: (ctx) => const Center(child: CircularProgressIndicator()),
     );
 
-    final res = await OfficeFileService.deleteFile(userId: _userId!, id: file.id);
+    final res = await OfficeFileService.deleteFile(
+      userId: _userId!,
+      id: file.id,
+    );
     if (mounted) Navigator.pop(context);
     if (!mounted) return;
 
@@ -291,12 +302,18 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
 
     Uint8List bytes;
     try {
-      bytes = await OfficeFileService.downloadFile(userId: _userId!, id: file.id);
+      bytes = await OfficeFileService.downloadFile(
+        userId: _userId!,
+        id: file.id,
+      );
     } catch (e) {
       if (mounted) Navigator.pop(context);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal membuka berkas: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('Gagal membuka berkas: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
       return;
     }
@@ -317,7 +334,11 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
     }
 
     if (kIsWeb) {
-      openBytesInBrowser(bytes, safeName, file.fileType.isEmpty ? 'application/octet-stream' : file.fileType);
+      openBytesInBrowser(
+        bytes,
+        safeName,
+        file.fileType.isEmpty ? 'application/octet-stream' : file.fileType,
+      );
     } else {
       final dir = await getTemporaryDirectory();
       final path = '${dir.path}/$safeName';
@@ -326,7 +347,9 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
       final openResult = await OpenFile.open(path);
       if (openResult.type != ResultType.done && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Tidak ada aplikasi untuk membuka berkas ini.')),
+          const SnackBar(
+            content: Text('Tidak ada aplikasi untuk membuka berkas ini.'),
+          ),
         );
       }
     }
@@ -349,12 +372,18 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
 
     Uint8List bytes;
     try {
-      bytes = await OfficeFileService.downloadFile(userId: _userId!, id: file.id);
+      bytes = await OfficeFileService.downloadFile(
+        userId: _userId!,
+        id: file.id,
+      );
     } catch (e) {
       if (mounted) Navigator.pop(context);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mengunduh berkas: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('Gagal mengunduh berkas: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
       return;
     }
@@ -366,7 +395,10 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
     if (kIsWeb) {
       downloadFileWeb(safeName, bytes);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Berkas sedang diunduh.'), backgroundColor: Colors.green),
+        const SnackBar(
+          content: Text('Berkas sedang diunduh.'),
+          backgroundColor: Colors.green,
+        ),
       );
     } else {
       final dir = await getApplicationDocumentsDirectory();
@@ -374,7 +406,10 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
       final f = File(path);
       await f.writeAsBytes(bytes);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Berkas tersimpan: $path'), backgroundColor: Colors.green),
+        SnackBar(
+          content: Text('Berkas tersimpan: $path'),
+          backgroundColor: Colors.green,
+        ),
       );
     }
   }
@@ -396,17 +431,20 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: const Text(
           'Berkas Kantor',
-          style: TextStyle(fontWeight: FontWeight.w700, color: Colors.black87),
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF142A44),
+          ),
         ),
         centerTitle: true,
         elevation: 0,
         backgroundColor: Colors.white,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
+          icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF142A44)),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
@@ -418,13 +456,6 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
             ),
         ],
       ),
-      floatingActionButton: _allowed
-          ? FloatingActionButton(
-              backgroundColor: const Color(0xFF007AFF),
-              onPressed: _pickAndUpload,
-              child: const Icon(Icons.upload_file, color: Colors.white),
-            )
-          : null,
       body: _buildBody(),
     );
   }
@@ -468,16 +499,37 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: TextField(
               decoration: InputDecoration(
-                hintText: 'Cari nama, kategori, atau deskripsi berkas...',
+                hintText: 'Cari berkas atau kategori',
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: Colors.white,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
                 ),
               ),
               onChanged: (v) => setState(() => _searchKeyword = v),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _pickAndUpload,
+                icon: const Icon(Icons.upload_file_outlined, size: 18),
+                label: const Text('Unggah Berkas'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF1769AA),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
             ),
           ),
           SizedBox(
@@ -496,22 +548,22 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _filteredFiles.isEmpty
-                    ? ListView(
-                        children: const [
-                          SizedBox(height: 80),
-                          Center(
-                            child: Text(
-                              'Belum ada berkas kantor.',
-                              style: TextStyle(color: Colors.black45),
-                            ),
-                          ),
-                        ],
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-                        itemCount: _filteredFiles.length,
-                        itemBuilder: (ctx, i) => _buildFileTile(_filteredFiles[i]),
+                ? ListView(
+                    children: const [
+                      SizedBox(height: 80),
+                      Center(
+                        child: Text(
+                          'Belum ada berkas kantor.',
+                          style: TextStyle(color: Colors.black45),
+                        ),
                       ),
+                    ],
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    itemCount: _filteredFiles.length,
+                    itemBuilder: (ctx, i) => _buildFileTile(_filteredFiles[i]),
+                  ),
           ),
         ],
       ),
@@ -526,7 +578,7 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
         label: Text(label),
         selected: selected,
         onSelected: (_) => setState(() => _categoryFilter = label),
-        selectedColor: const Color(0xFF007AFF),
+        selectedColor: const Color(0xFF1769AA),
         labelStyle: TextStyle(color: selected ? Colors.white : Colors.black87),
         backgroundColor: Colors.white,
       ),
@@ -535,14 +587,14 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
 
   Widget _buildFileTile(OfficeFileItem file) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           onTap: () => _openFile(file),
@@ -550,10 +602,19 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
             backgroundColor: const Color(0xFFEFF6FF),
             child: Icon(
               file.isImage ? Icons.image_outlined : Icons.description_outlined,
-              color: const Color(0xFF007AFF),
+              color: const Color(0xFF1769AA),
             ),
           ),
-          title: Text(file.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+          title: Text(
+            file.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+              color: Color(0xFF142A44),
+            ),
+          ),
           subtitle: Text(
             '${file.category} • ${_formatFileSize(file.fileSize)}\n'
             'Oleh ${file.uploadedByName ?? file.uploadedByUserId} • ${DateFormat('dd MMM yyyy').format(file.createdAt)}',
@@ -569,7 +630,13 @@ class _BerkasKantorScreenState extends State<BerkasKantorScreen> {
             itemBuilder: (ctx) => [
               const PopupMenuItem(
                 value: 'download',
-                child: Row(children: [Icon(Icons.download, color: Colors.grey), SizedBox(width: 8), Text('Unduh')]),
+                child: Row(
+                  children: [
+                    Icon(Icons.download, color: Colors.grey),
+                    SizedBox(width: 8),
+                    Text('Unduh'),
+                  ],
+                ),
               ),
               const PopupMenuItem(value: 'edit', child: Text('Edit')),
               const PopupMenuItem(value: 'delete', child: Text('Hapus')),
@@ -635,7 +702,9 @@ class _OfficeFileFormDialogState extends State<_OfficeFileFormDialog> {
   @override
   void initState() {
     super.initState();
-    _nameCtrl = TextEditingController(text: widget.existing?.name ?? widget.initialFileName ?? '');
+    _nameCtrl = TextEditingController(
+      text: widget.existing?.name ?? widget.initialFileName ?? '',
+    );
     _descCtrl = TextEditingController(text: widget.existing?.description ?? '');
     _selectedCategory = widget.existing?.category;
   }
@@ -649,13 +718,19 @@ class _OfficeFileFormDialogState extends State<_OfficeFileFormDialog> {
   }
 
   Future<void> _pickReplacementFile() async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.any, withData: true);
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.any,
+      withData: true,
+    );
     if (result == null || result.files.isEmpty) return;
     final picked = result.files.single;
     if (picked.bytes == null || picked.bytes!.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal membaca berkas.'), backgroundColor: Colors.red),
+        const SnackBar(
+          content: Text('Gagal membaca berkas.'),
+          backgroundColor: Colors.red,
+        ),
       );
       return;
     }
@@ -695,7 +770,10 @@ class _OfficeFileFormDialogState extends State<_OfficeFileFormDialog> {
   Future<void> _addNewCategory() async {
     final name = _newCategoryCtrl.text.trim();
     if (name.isEmpty) return;
-    final res = await OfficeFileService.addCategory(userId: widget.userId, name: name);
+    final res = await OfficeFileService.addCategory(
+      userId: widget.userId,
+      name: name,
+    );
     if (!mounted) return;
     if (res.success) {
       widget.categories.add(OfficeFileCategory(id: -1, name: name));
@@ -717,7 +795,8 @@ class _OfficeFileFormDialogState extends State<_OfficeFileFormDialog> {
   @override
   Widget build(BuildContext context) {
     final categoryNames = widget.categories.map((c) => c.name).toSet().toList();
-    if (_selectedCategory != null && !categoryNames.contains(_selectedCategory)) {
+    if (_selectedCategory != null &&
+        !categoryNames.contains(_selectedCategory)) {
       categoryNames.add(_selectedCategory!);
     }
 
@@ -744,7 +823,10 @@ class _OfficeFileFormDialogState extends State<_OfficeFileFormDialog> {
                   child: OutlinedButton.icon(
                     onPressed: _pickReplacementFile,
                     icon: const Icon(Icons.attach_file),
-                    label: Text(_newFileName ?? 'Ganti Berkas (opsional, kosongkan = tetap)'),
+                    label: Text(
+                      _newFileName ??
+                          'Ganti Berkas (opsional, kosongkan = tetap)',
+                    ),
                   ),
                 ),
               TextField(
@@ -757,10 +839,16 @@ class _OfficeFileFormDialogState extends State<_OfficeFileFormDialog> {
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
-                        value: categoryNames.contains(_selectedCategory) ? _selectedCategory : null,
-                        decoration: const InputDecoration(labelText: 'Kategori'),
+                        value: categoryNames.contains(_selectedCategory)
+                            ? _selectedCategory
+                            : null,
+                        decoration: const InputDecoration(
+                          labelText: 'Kategori',
+                        ),
                         items: categoryNames
-                            .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                            .map(
+                              (c) => DropdownMenuItem(value: c, child: Text(c)),
+                            )
                             .toList(),
                         onChanged: (v) => setState(() => _selectedCategory = v),
                       ),
@@ -779,7 +867,9 @@ class _OfficeFileFormDialogState extends State<_OfficeFileFormDialog> {
                       child: TextField(
                         controller: _newCategoryCtrl,
                         autofocus: true,
-                        decoration: const InputDecoration(labelText: 'Nama kategori baru'),
+                        decoration: const InputDecoration(
+                          labelText: 'Nama kategori baru',
+                        ),
                       ),
                     ),
                     IconButton(
@@ -796,16 +886,24 @@ class _OfficeFileFormDialogState extends State<_OfficeFileFormDialog> {
               TextField(
                 controller: _descCtrl,
                 maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Deskripsi (opsional)'),
+                decoration: const InputDecoration(
+                  labelText: 'Deskripsi (opsional)',
+                ),
               ),
             ],
           ),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
         ElevatedButton(
-          onPressed: (_selectedCategory == null || _nameCtrl.text.trim().isEmpty || (!_isEdit && widget.initialBytes == null))
+          onPressed:
+              (_selectedCategory == null ||
+                  _nameCtrl.text.trim().isEmpty ||
+                  (!_isEdit && widget.initialBytes == null))
               ? null
               : () {
                   Navigator.pop(
@@ -838,7 +936,8 @@ class _ManageCategoriesDialog extends StatefulWidget {
   });
 
   @override
-  State<_ManageCategoriesDialog> createState() => _ManageCategoriesDialogState();
+  State<_ManageCategoriesDialog> createState() =>
+      _ManageCategoriesDialogState();
 }
 
 class _ManageCategoriesDialogState extends State<_ManageCategoriesDialog> {
@@ -853,7 +952,10 @@ class _ManageCategoriesDialogState extends State<_ManageCategoriesDialog> {
   Future<void> _add() async {
     final name = _newCtrl.text.trim();
     if (name.isEmpty) return;
-    final res = await OfficeFileService.addCategory(userId: widget.userId, name: name);
+    final res = await OfficeFileService.addCategory(
+      userId: widget.userId,
+      name: name,
+    );
     if (!mounted) return;
     if (res.success) {
       _newCtrl.clear();
@@ -874,7 +976,10 @@ class _ManageCategoriesDialogState extends State<_ManageCategoriesDialog> {
         title: const Text('Ubah Nama Kategori'),
         content: TextField(controller: ctrl, autofocus: true),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
             child: const Text('Simpan'),
@@ -884,7 +989,11 @@ class _ManageCategoriesDialogState extends State<_ManageCategoriesDialog> {
     );
     if (newName == null || newName.isEmpty || newName == c.name) return;
 
-    final res = await OfficeFileService.updateCategory(userId: widget.userId, id: c.id, name: newName);
+    final res = await OfficeFileService.updateCategory(
+      userId: widget.userId,
+      id: c.id,
+      name: newName,
+    );
     if (!mounted) return;
     if (res.success) {
       await widget.onChanged();
@@ -901,16 +1010,27 @@ class _ManageCategoriesDialogState extends State<_ManageCategoriesDialog> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Nonaktifkan Kategori'),
-        content: Text('Kategori "${c.name}" akan disembunyikan dari daftar. Lanjutkan?'),
+        content: Text(
+          'Kategori "${c.name}" akan disembunyikan dari daftar. Lanjutkan?',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Nonaktifkan')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Nonaktifkan'),
+          ),
         ],
       ),
     );
     if (confirmed != true) return;
 
-    final res = await OfficeFileService.deactivateCategory(userId: widget.userId, id: c.id);
+    final res = await OfficeFileService.deactivateCategory(
+      userId: widget.userId,
+      id: c.id,
+    );
     if (!mounted) return;
     if (res.success) {
       await widget.onChanged();
@@ -950,7 +1070,11 @@ class _ManageCategoriesDialogState extends State<_ManageCategoriesDialog> {
                                 onPressed: () => _rename(c),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  size: 18,
+                                  color: Colors.red,
+                                ),
                                 onPressed: () => _deactivate(c),
                               ),
                             ],
@@ -965,7 +1089,9 @@ class _ManageCategoriesDialogState extends State<_ManageCategoriesDialog> {
                 Expanded(
                   child: TextField(
                     controller: _newCtrl,
-                    decoration: const InputDecoration(labelText: 'Kategori baru'),
+                    decoration: const InputDecoration(
+                      labelText: 'Kategori baru',
+                    ),
                   ),
                 ),
                 IconButton(icon: const Icon(Icons.add), onPressed: _add),
@@ -975,7 +1101,10 @@ class _ManageCategoriesDialogState extends State<_ManageCategoriesDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Tutup')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Tutup'),
+        ),
       ],
     );
   }

@@ -155,12 +155,12 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
   Widget build(BuildContext context) {
     final isWeb = _isWideScreen(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: _buildAppBar(),
       body: _isLoadingEvents
           ? const Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF3B82F6)),
+                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1769AA)),
               ),
             )
           : isWeb
@@ -172,11 +172,11 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       title: const Text(
-        'Calendar',
+        'Kalender',
         style: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w700,
-          color: Colors.black87,
+          color: Color(0xFF142A44),
           letterSpacing: 0.3,
         ),
       ),
@@ -186,13 +186,13 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
       leading: Container(
         margin: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.grey[100],
+          color: const Color(0xFFEAF4FF),
           borderRadius: BorderRadius.circular(12),
         ),
         child: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios,
-            color: Colors.black87,
+            color: Color(0xFF1769AA),
             size: 18,
           ),
           onPressed: () => Navigator.of(context).pop(),
@@ -202,11 +202,11 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
         Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
-            icon: const Icon(Icons.refresh, color: Colors.black87, size: 18),
+            icon: const Icon(Icons.refresh, color: Color(0xFF1769AA), size: 18),
             onPressed: () async {
               await CalendarEventService.refreshEvents(_focusedDate.year);
               CompanyCalendarService.clearCache();
@@ -218,11 +218,11 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
         Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
-            icon: const Icon(Icons.today, color: Colors.black87, size: 18),
+            icon: const Icon(Icons.today, color: Color(0xFF1769AA), size: 18),
             onPressed: _goToToday,
             tooltip: 'Hari Ini',
           ),
@@ -292,7 +292,7 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
   // ── Legend ────────────────────────────────────────────────────────
   Widget _buildLegend() {
     final items = [
-      {'color': const Color(0xFF3B82F6), 'label': 'Hari ini'},
+      {'color': const Color(0xFF1769AA), 'label': 'Hari ini'},
       {'color': Colors.red, 'label': 'Libur / Merah'},
       {'color': Colors.orange, 'label': 'Cuti Bersama'},
       {'color': const Color(0xFF10B981), 'label': 'WFH'},
@@ -336,14 +336,14 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
+          colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF3B82F6).withOpacity(0.3),
+            color: const Color(0xFF1769AA).withOpacity(0.2),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -356,26 +356,31 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
             onPressed: _previousMonth,
             icon: const Icon(Icons.chevron_left, color: Colors.white, size: 28),
           ),
-          Column(
-            children: [
-              Text(
-                '${_monthNames[_focusedDate.month - 1]} ${_focusedDate.year}',
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  letterSpacing: -0.3,
+          Expanded(
+            child: Column(
+              children: [
+                Text(
+                  '${_monthNames[_focusedDate.month - 1]} ${_focusedDate.year}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    letterSpacing: -0.3,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                _focusedDate.year == DateTime.now().year &&
-                        _focusedDate.month == DateTime.now().month
-                    ? 'Bulan Ini'
-                    : '',
-                style: const TextStyle(fontSize: 13, color: Colors.white70),
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  _focusedDate.year == DateTime.now().year &&
+                          _focusedDate.month == DateTime.now().month
+                      ? 'Bulan Ini'
+                      : '',
+                  style: const TextStyle(fontSize: 13, color: Colors.white70),
+                ),
+              ],
+            ),
           ),
           IconButton(
             onPressed: _nextMonth,
@@ -396,7 +401,7 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -483,19 +488,19 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
       } else if (isWfh) {
         dateColor = const Color(0xFF059669);
       } else {
-        dateColor = const Color(0xFF1F2937);
+        dateColor = const Color(0xFF142A44);
       }
 
       // Warna background tanggal
       Color? bgColor;
       if (isToday) {
-        bgColor = const Color(0xFF3B82F6);
+        bgColor = const Color(0xFF1769AA);
       } else if (isWfh && !isHariMerah) {
         bgColor = const Color(0xFF10B981).withOpacity(0.12);
       } else if (isSaturday && !isHariMerah) {
         bgColor = Colors.grey[100];
       } else if (isSelected) {
-        bgColor = const Color(0xFF3B82F6).withOpacity(0.1);
+        bgColor = const Color(0xFF1769AA).withOpacity(0.1);
       } else {
         bgColor = Colors.transparent;
       }
@@ -514,7 +519,7 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
                 color: bgColor,
                 borderRadius: BorderRadius.circular(8),
                 border: isToday
-                    ? Border.all(color: const Color(0xFF3B82F6), width: 2)
+                    ? Border.all(color: const Color(0xFF1769AA), width: 2)
                     : isWfh && !isHariMerah
                     ? Border.all(
                         color: const Color(0xFF10B981).withOpacity(0.4),
@@ -613,21 +618,22 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
               width: 4,
               height: 24,
               decoration: BoxDecoration(
-                color: const Color(0xFF3B82F6),
+                color: const Color(0xFF1769AA),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             const SizedBox(width: 12),
-            const Text(
-              'Event & Hari Penting',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-                color: Color(0xFF1F2937),
-                letterSpacing: -0.3,
+            const Expanded(
+              child: Text(
+                'Event & Hari Penting',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                  color: Color(0xFF142A44),
+                  letterSpacing: -0.3,
+                ),
               ),
             ),
-            const Spacer(),
             Text(
               '${sortedEntries.length} event',
               style: const TextStyle(
@@ -659,9 +665,9 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF3B82F6).withOpacity(0.1),
+        color: const Color(0xFF1769AA).withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.3)),
+        border: Border.all(color: const Color(0xFF1769AA).withOpacity(0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -671,7 +677,7 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF3B82F6),
+              color: Color(0xFF1769AA),
             ),
           ),
           const SizedBox(height: 8),
@@ -728,8 +734,8 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -770,7 +776,7 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF1F2937),
+                      color: Color(0xFF142A44),
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -782,11 +788,15 @@ class _HalamanCalendarState extends State<HalamanCalendar> {
                         color: const Color(0xFF6B7280),
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        events.first.typeDescription,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF6B7280),
+                      Expanded(
+                        child: Text(
+                          events.first.typeDescription,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF6B7280),
+                          ),
                         ),
                       ),
                     ],

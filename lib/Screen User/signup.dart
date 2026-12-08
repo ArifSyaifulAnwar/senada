@@ -64,7 +64,7 @@ class _SignUpScreenState extends State<SignUpScreen>
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        color: Colors.white,
+        color: const Color(0xFFF5F9FF),
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
@@ -74,9 +74,17 @@ class _SignUpScreenState extends State<SignUpScreen>
                   child: Center(
                     child: Container(
                       width: isWeb ? maxWidth : double.infinity,
+                      margin: EdgeInsets.symmetric(vertical: isWeb ? 24 : 0),
                       padding: EdgeInsets.symmetric(
-                        horizontal: horizontalPadding,
-                        vertical: isWeb ? 20 : screenHeight * 0.05,
+                        horizontal: isWeb ? 32 : horizontalPadding,
+                        vertical: isWeb ? 32 : screenHeight * 0.05,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(isWeb ? 24 : 0),
+                        border: isWeb
+                            ? Border.all(color: const Color(0xFFD8E9FA))
+                            : null,
                       ),
                       child: Form(
                         key: _formKey,
@@ -94,13 +102,15 @@ class _SignUpScreenState extends State<SignUpScreen>
                                   color: Colors.white,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
+                                      color: const Color(
+                                        0xFF1769AA,
+                                      ).withOpacity(0.12),
                                       blurRadius: 20,
                                       offset: const Offset(0, 10),
                                     ),
                                     BoxShadow(
                                       color: const Color(
-                                        0xFF246BFD,
+                                        0xFF1769AA,
                                       ).withOpacity(0.3),
                                       blurRadius: 40,
                                       offset: const Offset(0, 20),
@@ -146,14 +156,7 @@ class _SignUpScreenState extends State<SignUpScreen>
                               style: TextStyle(
                                 fontSize: isWeb ? 28 : screenWidth * 0.08,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                                shadows: [
-                                  Shadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    offset: const Offset(2, 2),
-                                    blurRadius: 4,
-                                  ),
-                                ],
+                                color: const Color(0xFF142A44),
                               ),
                             ),
 
@@ -165,7 +168,7 @@ class _SignUpScreenState extends State<SignUpScreen>
                                   : 'Buat Akun Baru',
                               style: TextStyle(
                                 fontSize: isWeb ? 16 : screenWidth * 0.045,
-                                color: Colors.black,
+                                color: const Color(0xFF53677E),
                                 fontWeight: FontWeight.w500,
                                 shadows: [
                                   Shadow(
@@ -301,7 +304,7 @@ class _SignUpScreenState extends State<SignUpScreen>
                                 child: const Text(
                                   '← Ganti data / Kirim ulang OTP',
                                   style: TextStyle(
-                                    color: Color(0xFF246BFD),
+                                    color: Color(0xFF1769AA),
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -317,7 +320,7 @@ class _SignUpScreenState extends State<SignUpScreen>
                               child: ElevatedButton(
                                 onPressed: _isLoading ? null : _onSignUpPressed,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF246BFD),
+                                  backgroundColor: const Color(0xFF1769AA),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(15.0),
                                   ),
@@ -405,12 +408,12 @@ class _SignUpScreenState extends State<SignUpScreen>
                                     child: Text(
                                       'Masuk',
                                       style: TextStyle(
-                                        color: const Color(0xFF246BFD),
+                                        color: const Color(0xFF1769AA),
                                         fontWeight: FontWeight.bold,
                                         fontSize: isWeb ? 14 : 16,
                                         decoration: TextDecoration.underline,
                                         decorationColor: const Color(
-                                          0xFF246BFD,
+                                          0xFF1769AA,
                                         ),
                                       ),
                                     ),
@@ -520,7 +523,7 @@ class _SignUpScreenState extends State<SignUpScreen>
         counterText: '',
         filled: true,
         fillColor: Colors.white,
-        prefixIcon: Icon(icon, color: const Color(0xFF246BFD)),
+        prefixIcon: Icon(icon, color: const Color(0xFF1769AA)),
         suffixIcon: isPassword
             ? IconButton(
                 icon: Icon(
@@ -531,7 +534,7 @@ class _SignUpScreenState extends State<SignUpScreen>
                       : (_isPasswordVisible
                             ? Icons.visibility
                             : Icons.visibility_off),
-                  color: const Color(0xFF246BFD),
+                  color: const Color(0xFF1769AA),
                 ),
                 onPressed: () {
                   setState(() {
@@ -550,11 +553,11 @@ class _SignUpScreenState extends State<SignUpScreen>
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15.0),
-          borderSide: const BorderSide(color: Color(0xFF246BFD), width: 1.5),
+          borderSide: const BorderSide(color: Color(0xFFD8E9FA), width: 1.5),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15.0),
-          borderSide: const BorderSide(color: Color(0xFF246BFD), width: 2.0),
+          borderSide: const BorderSide(color: Color(0xFF1769AA), width: 2.0),
         ),
         errorStyle: TextStyle(
           color: Colors.red,
@@ -574,15 +577,15 @@ class _SignUpScreenState extends State<SignUpScreen>
             padding: EdgeInsets.symmetric(vertical: isWeb ? 10 : 12),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: selected ? const Color(0xFF246BFD) : Colors.white,
+              color: selected ? const Color(0xFF1769AA) : Colors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF246BFD), width: 1.5),
+              border: Border.all(color: const Color(0xFFD8E9FA), width: 1.5),
             ),
             child: Text(
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: selected ? Colors.white : const Color(0xFF246BFD),
+                color: selected ? Colors.white : const Color(0xFF1769AA),
                 fontWeight: FontWeight.w600,
                 fontSize: isWeb ? 13 : 14,
               ),
@@ -651,7 +654,7 @@ class _SignUpScreenState extends State<SignUpScreen>
                   fillColor: Colors.white,
                   prefixIcon: const Icon(
                     Icons.vpn_key,
-                    color: Color(0xFF246BFD),
+                    color: Color(0xFF1769AA),
                   ),
                   contentPadding: EdgeInsets.symmetric(
                     vertical: isWeb ? 12 : 16,
@@ -660,14 +663,14 @@ class _SignUpScreenState extends State<SignUpScreen>
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15.0),
                     borderSide: const BorderSide(
-                      color: Color(0xFF246BFD),
+                      color: Color(0xFFD8E9FA),
                       width: 1.5,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15.0),
                     borderSide: const BorderSide(
-                      color: Color(0xFF246BFD),
+                      color: Color(0xFF1769AA),
                       width: 2.0,
                     ),
                   ),
@@ -680,7 +683,7 @@ class _SignUpScreenState extends State<SignUpScreen>
               child: ElevatedButton(
                 onPressed: _isCheckingInvite ? null : _checkInviteCode,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF246BFD),
+                  backgroundColor: const Color(0xFF1769AA),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15.0),
                   ),

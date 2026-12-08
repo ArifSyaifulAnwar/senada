@@ -676,16 +676,16 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
   Widget build(BuildContext context) {
     final accent = _isEditMode
         ? const Color(0xFFEF4444)
-        : const Color(0xFF3B82F6);
+        : const Color(0xFF1769AA);
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Text(
           _isEditMode ? 'Edit Izin' : 'Ajukan Izin',
           style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF1F2937),
+            color: Color(0xFF142A44),
           ),
         ),
         centerTitle: true,
@@ -695,14 +695,14 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
         leading: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: const Color(0xFFF3F4F6),
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
+            border: Border.all(color: const Color(0xFFD8E9FA)),
           ),
           child: IconButton(
             icon: const Icon(
               Icons.close_rounded,
-              color: Color(0xFF374151),
+              color: Color(0xFF1769AA),
               size: 20,
             ),
             onPressed: () => Navigator.of(context).pop(),
@@ -730,26 +730,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
           const SizedBox(height: 24),
           _buildSectionTitle('Periode Izin', Icons.date_range_rounded),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _buildDateField(
-                  label: 'Tanggal Mulai',
-                  date: _tanggalMulai,
-                  onTap: () => _selectDate(isStart: true),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildDateField(
-                  label: 'Tanggal Selesai',
-                  date: _tanggalSelesai,
-                  onTap: () => _selectDate(isStart: false),
-                  enabled: _tanggalMulai != null,
-                ),
-              ),
-            ],
-          ),
+          _buildMobileDateFields(),
           const SizedBox(height: 24),
           _buildSectionTitle('Catatan & Alasan', Icons.note_alt_rounded),
           const SizedBox(height: 12),
@@ -764,6 +745,30 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
       ),
     ),
   );
+
+  Widget _buildMobileDateFields() {
+    final start = _buildDateField(
+      label: 'Tanggal Mulai',
+      date: _tanggalMulai,
+      onTap: () => _selectDate(isStart: true),
+    );
+    final end = _buildDateField(
+      label: 'Tanggal Selesai',
+      date: _tanggalSelesai,
+      onTap: () => _selectDate(isStart: false),
+      enabled: _tanggalMulai != null,
+    );
+    if (MediaQuery.sizeOf(context).width < 420) {
+      return Column(children: [start, const SizedBox(height: 12), end]);
+    }
+    return Row(
+      children: [
+        Expanded(child: start),
+        const SizedBox(width: 16),
+        Expanded(child: end),
+      ],
+    );
+  }
 
   Widget _buildWebLayout(Color accent) => Form(
     key: _formKey,
@@ -852,11 +857,11 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
         gradient: LinearGradient(
           colors: _isEditMode
               ? [const Color(0xFFEF4444), const Color(0xFFDC2626)]
-              : [const Color(0xFF3B82F6), const Color(0xFF1D4ED8)],
+              : [const Color(0xFF1769AA), const Color(0xFF0E4C82)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -920,10 +925,10 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
       Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: const Color(0xFF3B82F6).withOpacity(0.1),
+          color: const Color(0xFF1769AA).withOpacity(0.1),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(icon, size: 20, color: const Color(0xFF3B82F6)),
+        child: Icon(icon, size: 20, color: const Color(0xFF1769AA)),
       ),
       const SizedBox(width: 12),
       Text(
@@ -931,7 +936,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w700,
-          color: Color(0xFF1F2937),
+          color: Color(0xFF142A44),
         ),
       ),
     ],
@@ -944,7 +949,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Column(
         children: _jenisTimeOff.map((jenis) {
@@ -975,7 +980,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFF3B82F6).withOpacity(0.08)
+                    ? const Color(0xFF1769AA).withOpacity(0.08)
                     : Colors.transparent,
                 border: !isLast
                     ? const Border(bottom: BorderSide(color: Color(0xFFE5E7EB)))
@@ -995,7 +1000,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                             color: isSelected
-                                ? const Color(0xFF3B82F6)
+                                ? const Color(0xFF1769AA)
                                 : const Color(0xFF1F2937),
                           ),
                         ),
@@ -1013,7 +1018,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
                   if (isSelected)
                     const Icon(
                       Icons.check_circle_rounded,
-                      color: Color(0xFF3B82F6),
+                      color: Color(0xFF1769AA),
                       size: 22,
                     ),
                 ],
@@ -1041,7 +1046,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
         decoration: BoxDecoration(
           color: enabled ? Colors.white : const Color(0xFFF9FAFB),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1065,7 +1070,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
                   size: 17,
                   color: enabled
                       ? (date != null
-                            ? const Color(0xFF3B82F6)
+                            ? const Color(0xFF1769AA)
                             : const Color(0xFF9CA3AF))
                       : const Color(0xFF9CA3AF),
                 ),
@@ -1075,12 +1080,14 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
                     date != null
                         ? DateFormat('dd MMM yyyy').format(date)
                         : 'Pilih tanggal',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
                       color: enabled
                           ? (date != null
-                                ? const Color(0xFF1F2937)
+                                ? const Color(0xFF142A44)
                                 : const Color(0xFF9CA3AF))
                           : const Color(0xFF9CA3AF),
                     ),
@@ -1100,7 +1107,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0xFFE5E7EB)),
+      border: Border.all(color: const Color(0xFFD8E9FA)),
     ),
     child: TextFormField(
       controller: _catatanCtrl,
@@ -1278,7 +1285,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
                   icon: const Icon(Icons.add_circle_outline, size: 18),
                   label: const Text('Tambah Item'),
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF3B82F6),
+                    foregroundColor: const Color(0xFF1769AA),
                   ),
                 ),
               ],
@@ -1415,7 +1422,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
             (value == null
                 ? _rabChoiceMade && _selectedRabType == null
                 : _selectedRabType == value)
-            ? const Color(0xFF3B82F6)
+            ? const Color(0xFF1769AA)
             : Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
@@ -1423,7 +1430,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
               (value == null
                   ? _rabChoiceMade && _selectedRabType == null
                   : _selectedRabType == value)
-              ? const Color(0xFF3B82F6)
+              ? const Color(0xFF1769AA)
               : const Color(0xFFE5E7EB),
         ),
       ),
@@ -1524,7 +1531,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
               decoration: BoxDecoration(
                 color: (_isFileRequired && !_hasAnyFile)
                     ? Colors.red.withOpacity(0.1)
-                    : const Color(0xFF3B82F6).withOpacity(0.1),
+                    : const Color(0xFF1769AA).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
@@ -1532,7 +1539,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
                 size: 20,
                 color: (_isFileRequired && !_hasAnyFile)
                     ? Colors.red[600]
-                    : const Color(0xFF3B82F6),
+                    : const Color(0xFF1769AA),
               ),
             ),
             const SizedBox(width: 12),
@@ -1554,7 +1561,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6),
+                  color: const Color(0xFF1769AA),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -1667,7 +1674,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
                     border: Border.all(
                       color: !_hasAnyFile && _isFileRequired
                           ? Colors.red[300]!
-                          : const Color(0xFF3B82F6),
+                          : const Color(0xFF1769AA),
                       width: !_hasAnyFile && _isFileRequired ? 2 : 1.5,
                     ),
                   ),
@@ -1678,7 +1685,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
                         Icons.add_circle_outline,
                         color: !_hasAnyFile && _isFileRequired
                             ? Colors.red[500]
-                            : const Color(0xFF3B82F6),
+                            : const Color(0xFF1769AA),
                         size: 20,
                       ),
                       const SizedBox(width: 8),
@@ -1689,7 +1696,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
                           fontWeight: FontWeight.w600,
                           color: !_hasAnyFile && _isFileRequired
                               ? Colors.red[600]
-                              : const Color(0xFF3B82F6),
+                              : const Color(0xFF1769AA),
                         ),
                       ),
                     ],
@@ -1934,7 +1941,7 @@ class _AddTimeOffScreenState extends State<AddTimeOffScreen> {
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
           colorScheme: const ColorScheme.light(
-            primary: Color(0xFF3B82F6),
+            primary: Color(0xFF1769AA),
             onPrimary: Colors.white,
             surface: Colors.white,
             onSurface: Color(0xFF1F2937),

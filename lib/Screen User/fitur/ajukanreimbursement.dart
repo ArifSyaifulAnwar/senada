@@ -175,6 +175,7 @@ class _HalamanAjukanReimbursementState
         ],
       ),
       child: DropdownButtonFormField<String>(
+        isExpanded: true,
         // BUG lama: _selectedFinanceUserId (dari item.financeTargetUserId saat
         // edit/revisi pengajuan lama) dikirim apa adanya ke value — kalau Finance
         // itu sudah nonaktif/dihapus dari _financeUsers, tidak ada item yang
@@ -199,6 +200,7 @@ class _HalamanAjukanReimbursementState
                   ? '${f.name} (${f.jobPosition})'
                   : f.name,
               overflow: TextOverflow.ellipsis,
+              maxLines: 1,
               style: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 14),
                 fontWeight: FontWeight.w500,
@@ -791,7 +793,7 @@ class _HalamanAjukanReimbursementState
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
-              primary: const Color(0xFF3B82F6),
+              primary: const Color(0xFF1769AA),
               onPrimary: Colors.white,
               surface: Colors.white,
               onSurface: Colors.black,
@@ -1040,22 +1042,22 @@ class _HalamanAjukanReimbursementState
       suffixIcon: suffixIcon,
       alignLabelWithHint: alignLabelWithHint,
       filled: true,
-      fillColor: Colors.grey[50],
+      fillColor: const Color(0xFFF9FCFF),
       contentPadding: EdgeInsets.symmetric(
         horizontal: _getResponsivePadding(context, 20),
         vertical: _getResponsivePadding(context, 16),
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+        borderSide: const BorderSide(color: Color(0xFFD8E9FA), width: 1),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+        borderSide: const BorderSide(color: Color(0xFFD8E9FA), width: 1),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: const Color(0xFF3B82F6), width: 2),
+        borderSide: const BorderSide(color: Color(0xFF1769AA), width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -1127,6 +1129,7 @@ class _HalamanAjukanReimbursementState
         ],
       ),
       child: DropdownButtonFormField<String>(
+        isExpanded: true,
         value: _selectedCategory.isEmpty ? null : _selectedCategory,
         decoration: _buildModernInputDecoration(
           labelText: 'Kategori',
@@ -1141,6 +1144,8 @@ class _HalamanAjukanReimbursementState
             value: category.name,
             child: Text(
               category.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 14),
                 fontWeight: FontWeight.w500,
@@ -1398,8 +1403,8 @@ class _HalamanAjukanReimbursementState
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF3B82F6),
-                side: const BorderSide(color: Color(0xFF3B82F6)),
+                foregroundColor: const Color(0xFF1769AA),
+                side: const BorderSide(color: Color(0xFF1769AA)),
                 padding: EdgeInsets.symmetric(
                   vertical: _getResponsivePadding(context, 12),
                 ),
@@ -1464,14 +1469,14 @@ class _HalamanAjukanReimbursementState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Text(
           _isEditMode ? 'Edit & Ajukan Ulang' : 'Ajukan Reimbursement',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: const Color(0xFF142A44),
             letterSpacing: 0.3,
           ),
         ),
@@ -1482,12 +1487,12 @@ class _HalamanAjukanReimbursementState
           icon: Container(
             padding: EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: Colors.black87,
+              color: const Color(0xFF1769AA),
               size: 16,
             ),
           ),
@@ -1554,6 +1559,7 @@ class _HalamanAjukanReimbursementState
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFD8E9FA)),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.05),
@@ -1566,6 +1572,32 @@ class _HalamanAjukanReimbursementState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Title Field
+                    const Row(
+                      children: [
+                        Icon(
+                          Icons.edit_document,
+                          color: Color(0xFF1769AA),
+                          size: 22,
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Detail pengajuan',
+                            style: TextStyle(
+                              color: Color(0xFF142A44),
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Lengkapi informasi pengeluaran sebelum mengajukan klaim.',
+                      style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                    ),
+                    const SizedBox(height: 20),
                     Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
@@ -1740,7 +1772,7 @@ class _HalamanAjukanReimbursementState
                             children: [
                               Icon(
                                 Icons.upload_file_outlined,
-                                color: const Color(0xFF3B82F6),
+                                color: const Color(0xFF1769AA),
                                 size: 20,
                               ),
                               SizedBox(width: 8),
@@ -1880,8 +1912,8 @@ class _HalamanAjukanReimbursementState
                           colors: _isSubmitting || !_isFormValid()
                               ? [Colors.grey[300]!, Colors.grey[400]!]
                               : [
-                                  const Color(0xFF3B82F6),
-                                  const Color(0xFF2563EB),
+                                  const Color(0xFF1769AA),
+                                  const Color(0xFF12588F),
                                 ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -1891,7 +1923,7 @@ class _HalamanAjukanReimbursementState
                             : [
                                 BoxShadow(
                                   color: const Color(
-                                    0xFF3B82F6,
+                                    0xFF1769AA,
                                   ).withOpacity(0.3),
                                   blurRadius: 12,
                                   offset: Offset(0, 6),

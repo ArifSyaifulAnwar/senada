@@ -232,7 +232,7 @@ class _CropDialogState extends State<_CropDialog> {
                               child: Container(
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: const Color(0xFF3B82F6),
+                                    color: const Color(0xFF1769AA),
                                     width: 2,
                                   ),
                                 ),
@@ -270,7 +270,7 @@ class _CropDialogState extends State<_CropDialog> {
                         value: _size,
                         min: 0.1,
                         max: 1.0,
-                        activeColor: const Color(0xFF3B82F6),
+                        activeColor: const Color(0xFF1769AA),
                         inactiveColor: Colors.white24,
                         onChanged: (v) => setState(() {
                           _size = v;
@@ -321,7 +321,7 @@ class _CropDialogState extends State<_CropDialog> {
                           _isProcessing ? 'Memproses...' : 'Gunakan Foto',
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF3B82F6),
+                          backgroundColor: const Color(0xFF1769AA),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
@@ -379,7 +379,7 @@ class _CropDialogState extends State<_CropDialog> {
             width: hSize,
             height: hSize,
             decoration: BoxDecoration(
-              color: const Color(0xFF3B82F6),
+              color: const Color(0xFF1769AA),
               borderRadius: BorderRadius.circular(3),
             ),
           ),
@@ -763,7 +763,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
             ),
             const SizedBox(height: 12),
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: Color(0xFF3B82F6)),
+              leading: const Icon(Icons.camera_alt, color: Color(0xFF1769AA)),
               title: const Text('Ambil dari Kamera'),
               onTap: () {
                 Navigator.pop(context);
@@ -773,7 +773,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
             ListTile(
               leading: const Icon(
                 Icons.photo_library,
-                color: Color(0xFF3B82F6),
+                color: Color(0xFF1769AA),
               ),
               title: const Text('Pilih dari Galeri'),
               onTap: () {
@@ -937,9 +937,9 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
             color: Colors.white,
             child: TabBar(
               controller: _tabController,
-              labelColor: const Color(0xFF3B82F6),
+              labelColor: const Color(0xFF1769AA),
               unselectedLabelColor: const Color(0xFF94A3B8),
-              indicatorColor: const Color(0xFF3B82F6),
+              indicatorColor: const Color(0xFF1769AA),
               indicatorWeight: 3,
               labelStyle: const TextStyle(
                 fontSize: 12,
@@ -1227,7 +1227,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF3B82F6)),
+              borderSide: const BorderSide(color: Color(0xFF1769AA)),
             ),
             filled: true,
             fillColor: Colors.white,
@@ -1310,7 +1310,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF3B82F6)),
+              borderSide: const BorderSide(color: Color(0xFF1769AA)),
             ),
             filled: true,
             fillColor: Colors.white,
@@ -1359,7 +1359,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF3B82F6)),
+                  borderSide: const BorderSide(color: Color(0xFF1769AA)),
                 ),
                 filled: true,
                 fillColor: Colors.white,
@@ -1375,7 +1375,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
           ElevatedButton(
             onPressed: _addSkill,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3B82F6),
+              backgroundColor: const Color(0xFF1769AA),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -1465,7 +1465,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.grey[200],
-              border: Border.all(color: const Color(0xFF3B82F6), width: 2),
+              border: Border.all(color: const Color(0xFF1769AA), width: 2),
             ),
             child: ClipOval(child: _photoWidget()),
           ),
@@ -1479,7 +1479,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
               width: 30,
               height: 30,
               decoration: const BoxDecoration(
-                color: Color(0xFF3B82F6),
+                color: Color(0xFF1769AA),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -1546,7 +1546,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
               : const Icon(Icons.save, size: 20),
           label: Text(_isSaving ? 'Menyimpan...' : 'Simpan'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF3B82F6),
+            backgroundColor: const Color(0xFF1769AA),
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -1619,7 +1619,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF3B82F6)),
+        borderSide: const BorderSide(color: Color(0xFF1769AA)),
       ),
       filled: true,
       fillColor: Colors.white,
@@ -1640,7 +1640,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
           suffixIcon: const Icon(
             Icons.calendar_month,
             size: 18,
-            color: Color(0xFF3B82F6),
+            color: Color(0xFF1769AA),
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
@@ -1652,7 +1652,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF3B82F6)),
+            borderSide: const BorderSide(color: Color(0xFF1769AA)),
           ),
           filled: true,
           fillColor: Colors.white,
@@ -1687,7 +1687,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF3B82F6)),
+        borderSide: const BorderSide(color: Color(0xFF1769AA)),
       ),
       filled: true,
       fillColor: Colors.white,
@@ -1716,7 +1716,7 @@ class _HrdEmployeeFormPageState extends State<HrdEmployeeFormPage>
       lastDate: DateTime(2100),
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: const ColorScheme.light(primary: Color(0xFF3B82F6)),
+          colorScheme: const ColorScheme.light(primary: Color(0xFF1769AA)),
         ),
         child: child!,
       ),
@@ -1955,7 +1955,7 @@ class _EmployeeFilesTabState extends State<_EmployeeFilesTab> {
           ),
           title: Row(
             children: [
-              const Icon(Icons.upload_file, color: Color(0xFF3B82F6)),
+              const Icon(Icons.upload_file, color: Color(0xFF1769AA)),
               const SizedBox(width: 8),
               const Expanded(child: Text('Unggah Dokumen')),
               IconButton(
@@ -2026,7 +2026,7 @@ class _EmployeeFilesTabState extends State<_EmployeeFilesTab> {
                   ? null
                   : () => Navigator.pop(context, true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF3B82F6),
+                backgroundColor: const Color(0xFF1769AA),
                 foregroundColor: Colors.white,
               ),
               child: const Text('Unggah'),
@@ -2124,7 +2124,7 @@ class _EmployeeFilesTabState extends State<_EmployeeFilesTab> {
           ),
           title: Row(
             children: [
-              const Icon(Icons.edit, color: Color(0xFF3B82F6)),
+              const Icon(Icons.edit, color: Color(0xFF1769AA)),
               const SizedBox(width: 8),
               const Expanded(child: Text('Edit Dokumen')),
               IconButton(
@@ -2227,7 +2227,7 @@ class _EmployeeFilesTabState extends State<_EmployeeFilesTab> {
                   ? null
                   : () => Navigator.pop(context, true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF3B82F6),
+                backgroundColor: const Color(0xFF1769AA),
                 foregroundColor: Colors.white,
               ),
               child: const Text('Simpan'),
@@ -2547,7 +2547,7 @@ class _EmployeeFilesTabState extends State<_EmployeeFilesTab> {
                               f.fileType.startsWith('image/')
                                   ? Icons.image_outlined
                                   : Icons.description_outlined,
-                              color: const Color(0xFF3B82F6),
+                              color: const Color(0xFF1769AA),
                             ),
                           ),
                           title: Text(
@@ -2602,7 +2602,7 @@ class _EmployeeFilesTabState extends State<_EmployeeFilesTab> {
               icon: const Icon(Icons.upload_file),
               label: const Text('Unggah Dokumen'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF3B82F6),
+                backgroundColor: const Color(0xFF1769AA),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(

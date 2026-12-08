@@ -25,6 +25,7 @@ class _TanggalanHorizontalState extends State<TanggalanHorizontal> {
     _scrollController = ScrollController();
 
     initializeDateFormatting('id', null).then((_) {
+      if (!mounted) return;
       setState(() => _localeInitialized = true);
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToToday());
     });
@@ -62,9 +63,11 @@ class _TanggalanHorizontalState extends State<TanggalanHorizontal> {
       width: itemWidth,
       height: 64,
       decoration: BoxDecoration(
-        color: isToday ? Colors.blue : Colors.white,
+        color: isToday ? const Color(0xFF1769AA) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isToday ? Colors.blue : Colors.grey.shade300),
+        border: Border.all(
+          color: isToday ? const Color(0xFF1769AA) : const Color(0xFFD8E9FA),
+        ),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -74,14 +77,14 @@ class _TanggalanHorizontalState extends State<TanggalanHorizontal> {
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 13,
-              color: isToday ? Colors.white : Colors.black,
+              color: isToday ? Colors.white : const Color(0xFF142A44),
             ),
           ),
           const SizedBox(height: 3),
           Text(
             DateFormat('E', 'id').format(date),
             style: TextStyle(
-              color: isToday ? Colors.white : Colors.black54,
+              color: isToday ? Colors.white : const Color(0xFF64748B),
               fontSize: 11,
             ),
           ),

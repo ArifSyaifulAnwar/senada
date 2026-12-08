@@ -66,26 +66,26 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
     try {
       final accessToken = await TokenService.getToken();
       if (accessToken != null && accessToken.isNotEmpty) {
-          final response = await http.post(
-            Uri.parse('$baseURL/api/asn/getUserSettings'),
-            headers: {
-              'Authorization': 'Bearer $accessToken',
-              'Content-Type': 'application/json',
-            },
-            body: json.encode({'identifier': _userEmail}),
-          );
+        final response = await http.post(
+          Uri.parse('$baseURL/api/asn/getUserSettings'),
+          headers: {
+            'Authorization': 'Bearer $accessToken',
+            'Content-Type': 'application/json',
+          },
+          body: json.encode({'identifier': _userEmail}),
+        );
 
-          if (response.statusCode == 200) {
-            final responseData = json.decode(response.body);
-            bool currentOtpSetting = responseData['requireOtp'] ?? true;
+        if (response.statusCode == 200) {
+          final responseData = json.decode(response.body);
+          bool currentOtpSetting = responseData['requireOtp'] ?? true;
 
-            setState(() {
-              tokenLogin = currentOtpSetting;
-            });
+          setState(() {
+            tokenLogin = currentOtpSetting;
+          });
 
-            final prefs = await SharedPreferences.getInstance();
-            await prefs.setBool('RequireOtp', currentOtpSetting);
-          }
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setBool('RequireOtp', currentOtpSetting);
+        }
       }
     } catch (e) {
       _showSnackBar('Gagal memuat pengaturan OTP', Colors.red);
@@ -104,34 +104,34 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
     try {
       final accessToken = await TokenService.getToken();
       if (accessToken != null && accessToken.isNotEmpty) {
-          final response = await http.post(
-            Uri.parse('$baseURL/api/pin/status'),
-            headers: {
-              'Authorization': 'Bearer $accessToken',
-              'Content-Type': 'application/json',
-            },
-            body: json.encode({'UserId': _userId}),
-          );
+        final response = await http.post(
+          Uri.parse('$baseURL/api/pin/status'),
+          headers: {
+            'Authorization': 'Bearer $accessToken',
+            'Content-Type': 'application/json',
+          },
+          body: json.encode({'UserId': _userId}),
+        );
 
-          if (response.statusCode == 200) {
-            final responseData = json.decode(response.body);
+        if (response.statusCode == 200) {
+          final responseData = json.decode(response.body);
 
-            if (responseData['Success'] == true) {
-              final data = responseData['Data'];
-              bool pinEnabled = data['Enabled'] ?? false;
-              bool hasPin = data['HasPin'] ?? false;
+          if (responseData['Success'] == true) {
+            final data = responseData['Data'];
+            bool pinEnabled = data['Enabled'] ?? false;
+            bool hasPin = data['HasPin'] ?? false;
 
-              setState(() {
-                pinLogin = pinEnabled;
-                _hasPinSetup = hasPin;
-              });
+            setState(() {
+              pinLogin = pinEnabled;
+              _hasPinSetup = hasPin;
+            });
 
-              // Save to SharedPreferences
-              final prefs = await SharedPreferences.getInstance();
-              await prefs.setBool('PinEnabled', pinEnabled);
-              await prefs.setBool('HasPin', hasPin);
-            }
+            // Save to SharedPreferences
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setBool('PinEnabled', pinEnabled);
+            await prefs.setBool('HasPin', hasPin);
           }
+        }
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -376,7 +376,7 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
           'Keamanan',
           style: TextStyle(
             fontSize: isSmallScreen ? 16 : 18,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w800,
           ),
         ),
         leading: IconButton(
@@ -384,11 +384,11 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
           onPressed: () => Navigator.pop(context),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        foregroundColor: const Color(0xFF142A44),
         elevation: 0,
-        centerTitle: true,
+        centerTitle: false,
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF5F9FF),
       body: _isLoadingInitial
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
@@ -404,11 +404,60 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF1769AA), Color(0xFF142A44)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: const Row(
+                              children: [
+                                Icon(
+                                  Icons.shield_outlined,
+                                  color: Colors.white,
+                                  size: 28,
+                                ),
+                                SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Lindungi akun Anda',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Atur OTP, PIN, dan kata sandi untuk keamanan login.',
+                                        style: TextStyle(
+                                          color: Color(0xFFEAF4FF),
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 20),
                           // Token Login Card
                           Card(
-                            elevation: 2,
+                            color: Colors.white,
+                            elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(18),
+                              side: const BorderSide(color: Color(0xFFD8E9FA)),
                             ),
                             child: Padding(
                               padding: EdgeInsets.symmetric(
@@ -423,7 +472,7 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
                                 title: Text(
                                   'Token Login (OTP)',
                                   style: TextStyle(
-                                    fontWeight: FontWeight.w500,
+                                    fontWeight: FontWeight.w700,
                                     fontSize: isSmallScreen ? 13 : 14,
                                   ),
                                 ),
@@ -453,7 +502,9 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
                                           _showConfirmationDialog(value);
                                         }
                                       },
-                                activeColor: Colors.blue,
+                                activeColor: const Color(0xFF1769AA),
+                                inactiveThumbColor: const Color(0xFF94A3B8),
+                                inactiveTrackColor: const Color(0xFFEAF4FF),
                                 secondary: _isLoading
                                     ? SizedBox(
                                         width: isSmallScreen ? 18 : 20,
@@ -462,14 +513,22 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
                                           strokeWidth: 2,
                                         ),
                                       )
-                                    : Icon(
-                                        tokenLogin
-                                            ? Icons.security
-                                            : Icons.security_outlined,
-                                        color: tokenLogin
-                                            ? Colors.blue
-                                            : Colors.grey,
-                                        size: isSmallScreen ? 18 : 20,
+                                    : Container(
+                                        width: 38,
+                                        height: 38,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFEAF4FF),
+                                          borderRadius: BorderRadius.circular(
+                                            11,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          tokenLogin
+                                              ? Icons.security
+                                              : Icons.security_outlined,
+                                          color: const Color(0xFF1769AA),
+                                          size: isSmallScreen ? 18 : 20,
+                                        ),
                                       ),
                               ),
                             ),
@@ -479,9 +538,11 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
 
                           // PIN Login Card
                           Card(
-                            elevation: 2,
+                            color: Colors.white,
+                            elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(18),
+                              side: const BorderSide(color: Color(0xFFD8E9FA)),
                             ),
                             child: Padding(
                               padding: EdgeInsets.symmetric(
@@ -496,7 +557,7 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
                                 title: Text(
                                   'PIN Login',
                                   style: TextStyle(
-                                    fontWeight: FontWeight.w500,
+                                    fontWeight: FontWeight.w700,
                                     fontSize: isSmallScreen ? 13 : 14,
                                   ),
                                 ),
@@ -520,7 +581,9 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
                                 onChanged: _isPinLoading
                                     ? null
                                     : _handlePinToggle,
-                                activeColor: Colors.blue,
+                                activeColor: const Color(0xFF1769AA),
+                                inactiveThumbColor: const Color(0xFF94A3B8),
+                                inactiveTrackColor: const Color(0xFFEAF4FF),
                                 secondary: _isPinLoading
                                     ? SizedBox(
                                         width: isSmallScreen ? 18 : 20,
@@ -529,16 +592,24 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
                                           strokeWidth: 2,
                                         ),
                                       )
-                                    : Icon(
-                                        pinLogin
-                                            ? Icons.dialpad
-                                            : _hasPinSetup
-                                            ? Icons.lock_outline
-                                            : Icons.lock_open_outlined,
-                                        color: pinLogin
-                                            ? Colors.blue
-                                            : Colors.grey,
-                                        size: isSmallScreen ? 18 : 20,
+                                    : Container(
+                                        width: 38,
+                                        height: 38,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFEAF4FF),
+                                          borderRadius: BorderRadius.circular(
+                                            11,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          pinLogin
+                                              ? Icons.dialpad
+                                              : _hasPinSetup
+                                              ? Icons.lock_outline
+                                              : Icons.lock_open_outlined,
+                                          color: const Color(0xFF1769AA),
+                                          size: isSmallScreen ? 18 : 20,
+                                        ),
                                       ),
                               ),
                             ),
@@ -972,11 +1043,12 @@ class _HalamanPengaturanKeamananState extends State<HalamanPengaturanKeamanan> {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF246AFD),
+          backgroundColor: const Color(0xFF1769AA),
+          foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(isSmallScreen ? 20 : 24),
+            borderRadius: BorderRadius.circular(14),
           ),
-          elevation: 2,
+          elevation: 0,
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,

@@ -1,5 +1,5 @@
 // models/employee_models.dart — FULL REPLACE
-import 'package:absensikaryawan/Screen%20User/fitur/profile%20fitur/listkaryawan.dart';
+import 'package:absensikaryawan/models/employee_data.dart';
 
 // ── ApiResponse ───────────────────────────────────────────────────────────────
 class ApiResponse<T> {

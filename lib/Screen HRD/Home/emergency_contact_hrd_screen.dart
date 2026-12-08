@@ -169,7 +169,7 @@ class _EmergencyContactHrdScreenState
         child: ExpansionTile(
           shape: const RoundedRectangleBorder(side: BorderSide.none),
           leading: CircleAvatar(
-            backgroundColor: const Color(0xFF007AFF).withOpacity(0.1),
+            backgroundColor: const Color(0xFF1769AA).withOpacity(0.1),
             child: Text(
               group.employeeName.isNotEmpty
                   ? group.employeeName
@@ -179,7 +179,7 @@ class _EmergencyContactHrdScreenState
                         .join()
                   : '-',
               style: const TextStyle(
-                color: Color(0xFF007AFF),
+                color: Color(0xFF1769AA),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -197,7 +197,7 @@ class _EmergencyContactHrdScreenState
             style: TextStyle(color: Colors.grey[600], fontSize: 12),
           ),
           trailing: IconButton(
-            icon: const Icon(Icons.add_circle_outline, color: Color(0xFF007AFF)),
+            icon: const Icon(Icons.add_circle_outline, color: Color(0xFF1769AA)),
             tooltip: 'Tambah kontak darurat',
             onPressed: () => _addContact(group),
           ),
@@ -226,7 +226,7 @@ class _EmergencyContactHrdScreenState
         color: Colors.grey[50],
         borderRadius: BorderRadius.circular(10),
         border: c.isPrimary
-            ? Border.all(color: const Color(0xFF007AFF), width: 1.5)
+            ? Border.all(color: const Color(0xFF1769AA), width: 1.5)
             : null,
       ),
       child: Column(
@@ -247,7 +247,7 @@ class _EmergencyContactHrdScreenState
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF007AFF),
+                    color: const Color(0xFF1769AA),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
@@ -284,7 +284,7 @@ class _EmergencyContactHrdScreenState
             c.relationship,
             style: const TextStyle(
               fontSize: 12,
-              color: Color(0xFF007AFF),
+              color: Color(0xFF1769AA),
               fontWeight: FontWeight.w500,
             ),
           ),

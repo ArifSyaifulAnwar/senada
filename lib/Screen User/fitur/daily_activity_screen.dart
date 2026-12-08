@@ -85,8 +85,14 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
     try {
       final results = await Future.wait([
         CompanyCalendarService.getWorkPeriodsByYear(now.year, userId: userId),
-        CompanyCalendarService.getWorkPeriodsByYear(now.year - 1, userId: userId),
-        CompanyCalendarService.getWorkPeriodsByYear(now.year + 1, userId: userId),
+        CompanyCalendarService.getWorkPeriodsByYear(
+          now.year - 1,
+          userId: userId,
+        ),
+        CompanyCalendarService.getWorkPeriodsByYear(
+          now.year + 1,
+          userId: userId,
+        ),
       ]);
       final byId = <int, WorkPeriod>{};
       for (final periods in results) {
@@ -146,7 +152,9 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
     if (item.id == null || item.id! <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('ID aktivitas tidak valid. Muat ulang data lalu coba lagi.'),
+          content: Text(
+            'ID aktivitas tidak valid. Muat ulang data lalu coba lagi.',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -174,7 +182,9 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
     if (activityId == null || activityId <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('ID aktivitas tidak valid. Muat ulang data lalu coba lagi.'),
+          content: Text(
+            'ID aktivitas tidak valid. Muat ulang data lalu coba lagi.',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -229,7 +239,8 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
     return _activities.where((activity) {
       final date = _dateOnly(activity.activityDate);
       final matchesCategory =
-          _filterCategory == 'Semua' || activity.categoryLabel == _filterCategory;
+          _filterCategory == 'Semua' ||
+          activity.categoryLabel == _filterCategory;
       final matchesStart =
           _startDate == null || !date.isBefore(_dateOnly(_startDate!));
       final matchesEnd =
@@ -253,7 +264,9 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
   }
 
   String get _dateFilterLabel {
-    if (_selectedWorkPeriod != null) return _workPeriodLabel(_selectedWorkPeriod!);
+    if (_selectedWorkPeriod != null) {
+      return _workPeriodLabel(_selectedWorkPeriod!);
+    }
     if (_selectedTimeRange != 'Pilih Periode') return _selectedTimeRange;
     if (_startDate == null || _endDate == null) return 'Pilih Periode';
     if (DateUtils.isSameDay(_startDate, _endDate)) {
@@ -317,14 +330,20 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
 
   int get _todayCount {
     final now = DateTime.now();
-    return _activities.where((item) =>
-        item.activityDate.year == now.year &&
-        item.activityDate.month == now.month &&
-        item.activityDate.day == now.day).length;
+    return _activities
+        .where(
+          (item) =>
+              item.activityDate.year == now.year &&
+              item.activityDate.month == now.month &&
+              item.activityDate.day == now.day,
+        )
+        .length;
   }
 
-  int get _attachmentCount =>
-      _activities.fold<int>(0, (total, item) => total + item.attachments.length);
+  int get _attachmentCount => _activities.fold<int>(
+    0,
+    (total, item) => total + item.attachments.length,
+  );
 
   Widget _buildOverview({bool compact = false}) {
     final today = DateFormat('EEEE, d MMMM', 'id_ID').format(DateTime.now());
@@ -333,43 +352,114 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF155EEF), Color(0xFF4F46E5)],
+          colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: const Color(0xFF155EEF).withOpacity(.22), blurRadius: 22, offset: const Offset(0, 10))],
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1769AA).withOpacity(.18),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Ruang kerja harian', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 19)),
-            const SizedBox(height: 4),
-            Text(today, style: TextStyle(color: Colors.white.withOpacity(.78), fontSize: 12)),
-          ])),
-          Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white.withOpacity(.16), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.auto_awesome_rounded, color: Colors.white)),
-        ]),
-        const SizedBox(height: 18),
-        Row(children: [
-          _overviewMetric('Hari ini', '$_todayCount', Icons.today_rounded),
-          const SizedBox(width: 10),
-          _overviewMetric('Ditampilkan', '${_filteredActivities.length}', Icons.checklist_rounded),
-          const SizedBox(width: 10),
-          _overviewMetric('Lampiran', '$_attachmentCount', Icons.attach_file_rounded),
-        ]),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Ruang kerja harian',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 19,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      today,
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(.78),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(.16),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              _overviewMetric('Hari ini', '$_todayCount', Icons.today_rounded),
+              const SizedBox(width: 10),
+              _overviewMetric(
+                'Ditampilkan',
+                '${_filteredActivities.length}',
+                Icons.checklist_rounded,
+              ),
+              const SizedBox(width: 10),
+              _overviewMetric(
+                'Lampiran',
+                '$_attachmentCount',
+                Icons.attach_file_rounded,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
   Widget _overviewMetric(String label, String value, IconData icon) => Expanded(
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-      decoration: BoxDecoration(color: Colors.white.withOpacity(.14), borderRadius: BorderRadius.circular(14)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, color: Colors.white.withOpacity(.82), size: 16), const SizedBox(height: 7),
-        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
-        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white.withOpacity(.76), fontSize: 10)),
-      ]),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(.14),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: Colors.white.withOpacity(.82), size: 16),
+          const SizedBox(height: 7),
+          Text(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white.withOpacity(.76),
+              fontSize: 10,
+            ),
+          ),
+        ],
+      ),
     ),
   );
 
@@ -389,14 +479,14 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
     final isWeb = _isWideScreen(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: const Text(
           'Aktivitas Harian',
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        foregroundColor: const Color(0xFF142A44),
         elevation: 0,
         centerTitle: true,
         surfaceTintColor: Colors.white,
@@ -428,7 +518,7 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF007AFF).withOpacity(0.35),
+            color: const Color(0xFF1769AA).withOpacity(0.25),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -436,7 +526,7 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
       ),
       child: FloatingActionButton.extended(
         onPressed: _openAddActivity,
-        backgroundColor: const Color(0xFF007AFF),
+        backgroundColor: const Color(0xFF1769AA),
         foregroundColor: Colors.white,
         elevation: 0,
         highlightElevation: 0,
@@ -458,7 +548,11 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
-        SliverToBoxAdapter(child: Column(children: [_buildOverview(compact: true), _buildFilterChips()])),
+        SliverToBoxAdapter(
+          child: Column(
+            children: [_buildOverview(compact: true), _buildFilterChips()],
+          ),
+        ),
         if (_isLoading)
           const SliverFillRemaining(
             child: Center(child: CircularProgressIndicator()),
@@ -489,7 +583,9 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
               constraints: const BoxConstraints(maxWidth: 900),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-                child: Column(children: [_buildOverview(), _buildFilterChips()]),
+                child: Column(
+                  children: [_buildOverview(), _buildFilterChips()],
+                ),
               ),
             ),
           ),
@@ -537,7 +633,9 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
               minimumSize: const Size.fromHeight(46),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
               side: const BorderSide(color: Color(0xFFBFDBFE)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           ),
         ),
@@ -555,10 +653,10 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
                 label: Text(c),
                 selected: sel,
                 onSelected: (_) => setState(() => _filterCategory = c),
-                selectedColor: const Color(0xFF007AFF),
+                selectedColor: const Color(0xFF1769AA),
                 backgroundColor: Colors.white,
                 side: BorderSide(
-                  color: sel ? const Color(0xFF007AFF) : Colors.grey.shade300,
+                  color: sel ? const Color(0xFF1769AA) : Colors.grey.shade300,
                 ),
                 labelStyle: TextStyle(
                   color: sel ? Colors.white : const Color(0xFF374151),
@@ -591,11 +689,26 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(child: Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(4)))),
+              Center(
+                child: Container(
+                  width: 42,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
               const SizedBox(height: 18),
-              const Text('Filter Periode Aktivitas', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              const Text(
+                'Filter Periode Aktivitas',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+              ),
               const SizedBox(height: 4),
-              const Text('Default mengikuti periode kerja bulan berjalan yang disetting HRD.', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+              const Text(
+                'Default mengikuti periode kerja bulan berjalan yang disetting HRD.',
+                style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+              ),
               const SizedBox(height: 12),
               _periodTile(
                 title: 'Periode Kerja Bulan Ini',
@@ -603,24 +716,37 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
                     ? 'Periode kerja belum tersedia'
                     : '${_formatDate(currentWorkPeriod.tanggalMulai)} - ${_formatDate(currentWorkPeriod.tanggalSelesai)}',
                 selected: _selectedWorkPeriod?.id == currentWorkPeriod?.id,
-                onTap: currentWorkPeriod == null ? null : () async {
-                  Navigator.pop(sheetContext);
-                  await _selectWorkPeriod(currentWorkPeriod);
-                },
+                onTap: currentWorkPeriod == null
+                    ? null
+                    : () async {
+                        Navigator.pop(sheetContext);
+                        await _selectWorkPeriod(currentWorkPeriod);
+                      },
               ),
               _periodTile(
                 title: 'Pilih Periode Kerja',
                 subtitle: 'Pilih dari periode yang sudah disetting HRD',
                 selected: false,
-                onTap: _workPeriods.isEmpty ? null : () async {
-                  Navigator.pop(sheetContext);
-                  await _showWorkPeriodPicker();
-                },
+                onTap: _workPeriods.isEmpty
+                    ? null
+                    : () async {
+                        Navigator.pop(sheetContext);
+                        await _showWorkPeriodPicker();
+                      },
               ),
-              for (final range in const ['Hari Ini', '1 Hari', '7 Hari Terakhir', '30 Hari Terakhir', '1 Tahun Terakhir', 'Semua Data'])
+              for (final range in const [
+                'Hari Ini',
+                '1 Hari',
+                '7 Hari Terakhir',
+                '30 Hari Terakhir',
+                '1 Tahun Terakhir',
+                'Semua Data',
+              ])
                 _periodTile(
                   title: range,
-                  selected: _selectedWorkPeriod == null && _selectedTimeRange == range,
+                  selected:
+                      _selectedWorkPeriod == null &&
+                      _selectedTimeRange == range,
                   onTap: () async {
                     Navigator.pop(sheetContext);
                     await _selectRelativeRange(range);
@@ -637,24 +763,38 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
       builder: (sheetContext) => SafeArea(
         child: ListView(
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           children: [
-            const Text('Pilih periode kerja HRD', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            const Text(
+              'Pilih periode kerja HRD',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 8),
-            ..._workPeriods.map((period) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(period.id == _selectedWorkPeriod?.id ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, color: const Color(0xFF007AFF)),
-              title: Text(_workPeriodLabel(period)),
-              subtitle: Text('${_formatDate(period.tanggalMulai)} - ${_formatDate(period.tanggalSelesai)}'),
-              onTap: () async {
-                Navigator.pop(sheetContext);
-                await _selectWorkPeriod(period);
-              },
-            )),
+            ..._workPeriods.map(
+              (period) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  period.id == _selectedWorkPeriod?.id
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  color: const Color(0xFF1769AA),
+                ),
+                title: Text(_workPeriodLabel(period)),
+                subtitle: Text(
+                  '${_formatDate(period.tanggalMulai)} - ${_formatDate(period.tanggalSelesai)}',
+                ),
+                onTap: () async {
+                  Navigator.pop(sheetContext);
+                  await _selectWorkPeriod(period);
+                },
+              ),
+            ),
           ],
         ),
       ),
@@ -672,15 +812,45 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
     child: Container(
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(color: selected ? const Color(0xFF007AFF).withOpacity(.08) : Colors.transparent, borderRadius: BorderRadius.circular(12)),
-      child: Row(children: [
-        Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 18, color: selected ? const Color(0xFF007AFF) : Colors.grey[400]),
-        const SizedBox(width: 10),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: TextStyle(fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: selected ? const Color(0xFF007AFF) : const Color(0xFF1F2937))),
-          if (subtitle != null) Text(subtitle, style: TextStyle(fontSize: 11, color: Colors.grey[600])),
-        ])),
-      ]),
+      decoration: BoxDecoration(
+        color: selected
+            ? const Color(0xFF1769AA).withOpacity(.08)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            selected
+                ? Icons.radio_button_checked_rounded
+                : Icons.radio_button_unchecked_rounded,
+            size: 18,
+            color: selected ? const Color(0xFF1769AA) : Colors.grey[400],
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected
+                        ? const Color(0xFF1769AA)
+                        : const Color(0xFF1F2937),
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     ),
   );
 
@@ -699,13 +869,13 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF007AFF).withOpacity(0.08),
+                      color: const Color(0xFF1769AA).withOpacity(0.08),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.today_outlined,
                       size: 48,
-                      color: const Color(0xFF007AFF).withOpacity(0.7),
+                      color: const Color(0xFF1769AA).withOpacity(0.7),
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -770,13 +940,13 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
                     Container(
                       padding: const EdgeInsets.all(9),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF007AFF).withOpacity(0.1),
+                        color: const Color(0xFF1769AA).withOpacity(0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
                         item.icon,
                         size: 18,
-                        color: const Color(0xFF007AFF),
+                        color: const Color(0xFF1769AA),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -805,7 +975,10 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
                     ),
                     PopupMenuButton<String>(
                       tooltip: 'Aksi aktivitas',
-                      icon: Icon(Icons.more_horiz_rounded, color: Colors.grey[600]),
+                      icon: Icon(
+                        Icons.more_horiz_rounded,
+                        color: Colors.grey[600],
+                      ),
                       onSelected: (action) {
                         if (action == 'edit') {
                           _openEditActivity(item);
@@ -825,8 +998,14 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
                         PopupMenuItem(
                           value: 'delete',
                           child: ListTile(
-                            leading: Icon(Icons.delete_outline, color: Colors.red),
-                            title: Text('Hapus aktivitas', style: TextStyle(color: Colors.red)),
+                            leading: Icon(
+                              Icons.delete_outline,
+                              color: Colors.red,
+                            ),
+                            title: Text(
+                              'Hapus aktivitas',
+                              style: TextStyle(color: Colors.red),
+                            ),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
@@ -922,14 +1101,14 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF007AFF).withOpacity(0.8),
+                          color: const Color(0xFF1769AA).withOpacity(0.8),
                         ),
                       ),
                       const SizedBox(width: 3),
                       Icon(
                         Icons.chevron_right_rounded,
                         size: 16,
-                        color: const Color(0xFF007AFF).withOpacity(0.8),
+                        color: const Color(0xFF1769AA).withOpacity(0.8),
                       ),
                     ],
                   ),
@@ -993,12 +1172,12 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF007AFF).withOpacity(0.10),
+                              color: const Color(0xFF1769AA).withOpacity(0.10),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
                               item.icon,
-                              color: const Color(0xFF007AFF),
+                              color: const Color(0xFF1769AA),
                               size: 23,
                             ),
                           ),
@@ -1081,7 +1260,7 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: const Color(0xFF007AFF), size: 17),
+              Icon(icon, color: const Color(0xFF1769AA), size: 17),
               const SizedBox(width: 7),
               Text(
                 title,
@@ -1158,12 +1337,12 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
                       width: 38,
                       height: 38,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF007AFF).withOpacity(0.10),
+                        color: const Color(0xFF1769AA).withOpacity(0.10),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
                         _fileIcon(att.fileType),
-                        color: const Color(0xFF007AFF),
+                        color: const Color(0xFF1769AA),
                         size: 20,
                       ),
                     ),
@@ -1200,9 +1379,9 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
                           : const Icon(Icons.visibility_outlined, size: 18),
                       label: const Text('Preview'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF007AFF),
+                        foregroundColor: const Color(0xFF1769AA),
                         side: BorderSide(
-                          color: const Color(0xFF007AFF).withOpacity(0.45),
+                          color: const Color(0xFF1769AA).withOpacity(0.45),
                         ),
                       ),
                     ),
@@ -1216,7 +1395,7 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
                       icon: const Icon(Icons.download_rounded, size: 18),
                       label: const Text('Download'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF007AFF),
+                        backgroundColor: const Color(0xFF1769AA),
                         foregroundColor: Colors.white,
                       ),
                     ),
@@ -1320,7 +1499,7 @@ class _DailyActivityScreenState extends State<DailyActivityScreen> {
                   children: [
                     const Icon(
                       Icons.image_outlined,
-                      color: Color(0xFF007AFF),
+                      color: Color(0xFF1769AA),
                       size: 20,
                     ),
                     const SizedBox(width: 8),

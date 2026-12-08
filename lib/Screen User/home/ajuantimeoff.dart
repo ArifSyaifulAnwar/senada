@@ -406,7 +406,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
             icon: const Icon(Icons.open_in_new_rounded, size: 18),
             label: const Text('Buka File'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3B82F6),
+              backgroundColor: const Color(0xFF1769AA),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -527,7 +527,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
     switch (file.ext) {
       case 'doc':
       case 'docx':
-        return const Color(0xFF3B82F6);
+        return const Color(0xFF1769AA);
       case 'xls':
       case 'xlsx':
         return const Color(0xFF059669);
@@ -547,14 +547,14 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
   Widget build(BuildContext context) {
     final isWeb = _isWideScreen(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: const Text(
           'Izin',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: Color(0xFF142A44),
             letterSpacing: 0.3,
           ),
         ),
@@ -564,13 +564,13 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
         leading: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
-              color: Colors.black87,
+              color: Color(0xFF1769AA),
               size: 18,
             ),
             onPressed: () => Navigator.of(context).pop(),
@@ -588,7 +588,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF3B82F6),
+                  backgroundColor: const Color(0xFF1769AA),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -600,11 +600,15 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
           Container(
             margin: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(12),
             ),
             child: IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.black87, size: 18),
+              icon: const Icon(
+                Icons.refresh,
+                color: Color(0xFF1769AA),
+                size: 18,
+              ),
               onPressed: _refreshData,
             ),
           ),
@@ -618,7 +622,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF3B82F6).withOpacity(0.3),
+                    color: const Color(0xFF1769AA).withOpacity(0.3),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
@@ -631,7 +635,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
                 ),
                 icon: const Icon(Icons.add_rounded, size: 22),
-                backgroundColor: const Color(0xFF3B82F6),
+                backgroundColor: const Color(0xFF1769AA),
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -823,7 +827,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
               child: ElevatedButton(
                 onPressed: _applyFilter,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF3B82F6),
+                  backgroundColor: const Color(0xFF1769AA),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -887,7 +891,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
           _buildStatRow(
             'Total',
             _filteredTimeOffList.length,
-            const Color(0xFF3B82F6),
+            const Color(0xFF1769AA),
           ),
           const SizedBox(height: 6),
           _buildStatRow('Disetujui', approved, const Color(0xFF10B981)),
@@ -942,7 +946,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
           width: 4,
           height: 24,
           decoration: BoxDecoration(
-            color: const Color(0xFF3B82F6),
+            color: const Color(0xFF1769AA),
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -1012,13 +1016,13 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withOpacity(0.1),
+                      color: const Color(0xFF1769AA).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
                       Icons.filter_list_rounded,
                       size: 20,
-                      color: Color(0xFF3B82F6),
+                      color: Color(0xFF1769AA),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1196,7 +1200,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
                             style: TextStyle(fontWeight: FontWeight.w600),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF3B82F6),
+                            backgroundColor: const Color(0xFF1769AA),
                             foregroundColor: Colors.white,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1221,7 +1225,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
     child: Padding(
       padding: EdgeInsets.all(60),
       child: CircularProgressIndicator(
-        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF3B82F6)),
+        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1769AA)),
       ),
     ),
   );
@@ -1278,7 +1282,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
             style: TextStyle(fontWeight: FontWeight.w600),
           ),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF3B82F6),
+            backgroundColor: const Color(0xFF1769AA),
             foregroundColor: Colors.white,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -1343,7 +1347,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
             style: TextStyle(fontWeight: FontWeight.w600),
           ),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF3B82F6),
+            backgroundColor: const Color(0xFF1769AA),
             foregroundColor: Colors.white,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -1814,8 +1818,8 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF3B82F6),
-                        side: const BorderSide(color: Color(0xFF3B82F6)),
+                        foregroundColor: const Color(0xFF1769AA),
+                        side: const BorderSide(color: Color(0xFF1769AA)),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -1941,7 +1945,7 @@ class _TimeOffScreenState extends State<TimeOffScreen> {
               icon: const Icon(
                 Icons.visibility_rounded,
                 size: 20,
-                color: Color(0xFF3B82F6),
+                color: Color(0xFF1769AA),
               ),
               onPressed: file.id > 0
                   ? () => _previewFileById(file.id, timeOff.id!, file.fileName)

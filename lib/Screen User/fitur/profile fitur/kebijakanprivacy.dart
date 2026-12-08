@@ -630,7 +630,7 @@ Kami berkomitmen untuk merespons semua pertanyaan dan keluhan Anda dengan cepat 
                   '• ',
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 14),
-                    color: const Color(0xFF3B82F6),
+                    color: const Color(0xFF1769AA),
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -683,7 +683,7 @@ Kami berkomitmen untuk merespons semua pertanyaan dan keluhan Anda dengan cepat 
       padding: EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
+          colors: [Color(0xFF1769AA), Color(0xFF142A44)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -814,24 +814,24 @@ Kami berkomitmen untuk merespons semua pertanyaan dan keluhan Anda dengan cepat 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Text(
           'Kebijakan Privasi',
           style: TextStyle(
-            color: const Color(0xFF1E293B),
-            fontWeight: FontWeight.w600,
+            color: const Color(0xFF142A44),
+            fontWeight: FontWeight.w800,
             fontSize: _getResponsiveFontSize(context, 18),
           ),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
-        centerTitle: true,
+        centerTitle: false,
         actions: [
           // IconButton(
           //   icon: Icon(
           //     showTableOfContents ? Icons.view_list : Icons.list,
-          //     color: const Color(0xFF3B82F6),
+          //     color: const Color(0xFF1769AA),
           //   ),
           //   onPressed: () {
           //     setState(() {
@@ -840,7 +840,7 @@ Kami berkomitmen untuk merespons semua pertanyaan dan keluhan Anda dengan cepat 
           //   },
           // ),
           // IconButton(
-          //   icon: Icon(Icons.search, color: const Color(0xFF3B82F6)),
+          //   icon: Icon(Icons.search, color: const Color(0xFF1769AA)),
           //   onPressed: () {
           //     ScaffoldMessenger.of(context).showSnackBar(
           //       SnackBar(
@@ -918,7 +918,7 @@ Kami berkomitmen untuk merespons semua pertanyaan dan keluhan Anda dengan cepat 
                     icon: Icon(Icons.support_agent),
                     label: Text('Hubungi Privacy Officer'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF3B82F6),
+                    backgroundColor: Color(0xFF1769AA),
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.symmetric(
                         horizontal: 24,

@@ -170,7 +170,7 @@ class _AddEducationExperienceScreenState
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: const Color(0xFF007AFF), width: 2),
+        borderSide: BorderSide(color: const Color(0xFF1769AA), width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -264,7 +264,7 @@ class _AddEducationExperienceScreenState
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
-              primary: Color(0xFF007AFF),
+              primary: Color(0xFF1769AA),
               onPrimary: Colors.white,
               surface: Colors.white,
               onSurface: Colors.black,
@@ -419,7 +419,7 @@ class _AddEducationExperienceScreenState
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
+            colors: [Color(0xFF1769AA), Color(0xFF142A44)],
           ),
           borderRadius: BorderRadius.circular(16),
         ),
@@ -675,7 +675,7 @@ class _AddEducationExperienceScreenState
                               }
                             });
                           },
-                          activeColor: Color(0xFF007AFF),
+                          activeColor: Color(0xFF1769AA),
                         ),
                         Expanded(
                           child: Text(
@@ -834,7 +834,7 @@ class _AddEducationExperienceScreenState
                               }
                             });
                           },
-                          activeColor: Color(0xFF007AFF),
+                          activeColor: Color(0xFF1769AA),
                         ),
                         Expanded(
                           child: Text(
@@ -885,7 +885,7 @@ class _AddEducationExperienceScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Text(
           isEditMode
@@ -945,8 +945,8 @@ class _AddEducationExperienceScreenState
                           ? null
                           : LinearGradient(
                               colors: [
-                                const Color(0xFF007AFF),
-                                const Color(0xFF5856D6),
+                                const Color(0xFF1769AA),
+                                const Color(0xFF142A44),
                               ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
@@ -956,7 +956,7 @@ class _AddEducationExperienceScreenState
                           ? []
                           : [
                               BoxShadow(
-                                color: const Color(0xFF007AFF).withOpacity(0.3),
+                                color: const Color(0xFF1769AA).withOpacity(0.2),
                                 blurRadius: 12,
                                 offset: Offset(0, 6),
                               ),

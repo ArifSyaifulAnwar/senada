@@ -319,12 +319,12 @@ class _AttendanceLogScreenState extends State<AttendanceLogScreen>
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
             decoration: BoxDecoration(
-              color: isSelected ? const Color(0xFF007AFF) : Colors.transparent,
+              color: isSelected ? const Color(0xFF1769AA) : Colors.transparent,
               borderRadius: BorderRadius.circular(22),
               boxShadow: isSelected
                   ? [
                       BoxShadow(
-                        color: const Color(0xFF007AFF).withOpacity(0.3),
+                        color: const Color(0xFF1769AA).withOpacity(0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -367,7 +367,7 @@ class _AttendanceLogScreenState extends State<AttendanceLogScreen>
         children: [
           Row(
             children: [
-              Icon(Icons.filter_list, color: const Color(0xFF007AFF), size: 20),
+              Icon(Icons.filter_list, color: const Color(0xFF1769AA), size: 20),
               const SizedBox(width: 8),
               Text(
                 'Filter',
@@ -1097,7 +1097,7 @@ class _AttendanceLogScreenState extends State<AttendanceLogScreen>
                   ],
                 ),
                 child: const CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF007AFF)),
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1769AA)),
                   strokeWidth: 3,
                 ),
               ),

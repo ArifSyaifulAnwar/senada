@@ -153,10 +153,10 @@ class _CompanyInviteScreenState extends State<CompanyInviteScreen> {
                                     horizontal: 16,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF007AFF).withOpacity(0.08),
+                                    color: const Color(0xFF1769AA).withOpacity(0.08),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: const Color(0xFF007AFF).withOpacity(0.3),
+                                      color: const Color(0xFF1769AA).withOpacity(0.3),
                                     ),
                                   ),
                                   child: Text(
@@ -166,7 +166,7 @@ class _CompanyInviteScreenState extends State<CompanyInviteScreen> {
                                       fontSize: 24,
                                       fontWeight: FontWeight.bold,
                                       letterSpacing: 3,
-                                      color: Color(0xFF007AFF),
+                                      color: Color(0xFF1769AA),
                                     ),
                                   ),
                                 ),
@@ -174,7 +174,7 @@ class _CompanyInviteScreenState extends State<CompanyInviteScreen> {
                               const SizedBox(width: 8),
                               IconButton(
                                 onPressed: _copyCode,
-                                icon: const Icon(Icons.copy, color: Color(0xFF007AFF)),
+                                icon: const Icon(Icons.copy, color: Color(0xFF1769AA)),
                                 tooltip: 'Salin kode',
                               ),
                             ],
@@ -218,7 +218,7 @@ class _CompanyInviteScreenState extends State<CompanyInviteScreen> {
                           style: TextStyle(color: Colors.white),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF007AFF),
+                          backgroundColor: const Color(0xFF1769AA),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),

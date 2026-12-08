@@ -375,23 +375,27 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
   Widget build(BuildContext context) {
     final isWeb = _isWebLayout(context);
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: const Color(0xFFF5F9FF),
       body: SafeArea(child: isWeb ? _buildWebLayout() : _buildMobileLayout()),
     );
   }
 
   Widget _buildMobileLayout() => ListView(
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
     children: [
       Center(
         child: Text(
           _t('profile'),
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF142A44),
+          ),
         ),
       ),
-      const SizedBox(height: 24),
+      const SizedBox(height: 20),
       _buildAvatarSection(avatarRadius: 50),
-      const SizedBox(height: 28),
+      const SizedBox(height: 24),
       _buildSectionTitle(_t('myInfo')),
       const SizedBox(height: 8),
       _buildMenuSection(_myInfoItems()),
@@ -419,7 +423,7 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
         height: double.infinity,
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border(right: BorderSide(color: Colors.grey.shade200)),
+          border: const Border(right: BorderSide(color: Color(0xFFD8E9FA))),
         ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -506,7 +510,7 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
+                  color: Color(0xFF142A44),
                 ),
               ),
               const SizedBox(height: 24),
@@ -580,14 +584,14 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
 
   Widget _buildWebSectionHeader(String title, IconData icon) => Row(
     children: [
-      Icon(icon, size: 16, color: const Color(0xFF3B82F6)),
+      Icon(icon, size: 16, color: const Color(0xFF1769AA)),
       const SizedBox(width: 8),
       Text(
         title,
         style: const TextStyle(
           fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: Color(0xFF1E293B),
+          fontWeight: FontWeight.w800,
+          color: Color(0xFF142A44),
         ),
       ),
     ],
@@ -610,8 +614,8 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.03),
@@ -626,10 +630,10 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: const Color(0xFF3B82F6).withOpacity(0.08),
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(item.icon, size: 16, color: const Color(0xFF3B82F6)),
+            child: Icon(item.icon, size: 16, color: const Color(0xFF1769AA)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -638,7 +642,7 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF1E293B),
+                color: Color(0xFF142A44),
               ),
             ),
           ),
@@ -656,19 +660,26 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
       children: [
         Stack(
           children: [
-            CircleAvatar(
-              radius: avatarRadius,
-              backgroundColor: Colors.grey.shade200,
-              backgroundImage: _profileDisplay?.fotoProfil != null
-                  ? MemoryImage(_profileDisplay!.fotoProfil!)
-                  : null,
-              child: _profileDisplay?.fotoProfil == null
-                  ? Icon(
-                      Icons.person,
-                      size: avatarRadius * 0.6,
-                      color: Colors.grey[600],
-                    )
-                  : null,
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFD8E9FA), width: 2),
+              ),
+              child: CircleAvatar(
+                radius: avatarRadius,
+                backgroundColor: const Color(0xFFEAF4FF),
+                backgroundImage: _profileDisplay?.fotoProfil != null
+                    ? MemoryImage(_profileDisplay!.fotoProfil!)
+                    : null,
+                child: _profileDisplay?.fotoProfil == null
+                    ? Icon(
+                        Icons.person,
+                        size: avatarRadius * 0.6,
+                        color: const Color(0xFF1769AA),
+                      )
+                    : null,
+              ),
             ),
             if (_isUploadingPhoto)
               Container(
@@ -694,7 +705,7 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
                   radius: 14,
                   backgroundColor: _isUploadingPhoto
                       ? Colors.grey
-                      : Colors.blue,
+                      : const Color(0xFF1769AA),
                   child: const Icon(Icons.edit, color: Colors.white, size: 15),
                 ),
               ),
@@ -704,7 +715,11 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
         const SizedBox(height: 12),
         Text(
           _profileDisplay?.displayName ?? _t('username'),
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF142A44),
+          ),
           textAlign: TextAlign.center,
         ),
         Text(
@@ -885,8 +900,8 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
       title,
       style: const TextStyle(
         fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: Colors.black87,
+        fontWeight: FontWeight.w800,
+        color: Color(0xFF142A44),
       ),
     ),
   );
@@ -894,12 +909,13 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
   Widget _buildMenuSection(List<_MenuItem> items) => Container(
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFD8E9FA)),
       boxShadow: [
         BoxShadow(
-          color: Colors.grey.withOpacity(0.1),
-          blurRadius: 4,
-          offset: const Offset(0, 2),
+          color: const Color(0xFF1769AA).withOpacity(0.07),
+          blurRadius: 14,
+          offset: const Offset(0, 5),
         ),
       ],
     ),
@@ -910,20 +926,28 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
     color: Colors.transparent,
     child: InkWell(
       onTap: item.onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(18),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Icon(item.icon, color: Colors.grey.shade700, size: 22),
-            const SizedBox(width: 16),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: const Color(0xFFEAF4FF),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(item.icon, color: const Color(0xFF1769AA), size: 22),
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Text(
                 item.title,
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: Colors.black87,
+                  color: Color(0xFF142A44),
                 ),
               ),
             ),
@@ -936,15 +960,17 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
 
   Widget _buildLogoutButton() => Container(
     margin: const EdgeInsets.symmetric(horizontal: 16),
-    child: TextButton.icon(
+    width: double.infinity,
+    child: OutlinedButton.icon(
       onPressed: _showLogoutBottomSheet,
-      icon: const Icon(Icons.logout, color: Colors.red),
-      label: Text(
-        _t('logout'),
-        style: const TextStyle(color: Colors.red, fontSize: 15),
-      ),
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+      icon: const Icon(Icons.logout_rounded, size: 19),
+      label: Text(_t('logout')),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: const Color(0xFFB42318),
+        backgroundColor: const Color(0xFFFFF7F5),
+        side: const BorderSide(color: Color(0xFFF4C7C3)),
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
   );
@@ -987,64 +1013,94 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
 
   void _showLogoutBottomSheet() => showModalBottomSheet(
     context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
+    isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Colors.white,
-    builder: (_) => Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (sheetContext) => SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        22,
+        12,
+        22,
+        22 + MediaQuery.viewInsetsOf(sheetContext).bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            _t('logout'),
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-              color: Colors.red[600],
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: const Color(0xFFD8E9FA),
+              borderRadius: BorderRadius.circular(4),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 24),
+          Container(
+            padding: const EdgeInsets.all(15),
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFEDEA),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.logout_rounded,
+              color: Color(0xFFB42318),
+              size: 27,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            _t('logout'),
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF142A44),
+            ),
+          ),
+          const SizedBox(height: 8),
           Text(
             _t('logoutConfirm'),
-            style: const TextStyle(fontSize: 16),
             textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 14,
+              height: 1.45,
+              color: Color(0xFF64748B),
+            ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           Row(
             children: [
               Expanded(
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.blue[100],
-                    foregroundColor: Colors.blue[800],
+                child: OutlinedButton(
+                  onPressed: () => Navigator.of(sheetContext).pop(),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF1769AA),
+                    side: const BorderSide(color: Color(0xFFD8E9FA)),
+                    minimumSize: const Size(0, 48),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(_t('cancel')),
+                  child: Text(_t('cancel'), textAlign: TextAlign.center),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 10),
               Expanded(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
+                child: FilledButton(
                   onPressed: () {
-                    Navigator.of(context).pop();
+                    Navigator.of(sheetContext).pop();
                     _performLogout();
                   },
-                  child: Text(
-                    _t('yes'),
-                    style: const TextStyle(color: Colors.white),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFB42318),
+                    minimumSize: const Size(0, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
+                  child: Text(_t('yes'), textAlign: TextAlign.center),
                 ),
               ),
             ],
@@ -1134,8 +1190,11 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.manage_accounts_outlined,
-              color: Color(0xFF2E57C9), size: 42),
+          const Icon(
+            Icons.manage_accounts_outlined,
+            color: Color(0xFF2E57C9),
+            size: 42,
+          ),
           const SizedBox(height: 12),
           Text(
             _t('switchToDirector'),
@@ -1239,7 +1298,9 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
       final sourceSessionToken = prefs.getString('SessionAccessToken') ?? '';
       final sourceSessionExpiry = prefs.getInt('SessionAccessTokenExpiry');
       final sourceRefreshToken = prefs.getString('SessionRefreshToken') ?? '';
-      if (sourceSessionToken.isEmpty || sourceSessionExpiry == null || sourceRefreshToken.isEmpty) {
+      if (sourceSessionToken.isEmpty ||
+          sourceSessionExpiry == null ||
+          sourceRefreshToken.isEmpty) {
         _showErrorSnackBar('Sesi HRD tidak valid. Silakan login kembali.');
         return;
       }
@@ -1263,7 +1324,10 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
         prefs.getString('ViewMode') ?? '',
       );
       await prefs.setString('CrossLoginSourceAccessToken', sourceSessionToken);
-      await prefs.setInt('CrossLoginSourceAccessTokenExpiry', sourceSessionExpiry);
+      await prefs.setInt(
+        'CrossLoginSourceAccessTokenExpiry',
+        sourceSessionExpiry,
+      );
       await prefs.setString('CrossLoginSourceRefreshToken', sourceRefreshToken);
       await prefs.setBool('IsDirectorCrossLogin', true);
 
@@ -1364,7 +1428,9 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
     final sourceRole = prefs.getString('CrossLoginSourceRole') ?? '';
     final sourceSessionToken =
         prefs.getString('CrossLoginSourceAccessToken') ?? '';
-    final sourceSessionExpiry = prefs.getInt('CrossLoginSourceAccessTokenExpiry');
+    final sourceSessionExpiry = prefs.getInt(
+      'CrossLoginSourceAccessTokenExpiry',
+    );
     final sourceRefreshToken =
         prefs.getString('CrossLoginSourceRefreshToken') ?? '';
 
@@ -1381,10 +1447,9 @@ class _ProfileScreenAdminState extends State<ProfileScreenAdmin> {
       return;
     }
 
-    final remainingSeconds =
-        DateTime.fromMillisecondsSinceEpoch(sourceSessionExpiry)
-            .difference(DateTime.now())
-            .inSeconds;
+    final remainingSeconds = DateTime.fromMillisecondsSinceEpoch(
+      sourceSessionExpiry,
+    ).difference(DateTime.now()).inSeconds;
 
     await prefs.setString(
       'Name',

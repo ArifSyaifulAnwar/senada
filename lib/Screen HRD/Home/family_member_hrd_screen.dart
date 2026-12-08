@@ -167,7 +167,7 @@ class _FamilyMemberHrdScreenState extends State<FamilyMemberHrdScreen> {
         child: ExpansionTile(
           shape: const RoundedRectangleBorder(side: BorderSide.none),
           leading: CircleAvatar(
-            backgroundColor: const Color(0xFF007AFF).withOpacity(0.1),
+            backgroundColor: const Color(0xFF1769AA).withOpacity(0.1),
             child: Text(
               group.employeeName.isNotEmpty
                   ? group.employeeName
@@ -177,7 +177,7 @@ class _FamilyMemberHrdScreenState extends State<FamilyMemberHrdScreen> {
                         .join()
                   : '-',
               style: const TextStyle(
-                color: Color(0xFF007AFF),
+                color: Color(0xFF1769AA),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -195,7 +195,7 @@ class _FamilyMemberHrdScreenState extends State<FamilyMemberHrdScreen> {
             style: TextStyle(color: Colors.grey[600], fontSize: 12),
           ),
           trailing: IconButton(
-            icon: const Icon(Icons.add_circle_outline, color: Color(0xFF007AFF)),
+            icon: const Icon(Icons.add_circle_outline, color: Color(0xFF1769AA)),
             tooltip: 'Tambah anggota keluarga',
             onPressed: () => _addMember(group),
           ),
@@ -257,7 +257,7 @@ class _FamilyMemberHrdScreenState extends State<FamilyMemberHrdScreen> {
             m.relationship,
             style: const TextStyle(
               fontSize: 12,
-              color: Color(0xFF007AFF),
+              color: Color(0xFF1769AA),
               fontWeight: FontWeight.w500,
             ),
           ),

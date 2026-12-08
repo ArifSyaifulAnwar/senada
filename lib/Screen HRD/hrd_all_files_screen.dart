@@ -284,7 +284,7 @@ class _HRDAllFilesScreenState extends State<HRDAllFilesScreen> {
                                 selected: sel,
                                 onSelected: (_) =>
                                     setState(() => _selectedCategory = c),
-                                selectedColor: const Color(0xFF007AFF),
+                                selectedColor: const Color(0xFF1769AA),
                                 labelStyle: TextStyle(
                                   color: sel ? Colors.white : Colors.black87,
                                   fontSize: 12,
@@ -351,7 +351,7 @@ class _HRDAllFilesScreenState extends State<HRDAllFilesScreen> {
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontSize: 12,
-                                        color: Color(0xFF007AFF),
+                                        color: Color(0xFF1769AA),
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),

@@ -241,17 +241,22 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
     final isWebLayout = _isWeb(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: _buildAppBar(),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openForm(),
-        backgroundColor: const Color(0xFF3B82F6),
-        icon: const Icon(Icons.person_add, color: Colors.white),
-        label: const Text(
-          'Tambah Karyawan',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-        ),
-      ),
+      floatingActionButton: isWebLayout
+          ? FloatingActionButton.extended(
+              onPressed: () => _openForm(),
+              backgroundColor: const Color(0xFF1769AA),
+              icon: const Icon(Icons.person_add, color: Colors.white),
+              label: const Text(
+                'Tambah Karyawan',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            )
+          : null,
       body: SafeArea(
         child: isWebLayout ? _buildWebLayout() : _buildMobileLayout(),
       ),
@@ -282,7 +287,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
             ),
             child: const Icon(
               Icons.filter_list,
-              color: Color(0xFF3B82F6),
+              color: Color(0xFF1769AA),
               size: 20,
             ),
           ),
@@ -298,7 +303,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
             ),
             child: const Icon(
               Icons.refresh,
-              color: Color(0xFF3B82F6),
+              color: Color(0xFF1769AA),
               size: 20,
             ),
           ),
@@ -323,6 +328,27 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
             if (_errorMessage.isNotEmpty) _buildErrorBanner(),
             _buildStatsGrid(),
             const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton.icon(
+                onPressed: () => _openForm(),
+                icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
+                label: const Text(
+                  'Tambah Karyawan',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1769AA),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             _buildSearchBar(),
             const SizedBox(height: 12),
             _buildListHeader(),
@@ -331,7 +357,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
               const Center(
                 child: Padding(
                   padding: EdgeInsets.all(40),
-                  child: CircularProgressIndicator(color: Color(0xFF3B82F6)),
+                  child: CircularProgressIndicator(color: Color(0xFF1769AA)),
                 ),
               )
             else if (_employees.isEmpty)
@@ -344,8 +370,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                 itemBuilder: (ctx, i) =>
                     _buildEmployeeCard(_employees[i], isWeb: false),
               ),
-            // Beri ruang untuk FAB
-            const SizedBox(height: 80),
+            const SizedBox(height: 16),
           ],
         ),
       ),
@@ -408,7 +433,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                   child: _isLoading
                       ? const Center(
                           child: CircularProgressIndicator(
-                            color: Color(0xFF3B82F6),
+                            color: Color(0xFF1769AA),
                           ),
                         )
                       : _employees.isEmpty
@@ -444,92 +469,92 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
 
   Widget _buildStatsGrid() {
     final s = _getStats();
-    final items = [
-      {
-        'label': 'Total',
-        'value': s['Total'],
-        'color': Colors.blue,
-        'icon': Icons.people,
-      },
-      {
-        'label': 'Aktif',
-        'value': s['Aktif'],
-        'color': Colors.green,
-        'icon': Icons.check_circle,
-      },
-      {
-        'label': 'Cuti',
-        'value': s['Cuti'],
-        'color': Colors.orange,
-        'icon': Icons.access_time,
-      },
-      {
-        'label': 'Non-Aktif',
-        'value': s['Non-Aktif'],
-        'color': Colors.red,
-        'icon': Icons.cancel,
-      },
-    ];
-
-    return GridView.builder(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 1.5,
-      ),
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: 4,
-      itemBuilder: (ctx, i) {
-        final item = items[i];
-        final color = item['color'] as Color;
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: color.withOpacity(0.2)),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1769AA), Color(0xFF142A44)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x261769AA),
+            blurRadius: 18,
+            offset: Offset(0, 8),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'MANAJEMEN KARYAWAN',
+            style: TextStyle(
+              color: Color(0xFFC7E5FF),
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Kelola anggota tim',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: color.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      item['icon'] as IconData,
-                      color: color,
-                      size: 18,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '${item['value']}',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: color,
-                    ),
-                  ),
-                ],
+              _overviewChip(Icons.groups_rounded, 'Total', s['Total'] ?? 0),
+              _overviewChip(Icons.verified_outlined, 'Aktif', s['Aktif'] ?? 0),
+              _overviewChip(
+                Icons.event_available_outlined,
+                'Cuti',
+                s['Cuti'] ?? 0,
               ),
-              const SizedBox(height: 8),
-              Text(
-                item['label'] as String,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+              _overviewChip(
+                Icons.person_off_outlined,
+                'Nonaktif',
+                s['Non-Aktif'] ?? 0,
               ),
             ],
           ),
-        );
-      },
+        ],
+      ),
     );
   }
+
+  Widget _overviewChip(IconData icon, String label, int value) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+    decoration: BoxDecoration(
+      color: Colors.white.withOpacity(0.14),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: Colors.white.withOpacity(0.18)),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: Colors.white, size: 16),
+        const SizedBox(width: 6),
+        Text(
+          '$label $value',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildWebStats() {
     final s = _getStats();
@@ -670,7 +695,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
                 color: selected
-                    ? const Color(0xFF3B82F6).withOpacity(0.08)
+                    ? const Color(0xFF1769AA).withOpacity(0.08)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -682,7 +707,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                         : Icons.radio_button_unchecked,
                     size: 14,
                     color: selected
-                        ? const Color(0xFF3B82F6)
+                        ? const Color(0xFF1769AA)
                         : Colors.grey[400],
                   ),
                   const SizedBox(width: 8),
@@ -691,7 +716,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                     style: TextStyle(
                       fontSize: 12,
                       color: selected
-                          ? const Color(0xFF3B82F6)
+                          ? const Color(0xFF1769AA)
                           : Colors.grey[700],
                     ),
                   ),
@@ -731,7 +756,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: sel ? const Color(0xFF3B82F6) : Colors.grey.shade100,
+                  color: sel ? const Color(0xFF1769AA) : Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -754,21 +779,28 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
 
   Widget _buildSearchBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x101769AA),
+            blurRadius: 14,
+            offset: Offset(0, 5),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          const Icon(Icons.search, color: Color(0xFF94A3B8), size: 18),
+          const Icon(Icons.search_rounded, color: Color(0xFF1769AA), size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
               controller: _searchCtrl,
               decoration: const InputDecoration(
-                hintText: 'Cari karyawan...',
+                hintText: 'Cari nama atau jabatan...',
                 border: InputBorder.none,
                 isDense: true,
                 hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
@@ -803,16 +835,16 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
         const Text(
           'Daftar Karyawan',
           style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF1E293B),
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF142A44),
           ),
         ),
         const Spacer(),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFF1F5F9),
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
@@ -834,16 +866,16 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
     final isSelected = isWeb && _selectedEmployee?.id == emp.id;
 
     return Container(
-      margin: EdgeInsets.only(bottom: isWeb ? 6 : 10),
+      margin: EdgeInsets.only(bottom: isWeb ? 8 : 12),
       decoration: BoxDecoration(
         color: isSelected
-            ? const Color(0xFF3B82F6).withOpacity(0.06)
+            ? const Color(0xFF1769AA).withOpacity(0.06)
             : Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isSelected
-              ? const Color(0xFF3B82F6).withOpacity(0.35)
-              : Colors.transparent,
+              ? const Color(0xFF1769AA).withOpacity(0.35)
+              : const Color(0xFFD8E9FA),
         ),
         boxShadow: isWeb
             ? null
@@ -856,7 +888,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
               ],
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         onTap: () {
           if (isWeb) {
             _selectEmployeeDetail(emp);
@@ -865,67 +897,102 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
           }
         },
         child: Padding(
-          padding: EdgeInsets.all(isWeb ? 12 : 14),
-          child: Row(
+          padding: EdgeInsets.all(isWeb ? 12 : 16),
+          child: Column(
             children: [
-              // Avatar
-              _buildAvatar(emp.id, emp.foto, isWeb ? 42 : 52),
-              SizedBox(width: isWeb ? 10 : 12),
-              // Info
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      emp.nama,
-                      style: TextStyle(
-                        fontSize: isWeb ? 13 : 15,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1E293B),
-                      ),
-                      overflow: TextOverflow.ellipsis,
+              Row(
+                children: [
+                  // Avatar
+                  Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFFD8E9FA)),
                     ),
-                    Text(
-                      emp.jabatan,
-                      style: TextStyle(
-                        fontSize: isWeb ? 11 : 12,
-                        color: const Color(0xFF3B82F6),
-                        fontWeight: FontWeight.w500,
-                      ),
-                      overflow: TextOverflow.ellipsis,
+                    child: ClipOval(
+                      child: _buildAvatar(emp.id, emp.foto, isWeb ? 44 : 54),
                     ),
-                    if (!isWeb)
-                      Text(
-                        emp.departemen,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF64748B),
+                  ),
+                  SizedBox(width: isWeb ? 10 : 12),
+                  // Info
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          emp.nama,
+                          style: TextStyle(
+                            fontSize: isWeb ? 14 : 16,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF142A44),
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
-                ),
+                        Text(
+                          emp.jabatan,
+                          style: TextStyle(
+                            fontSize: isWeb ? 11 : 12,
+                            color: const Color(0xFF1769AA),
+                            fontWeight: FontWeight.w600,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: Color(0xFF94A3B8),
+                  ),
+                ],
               ),
-              // Action buttons
-              if (!isWeb)
+              const SizedBox(height: 12),
+              const Divider(height: 1, color: Color(0xFFE8F0F8)),
+              const SizedBox(height: 11),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.apartment_rounded,
+                    size: 15,
+                    color: Color(0xFF64748B),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      emp.departemen.isEmpty
+                          ? 'Departemen belum tersedia'
+                          : emp.departemen,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _buildStatusBadge(emp.status),
+                ],
+              ),
+              if (!isWeb) ...[
+                const SizedBox(height: 11),
                 Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     _actionBtn(
                       Icons.edit_outlined,
-                      Colors.blue,
+                      const Color(0xFF1769AA),
                       () => _openForm(employee: emp),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     _actionBtn(
                       Icons.delete_outline,
                       Colors.red,
                       () => _confirmDelete(emp),
                     ),
                   ],
-                )
-              else
-                Icon(Icons.chevron_right, size: 16, color: Colors.grey[400]),
+                ),
+              ],
             ],
           ),
         ),
@@ -964,7 +1031,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
             child: const Icon(
               Icons.person_outline,
               size: 40,
-              color: Color(0xFF3B82F6),
+              color: Color(0xFF1769AA),
             ),
           ),
           const SizedBox(height: 16),
@@ -1016,7 +1083,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF3B82F6),
+                        color: Color(0xFF1769AA),
                       ),
                     ),
                     Text(
@@ -1052,12 +1119,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
           const SizedBox(height: 24),
           // Detail sections
           _buildDetailSection('Informasi Personal', [
-            _detailRow(
-              'NIP',
-              emp.nomorKaryawan,
-              Icons.badge,
-              Colors.blue,
-            ),
+            _detailRow('NIP', emp.nomorKaryawan, Icons.badge, Colors.blue),
             _detailRow('Email', emp.email, Icons.email, Colors.green),
             _detailRow(
               'Telepon',
@@ -1381,7 +1443,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                           emp.jabatan,
                           style: const TextStyle(
                             fontSize: 13,
-                            color: Color(0xFF3B82F6),
+                            color: Color(0xFF1769AA),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -1417,7 +1479,9 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: emp.active ? Colors.green[700] : Colors.red[700],
+                          color: emp.active
+                              ? Colors.green[700]
+                              : Colors.red[700],
                         ),
                       ),
                     ),
@@ -1445,8 +1509,8 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                       icon: const Icon(Icons.edit, size: 18),
                       label: const Text('Edit'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF3B82F6),
-                        side: const BorderSide(color: Color(0xFF3B82F6)),
+                        foregroundColor: const Color(0xFF1769AA),
+                        side: const BorderSide(color: Color(0xFF1769AA)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -1730,7 +1794,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                       _refresh();
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF3B82F6),
+                      backgroundColor: const Color(0xFF1769AA),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -1908,7 +1972,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
             icon: const Icon(Icons.refresh),
             label: const Text('Muat Ulang'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3B82F6),
+              backgroundColor: const Color(0xFF1769AA),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),

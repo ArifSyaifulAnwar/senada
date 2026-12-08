@@ -1,14 +1,9 @@
 {{flutter_js}}
 {{flutter_build_config}}
 
-// The wall-mounted monitor must remain usable on browsers whose WebGL shader
-// compiler cannot render CanvasKit. Leave the rest of the app on its default.
-const monitorPath = window.location.pathname.replace(/\/+$/, '').endsWith('/monitor');
-const monitorHash = window.location.hash.replace(/\/+$/, '') === '#/monitor';
-const useMonitorCpu = monitorPath || monitorHash;
-
+// CanvasKit's WebGL shaders fail on some browsers when opening Attendance.
+// The renderer is chosen once at startup, so a route-specific setting cannot
+// protect screens opened later through in-app navigation.
 _flutter.loader.load({
-  config: useMonitorCpu
-    ? { renderer: 'canvaskit', canvasKitForceCpuOnly: true }
-    : {},
+  config: { renderer: 'canvaskit', canvasKitForceCpuOnly: true },
 });

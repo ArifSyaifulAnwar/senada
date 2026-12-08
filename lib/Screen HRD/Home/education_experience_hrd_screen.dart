@@ -239,7 +239,7 @@ class _EducationExperienceHrdScreenState
         child: ExpansionTile(
           shape: const RoundedRectangleBorder(side: BorderSide.none),
           leading: CircleAvatar(
-            backgroundColor: const Color(0xFF007AFF).withOpacity(0.1),
+            backgroundColor: const Color(0xFF1769AA).withOpacity(0.1),
             child: Text(
               group.employeeName.isNotEmpty
                   ? group.employeeName
@@ -249,7 +249,7 @@ class _EducationExperienceHrdScreenState
                         .join()
                   : '-',
               style: const TextStyle(
-                color: Color(0xFF007AFF),
+                color: Color(0xFF1769AA),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -267,7 +267,7 @@ class _EducationExperienceHrdScreenState
             style: TextStyle(color: Colors.grey[600], fontSize: 12),
           ),
           trailing: PopupMenuButton<String>(
-            icon: const Icon(Icons.add_circle_outline, color: Color(0xFF007AFF)),
+            icon: const Icon(Icons.add_circle_outline, color: Color(0xFF1769AA)),
             tooltip: 'Tambah data',
             onSelected: (value) {
               if (value == 'education') _addEducation(group);
@@ -276,11 +276,11 @@ class _EducationExperienceHrdScreenState
             itemBuilder: (context) => [
               const PopupMenuItem(
                 value: 'education',
-                child: Row(children: [Icon(Icons.school, size: 16, color: Color(0xFF007AFF)), SizedBox(width: 8), Text('Tambah Pendidikan')]),
+                child: Row(children: [Icon(Icons.school, size: 16, color: Color(0xFF1769AA)), SizedBox(width: 8), Text('Tambah Pendidikan')]),
               ),
               const PopupMenuItem(
                 value: 'experience',
-                child: Row(children: [Icon(Icons.work, size: 16, color: Color(0xFF5856D6)), SizedBox(width: 8), Text('Tambah Pengalaman')]),
+                child: Row(children: [Icon(Icons.work, size: 16, color: Color(0xFF0E4C82)), SizedBox(width: 8), Text('Tambah Pengalaman')]),
               ),
             ],
           ),
@@ -302,7 +302,7 @@ class _EducationExperienceHrdScreenState
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF007AFF),
+                    color: Color(0xFF1769AA),
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -319,7 +319,7 @@ class _EducationExperienceHrdScreenState
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF5856D6),
+                    color: Color(0xFF0E4C82),
                     letterSpacing: 0.5,
                   ),
                 ),

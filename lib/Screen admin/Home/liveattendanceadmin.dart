@@ -294,9 +294,9 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
       if (token != null) {
         final resp = await http
             .get(
-              Uri.parse('$baseURL/api/asn/office/locations').replace(
-                queryParameters: {'userId': userId},
-              ),
+              Uri.parse(
+                '$baseURL/api/asn/office/locations',
+              ).replace(queryParameters: {'userId': userId}),
               headers: {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer $token',
@@ -554,14 +554,14 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
     final isWeb = _isWideScreen(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: const Text(
-          'Clock In/Out',
+          'Live Attendance',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: Color(0xFF142A44),
             letterSpacing: 0.3,
           ),
         ),
@@ -571,13 +571,13 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
         leading: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
-              color: Colors.black87,
+              color: Color(0xFF1769AA),
               size: 18,
             ),
             onPressed: () => Navigator.of(context).pop(),
@@ -587,11 +587,15 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
           Container(
             margin: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(12),
             ),
             child: IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.black87, size: 18),
+              icon: const Icon(
+                Icons.refresh,
+                color: Color(0xFF1769AA),
+                size: 18,
+              ),
               onPressed: _getCurrentLocation,
             ),
           ),
@@ -697,12 +701,14 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
 
     return Row(
       children: [
-        const Text(
-          'Status Hari Ini',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF1F2937),
+        const Expanded(
+          child: Text(
+            'Status Hari Ini',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF142A44),
+            ),
           ),
         ),
         const SizedBox(width: 16),
@@ -853,12 +859,12 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
+            colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
           ),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF007AFF).withOpacity(0.3),
+              color: const Color(0xFF1769AA).withOpacity(0.24),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -924,12 +930,13 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              color: const Color(0xFF1769AA).withOpacity(0.07),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -938,14 +945,14 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
           children: [
             Row(
               children: [
-                Icon(Icons.today, color: const Color(0xFF007AFF), size: 18),
+                const Icon(Icons.today, color: Color(0xFF1769AA), size: 18),
                 const SizedBox(width: 8),
                 const Text(
                   'Ringkasan Hari Ini',
                   style: TextStyle(
                     fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF142A44),
                   ),
                 ),
                 const Spacer(),
@@ -1378,8 +1385,8 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
         ),
         child: Row(
           children: [
@@ -1402,12 +1409,13 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF1769AA).withOpacity(0.07),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -1416,14 +1424,14 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
         children: [
           Row(
             children: [
-              const Icon(Icons.history, color: Color(0xFF007AFF), size: 18),
+              const Icon(Icons.history, color: Color(0xFF1769AA), size: 18),
               const SizedBox(width: 8),
               const Text(
                 'Aktivitas Hari Ini',
                 style: TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF142A44),
                 ),
               ),
             ],
@@ -1508,19 +1516,19 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
+        color: const Color(0xFFF5F9FF),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.blue.shade50,
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, color: Colors.blue, size: 18),
+            child: Icon(icon, color: const Color(0xFF1769AA), size: 18),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1567,12 +1575,13 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF1769AA).withOpacity(0.07),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -1581,14 +1590,14 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
         children: [
           Row(
             children: [
-              const Icon(Icons.flash_on, color: Color(0xFF007AFF), size: 18),
+              const Icon(Icons.flash_on, color: Color(0xFF1769AA), size: 18),
               const SizedBox(width: 8),
               const Text(
                 'Aksi Cepat',
                 style: TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF142A44),
                 ),
               ),
             ],
@@ -1600,7 +1609,7 @@ class _LiveAttendanceScreenAdminState extends State<LiveAttendanceScreenAdmin>
                 child: _buildQuickActionButton(
                   'Lihat Riwayat',
                   Icons.history,
-                  Colors.blue,
+                  const Color(0xFF1769AA),
                   () => Navigator.push(
                     context,
                     MaterialPageRoute(

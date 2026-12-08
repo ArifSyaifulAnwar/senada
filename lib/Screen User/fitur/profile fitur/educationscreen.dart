@@ -18,9 +18,12 @@ class EducationExperienceScreen extends StatefulWidget {
       _EducationExperienceScreenState();
 }
 
-class _EducationExperienceScreenState
-    extends State<EducationExperienceScreen>
+class _EducationExperienceScreenState extends State<EducationExperienceScreen>
     with SingleTickerProviderStateMixin {
+  static const _primary = Color(0xFF1769AA);
+  static const _ink = Color(0xFF142A44);
+  static const _border = Color(0xFFD8E9FA);
+  static const _muted = Color(0xFF64748B);
   late TabController _tabController;
   final EducationExperienceService _service = EducationExperienceService();
 
@@ -169,19 +172,27 @@ class _EducationExperienceScreenState
           ElevatedButton(
             onPressed: () async {
               Navigator.pop(context);
-              final res = await _service.deleteEducation(education.id, widget.userId);
+              final res = await _service.deleteEducation(
+                education.id,
+                widget.userId,
+              );
               if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(res.message),
                   backgroundColor: res.success ? Colors.green : Colors.red,
                   behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               );
               if (res.success) _loadEducations();
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('Hapus'),
           ),
         ],
@@ -210,19 +221,27 @@ class _EducationExperienceScreenState
           ElevatedButton(
             onPressed: () async {
               Navigator.pop(context);
-              final res = await _service.deleteExperience(experience.id, widget.userId);
+              final res = await _service.deleteExperience(
+                experience.id,
+                widget.userId,
+              );
               if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(res.message),
                   backgroundColor: res.success ? Colors.green : Colors.red,
                   behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               );
               if (res.success) _loadExperiences();
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('Hapus'),
           ),
         ],
@@ -233,27 +252,27 @@ class _EducationExperienceScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Text(
           'Pendidikan & Pengalaman',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Colors.black87,
-            letterSpacing: 0.3,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: _ink,
           ),
         ),
-        centerTitle: true,
+        centerTitle: false,
         elevation: 0,
         backgroundColor: Colors.white,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: _ink),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: Colors.black87),
+            tooltip: 'Muat ulang riwayat',
+            icon: const Icon(Icons.refresh_rounded, color: _primary),
             onPressed: () {
               _loadEducations();
               _loadExperiences();
@@ -262,28 +281,28 @@ class _EducationExperienceScreenState
         ],
         bottom: TabBar(
           controller: _tabController,
-          labelColor: const Color(0xFF007AFF),
-          unselectedLabelColor: Colors.grey[600],
-          labelStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-          unselectedLabelStyle: TextStyle(
-            fontSize: 16,
+          labelColor: _primary,
+          unselectedLabelColor: _muted,
+          labelStyle: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
+          unselectedLabelStyle: const TextStyle(
+            fontSize: 13,
             fontWeight: FontWeight.w500,
           ),
-          indicatorColor: const Color(0xFF007AFF),
+          indicatorColor: _primary,
           indicatorWeight: 3,
           tabs: [
             Tab(icon: Icon(Icons.school_outlined), text: 'Pendidikan'),
-            Tab(icon: Icon(Icons.work_outline), text: 'Pengalaman'),
+            Tab(icon: Icon(Icons.work_outline_rounded), text: 'Pengalaman'),
           ],
         ),
       ),
       body: SafeArea(
         child: TabBarView(
           controller: _tabController,
-          children: [
-            _buildEducationTab(),
-            _buildExperienceTab(),
-          ],
+          children: [_buildEducationTab(), _buildExperienceTab()],
         ),
       ),
     );
@@ -298,16 +317,133 @@ class _EducationExperienceScreenState
         icon: const Icon(Icons.groups_outlined, color: Color(0xFFEF4444)),
         label: Text(
           label,
-          style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFEF4444)),
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            color: Color(0xFFEF4444),
+          ),
         ),
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 14),
           side: const BorderSide(color: Color(0xFFEF4444)),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
     );
   }
+
+  Widget _buildOverview({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required int count,
+  }) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        colors: [_primary, _ink],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x261769AA),
+          blurRadius: 18,
+          offset: Offset(0, 7),
+        ),
+      ],
+    ),
+    child: Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(icon, color: Colors.white, size: 26),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: const TextStyle(color: Color(0xFFD8E9FA), fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            '$count',
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _buildEmptyState(IconData icon, String title, String subtitle) =>
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: _border),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(13),
+              decoration: const BoxDecoration(
+                color: Color(0xFFEAF4FF),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: _primary, size: 28),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: _ink,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: _muted, fontSize: 12),
+            ),
+          ],
+        ),
+      );
 
   Widget _buildEducationTab() {
     if (_isLoadingEducation) {
@@ -318,49 +454,15 @@ class _EducationExperienceScreenState
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(Icons.school, color: Colors.white, size: 24),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Riwayat Pendidikan',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${educationList.length} riwayat pendidikan',
-                        style: TextStyle(fontSize: 14, color: Colors.white.withOpacity(0.8)),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          _buildOverview(
+            icon: Icons.school_outlined,
+            title: 'Riwayat Pendidikan',
+            subtitle: 'Perjalanan belajar dan kualifikasi Anda',
+            count: educationList.length,
           ),
 
           const SizedBox(height: 16),
@@ -371,31 +473,17 @@ class _EducationExperienceScreenState
               () => Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => EducationExperienceHrdScreen(hrdUserId: widget.userId),
+                  builder: (_) =>
+                      EducationExperienceHrdScreen(hrdUserId: widget.userId),
                 ),
               ),
             ),
 
           if (educationList.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.blue[50],
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.blue[200]!),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.info_outline, color: Colors.blue[600], size: 20),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Tambahkan riwayat pendidikan Anda',
-                      style: TextStyle(fontSize: 14, color: Colors.blue[800], fontWeight: FontWeight.w500),
-                    ),
-                  ),
-                ],
-              ),
+            _buildEmptyState(
+              Icons.school_outlined,
+              'Belum ada pendidikan',
+              'Tambahkan sekolah atau perguruan tinggi yang pernah Anda tempuh.',
             )
           else
             ...educationList.map((e) => _buildEducationCard(e)),
@@ -415,49 +503,15 @@ class _EducationExperienceScreenState
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(Icons.work, color: Colors.white, size: 24),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Pengalaman Kerja',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${experienceList.length} pengalaman kerja',
-                        style: TextStyle(fontSize: 14, color: Colors.white.withOpacity(0.8)),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          _buildOverview(
+            icon: Icons.work_outline_rounded,
+            title: 'Pengalaman Kerja',
+            subtitle: 'Perjalanan karier dan peran Anda',
+            count: experienceList.length,
           ),
 
           const SizedBox(height: 16),
@@ -468,31 +522,17 @@ class _EducationExperienceScreenState
               () => Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => EducationExperienceHrdScreen(hrdUserId: widget.userId),
+                  builder: (_) =>
+                      EducationExperienceHrdScreen(hrdUserId: widget.userId),
                 ),
               ),
             ),
 
           if (experienceList.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.blue[50],
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.blue[200]!),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.info_outline, color: Colors.blue[600], size: 20),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Tambahkan pengalaman kerja Anda',
-                      style: TextStyle(fontSize: 14, color: Colors.blue[800], fontWeight: FontWeight.w500),
-                    ),
-                  ),
-                ],
-              ),
+            _buildEmptyState(
+              Icons.work_outline_rounded,
+              'Belum ada pengalaman',
+              'Tambahkan riwayat pekerjaan agar profil Anda lebih lengkap.',
             )
           else
             ...experienceList.map((e) => _buildExperienceCard(e)),
@@ -512,7 +552,11 @@ class _EducationExperienceScreenState
           children: [
             Icon(Icons.error_outline, size: 64, color: Colors.grey[400]),
             const SizedBox(height: 16),
-            Text(message, style: TextStyle(fontSize: 16, color: Colors.grey[600]), textAlign: TextAlign.center),
+            Text(
+              message,
+              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
             ElevatedButton(onPressed: onRetry, child: const Text('Coba Lagi')),
           ],
@@ -523,11 +567,15 @@ class _EducationExperienceScreenState
 
   Widget _buildEducationCard(Education education) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.only(bottom: 12),
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: _border),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         onTap: () => _editEducation(education),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -537,10 +585,14 @@ class _EducationExperienceScreenState
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: Color(0xFF007AFF).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  color: const Color(0xFFEAF4FF),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(Icons.school_outlined, color: Color(0xFF007AFF), size: 24),
+                child: const Icon(
+                  Icons.school_outlined,
+                  color: _primary,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -549,31 +601,40 @@ class _EducationExperienceScreenState
                   children: [
                     Text(
                       education.institution,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: _ink,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${education.degree} - ${education.field}',
-                      style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: _primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 4),
-                    Row(
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 5,
                       children: [
-                        Icon(Icons.calendar_today, size: 14, color: Colors.grey[500]),
-                        const SizedBox(width: 4),
                         Text(
-                          education.period,
-                          style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                          '◷ ${education.period}',
+                          style: const TextStyle(fontSize: 11, color: _muted),
                         ),
-                        if (education.grade != null) ...[
-                          const SizedBox(width: 12),
-                          Icon(Icons.grade, size: 14, color: Colors.amber[600]),
-                          const SizedBox(width: 4),
+                        if (education.grade != null &&
+                            education.grade!.isNotEmpty)
                           Text(
                             'IPK: ${education.grade}',
-                            style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                            style: const TextStyle(fontSize: 11, color: _muted),
                           ),
-                        ],
                       ],
                     ),
                   ],
@@ -587,11 +648,23 @@ class _EducationExperienceScreenState
                 itemBuilder: (context) => [
                   const PopupMenuItem(
                     value: 'edit',
-                    child: Row(children: [Icon(Icons.edit, size: 16, color: Colors.blue), SizedBox(width: 8), Text('Edit')]),
+                    child: Row(
+                      children: [
+                        Icon(Icons.edit, size: 16, color: Colors.blue),
+                        SizedBox(width: 8),
+                        Text('Edit'),
+                      ],
+                    ),
                   ),
                   const PopupMenuItem(
                     value: 'delete',
-                    child: Row(children: [Icon(Icons.delete, size: 16, color: Colors.red), SizedBox(width: 8), Text('Hapus')]),
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete, size: 16, color: Colors.red),
+                        SizedBox(width: 8),
+                        Text('Hapus'),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -604,11 +677,15 @@ class _EducationExperienceScreenState
 
   Widget _buildExperienceCard(Experience experience) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.only(bottom: 12),
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: _border),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         onTap: () => _editExperience(experience),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -618,10 +695,14 @@ class _EducationExperienceScreenState
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: Color(0xFF5856D6).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  color: const Color(0xFFEAF4FF),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(Icons.work_outline, color: Color(0xFF5856D6), size: 24),
+                child: const Icon(
+                  Icons.work_outline_rounded,
+                  color: _primary,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -630,29 +711,36 @@ class _EducationExperienceScreenState
                   children: [
                     Text(
                       experience.company,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: _ink,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       experience.position,
-                      style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: _primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Icon(Icons.calendar_today, size: 14, color: Colors.grey[500]),
-                        const SizedBox(width: 4),
-                        Text(
-                          experience.period,
-                          style: TextStyle(fontSize: 12, color: Colors.grey[500]),
-                        ),
-                      ],
+                    Text(
+                      '◷ ${experience.period}',
+                      style: const TextStyle(fontSize: 11, color: _muted),
                     ),
-                    if (experience.description != null && experience.description!.isNotEmpty) ...[
+                    if (experience.description != null &&
+                        experience.description!.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Text(
                         experience.description!,
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                        style: const TextStyle(fontSize: 12, color: _muted),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -668,11 +756,23 @@ class _EducationExperienceScreenState
                 itemBuilder: (context) => [
                   const PopupMenuItem(
                     value: 'edit',
-                    child: Row(children: [Icon(Icons.edit, size: 16, color: Colors.blue), SizedBox(width: 8), Text('Edit')]),
+                    child: Row(
+                      children: [
+                        Icon(Icons.edit, size: 16, color: Colors.blue),
+                        SizedBox(width: 8),
+                        Text('Edit'),
+                      ],
+                    ),
                   ),
                   const PopupMenuItem(
                     value: 'delete',
-                    child: Row(children: [Icon(Icons.delete, size: 16, color: Colors.red), SizedBox(width: 8), Text('Hapus')]),
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete, size: 16, color: Colors.red),
+                        SizedBox(width: 8),
+                        Text('Hapus'),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -690,12 +790,17 @@ class _EducationExperienceScreenState
       child: ElevatedButton.icon(
         onPressed: onPressed,
         icon: const Icon(Icons.add),
-        label: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        label: Text(
+          label,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: Color(0xFF007AFF),
+          backgroundColor: _primary,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
     );

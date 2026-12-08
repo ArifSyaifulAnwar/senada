@@ -20,6 +20,7 @@ import 'package:absensikaryawan/Services/notification_service.dart';
 import 'package:absensikaryawan/Services/profile.dart';
 import 'package:absensikaryawan/Services/token_service.dart';
 import 'package:absensikaryawan/designnya/tanggal.dart';
+import 'package:absensikaryawan/designnya/mobile_home_header.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:slide_to_act/slide_to_act.dart';
@@ -568,9 +569,11 @@ class _HomeScreenAdminState extends State<HomeScreenAdmin> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildProfileSection(scale),
-                  SizedBox(height: 20 * scale),
-                  _buildAttendanceStatusInfo(scale),
+                  MobileHomeHeader(
+                    role: 'Admin',
+                    profile: _buildProfileSection(scale),
+                    attendanceStatus: _buildAttendanceStatusInfo(scale),
+                  ),
                   SizedBox(height: 20 * scale),
                   const TanggalanHorizontal(),
                   SizedBox(height: 20 * scale),
@@ -1179,9 +1182,8 @@ class _HomeScreenAdminState extends State<HomeScreenAdmin> {
         await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => const OvertimeHRDScreen(
-              presentationRole: 'Direktur',
-            ),
+            builder: (_) =>
+                const OvertimeHRDScreen(presentationRole: 'Direktur'),
           ),
         );
         _refreshAll(showLoading: false);

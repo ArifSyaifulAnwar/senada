@@ -28,10 +28,7 @@ bool _isWebLayout(BuildContext context) =>
 class OvertimeHRDScreen extends StatefulWidget {
   final String presentationRole;
 
-  const OvertimeHRDScreen({
-    super.key,
-    this.presentationRole = 'HRD',
-  });
+  const OvertimeHRDScreen({super.key, this.presentationRole = 'HRD'});
 
   @override
   _OvertimeHRDScreenState createState() => _OvertimeHRDScreenState();
@@ -52,6 +49,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
   // Rentang ini dipakai sampai HRD secara sadar memilih bulan/tahun lain.
   DateTimeRange? _activeWorkPeriodRange;
   bool _isLoading = true;
+  String? _loadError;
   String? _currentUserId;
   String? _currentUserName;
   String? _selectedStatus;
@@ -182,10 +180,13 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
       // pengguna memilih periode selain periode aktif.
       final companyPeriods = await TimeOffService.getWorkPeriods();
       if (companyPeriods.success && companyPeriods.data != null) {
-        final match = companyPeriods.data!
-            .where((period) => period.tahun == year && period.bulan == month)
-            .toList()
-          ..sort((a, b) => b.tanggalMulai.compareTo(a.tanggalMulai));
+        final match =
+            companyPeriods.data!
+                .where(
+                  (period) => period.tahun == year && period.bulan == month,
+                )
+                .toList()
+              ..sort((a, b) => b.tanggalMulai.compareTo(a.tanggalMulai));
         if (match.isNotEmpty) {
           final period = match.first;
           return DateTimeRange(
@@ -219,7 +220,10 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
   }
 
   Future<void> _loadAllData() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
     try {
       if (_currentUserId == null) {
         throw Exception('User ID tidak tersedia.');
@@ -257,8 +261,9 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
               const Duration(seconds: 30),
               onTimeout: () => throw Exception('Request timeout.'),
             );
-        final overtimes =
-            (futures[0] as ApiResponse<List<AdminOvertimeData>>).data ?? [];
+        final overtimeResponse =
+            futures[0] as ApiResponse<List<AdminOvertimeData>>;
+        final overtimes = overtimeResponse.data ?? [];
         final users =
             (futures[1] as ApiResponse<List<UserWithOvertimes>>).data ?? [];
         final statistics =
@@ -268,6 +273,9 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
           _allOvertimes = overtimes;
           _users = users;
           _statistics = statistics;
+          _loadError = overtimeResponse.success
+              ? null
+              : overtimeResponse.message;
           _applyFilters();
           _isLoading = false;
         });
@@ -317,6 +325,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
         Expanded(
           child: DropdownButtonFormField<int?>(
             value: _selectedMonth,
+            isExpanded: true,
             decoration: InputDecoration(
               labelText: 'Bulan',
               border: OutlineInputBorder(
@@ -342,6 +351,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
         Expanded(
           child: DropdownButtonFormField<int>(
             value: _selectedYear,
+            isExpanded: true,
             decoration: InputDecoration(
               labelText: 'Tahun',
               border: OutlineInputBorder(
@@ -378,21 +388,23 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
     List<AdminOvertimeData> overtimes = [];
     List<UserWithOvertimes> users = [];
     OvertimeAdminStatistics? statistics;
+    String? loadError;
 
     final periodRange = await _effectivePeriodRange();
     final hasWorkPeriodRange = periodRange != null;
 
     try {
-      overtimes =
-          (await OvertimeAdminService.getAllOvertimes(
-            adminId: _currentUserId!,
-            yearFilter: hasWorkPeriodRange ? null : _selectedYear,
-            monthFilter: hasWorkPeriodRange ? null : _selectedMonth,
-            startDate: periodRange?.start,
-            endDate: periodRange?.end,
-          )).data ??
-          [];
+      final response = await OvertimeAdminService.getAllOvertimes(
+        adminId: _currentUserId!,
+        yearFilter: hasWorkPeriodRange ? null : _selectedYear,
+        monthFilter: hasWorkPeriodRange ? null : _selectedMonth,
+        startDate: periodRange?.start,
+        endDate: periodRange?.end,
+      );
+      overtimes = response.data ?? [];
+      if (!response.success) loadError = response.message;
     } catch (e) {
+      loadError = e.toString();
       _showErrorSnackBar('Gagal memuat data overtime: $e');
     }
 
@@ -424,6 +436,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
       _allOvertimes = overtimes;
       _users = users;
       _statistics = statistics;
+      _loadError = loadError;
       _applyFilters();
       _isLoading = false;
     });
@@ -664,7 +677,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
     final isWeb = _isWebLayout(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: _buildAppBar(isWeb),
       body: _isLoading
           ? Center(
@@ -673,7 +686,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                 children: [
                   CircularProgressIndicator(
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      Color(0xFF3B82F6),
+                      Color(0xFF1769AA),
                     ),
                   ),
                   SizedBox(height: 16),
@@ -740,9 +753,9 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
           ? null
           : TabBar(
               controller: _tabController,
-              labelColor: const Color(0xFF3B82F6),
+              labelColor: const Color(0xFF1769AA),
               unselectedLabelColor: Colors.grey,
-              indicatorColor: const Color(0xFF3B82F6),
+              indicatorColor: const Color(0xFF1769AA),
               labelStyle: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 14),
               ),
@@ -818,12 +831,12 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                     ),
                     decoration: BoxDecoration(
                       color: isSel
-                          ? const Color(0xFF3B82F6).withOpacity(0.08)
+                          ? const Color(0xFF1769AA).withOpacity(0.08)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(10),
                       border: isSel
                           ? Border.all(
-                              color: const Color(0xFF3B82F6).withOpacity(0.2),
+                              color: const Color(0xFF1769AA).withOpacity(0.2),
                             )
                           : null,
                     ),
@@ -833,7 +846,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                           tab.icon,
                           size: 16,
                           color: isSel
-                              ? const Color(0xFF3B82F6)
+                              ? const Color(0xFF1769AA)
                               : Colors.grey[500],
                         ),
                         const SizedBox(width: 10),
@@ -845,7 +858,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                                 ? FontWeight.w600
                                 : FontWeight.normal,
                             color: isSel
-                                ? const Color(0xFF3B82F6)
+                                ? const Color(0xFF1769AA)
                                 : Colors.grey[600],
                           ),
                         ),
@@ -865,7 +878,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF3B82F6),
+                          color: Color(0xFF1769AA),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -958,7 +971,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1F2937),
+            color: Color(0xFF142A44),
           ),
         ),
         const SizedBox(height: 8),
@@ -1073,7 +1086,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
               style: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 20),
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF142A44),
               ),
               textAlign: TextAlign.center,
             ),
@@ -1105,7 +1118,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                   icon: const Icon(Icons.refresh),
                   label: const Text('Coba Lagi'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3B82F6),
+                    backgroundColor: const Color(0xFF1769AA),
                     foregroundColor: Colors.white,
                   ),
                 ),
@@ -1134,7 +1147,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
+                  colors: [Color(0xFF1769AA), Color(0xFF1D4ED8)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -1186,7 +1199,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
+                border: Border.all(color: const Color(0xFFD8E9FA)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.04),
@@ -1203,13 +1216,13 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                       Container(
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6366F1).withOpacity(0.1),
+                          color: const Color(0xFF1769AA).withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
                           Icons.calendar_month,
                           size: 17,
-                          color: Color(0xFF6366F1),
+                          color: Color(0xFF1769AA),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -1219,7 +1232,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                           style: TextStyle(
                             fontSize: _getResponsiveFontSize(context, 14),
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF1F2937),
+                            color: const Color(0xFF142A44),
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1236,7 +1249,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                       '${DateFormat('dd MMM yyyy', 'id_ID').format(_activeWorkPeriodRange!.end)}',
                       style: TextStyle(
                         fontSize: _getResponsiveFontSize(context, 11),
-                        color: const Color(0xFF6366F1),
+                        color: const Color(0xFF1769AA),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1257,7 +1270,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: const Color(0xFFD8E9FA)),
                 ),
                 child: Row(
                   children: [
@@ -1365,7 +1378,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide: const BorderSide(
-                            color: Color(0xFFE5E7EB),
+                            color: Color(0xFFD8E9FA),
                           ),
                         ),
                         filled: true,
@@ -1398,13 +1411,9 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                     else
                       Column(
                         children: [
-                          Row(
-                            children: [
-                              Flexible(child: _buildStatusFilter()),
-                              const SizedBox(width: 10),
-                              Flexible(child: _buildDepartmentFilter()),
-                            ],
-                          ),
+                          _buildStatusFilter(),
+                          const SizedBox(height: 10),
+                          _buildDepartmentFilter(),
                           const SizedBox(height: 10),
                           _buildUserFilter(),
                           const SizedBox(height: 10),
@@ -1420,7 +1429,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                   horizontal: 14,
                   vertical: 10,
                 ),
-                color: const Color(0xFFF8FAFC),
+                color: const Color(0xFFF5F9FF),
                 child: Row(
                   children: [
                     Container(
@@ -1429,7 +1438,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF6366F1).withOpacity(0.1),
+                        color: const Color(0xFF1769AA).withOpacity(0.1),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
@@ -1437,7 +1446,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                           const Icon(
                             Icons.filter_list,
                             size: 14,
-                            color: Color(0xFF6366F1),
+                            color: Color(0xFF1769AA),
                           ),
                           const SizedBox(width: 5),
                           Text(
@@ -1445,7 +1454,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                             style: TextStyle(
                               fontSize: _getResponsiveFontSize(context, 13),
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF6366F1),
+                              color: const Color(0xFF1769AA),
                             ),
                           ),
                         ],
@@ -1559,7 +1568,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
 
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            color: const Color(0xFFF8FAFC),
+            color: const Color(0xFFF5F9FF),
             child: Row(
               children: [
                 const Text(
@@ -1567,7 +1576,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF1F2937),
+                    color: Color(0xFF142A44),
                   ),
                 ),
                 const Spacer(),
@@ -1613,7 +1622,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
               style: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 17),
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF142A44),
               ),
             ),
             TextButton.icon(
@@ -1621,7 +1630,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
               icon: const Icon(Icons.assessment, size: 14),
               label: const Text('Laporan'),
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF6366F1),
+                foregroundColor: const Color(0xFF1769AA),
               ),
             ),
           ],
@@ -1643,7 +1652,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                   title: 'Total Pengajuan',
                   value: stats.totalSubmissions.toString(),
                   icon: Icons.access_time_filled,
-                  color: const Color(0xFF6366F1),
+                  color: const Color(0xFF1769AA),
                   trend: '+12%',
                   onTap: () => _navigateToOvertimesWithFilter('all'),
                 ),
@@ -1699,7 +1708,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: urgent ? color.withOpacity(0.5) : const Color(0xFFE5E7EB),
+            color: urgent ? color.withOpacity(0.5) : const Color(0xFFD8E9FA),
             width: urgent ? 2 : 1,
           ),
           boxShadow: [
@@ -1773,7 +1782,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 22),
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF142A44),
                   ),
                 ),
               ),
@@ -1804,7 +1813,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -1818,14 +1827,14 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
         children: [
           Row(
             children: [
-              const Icon(Icons.insights, color: Color(0xFF6366F1), size: 18),
+              const Icon(Icons.insights, color: Color(0xFF1769AA), size: 18),
               const SizedBox(width: 8),
               Text(
                 'Insight $_roleLabel',
                 style: TextStyle(
                   fontSize: _getResponsiveFontSize(context, 15),
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
             ],
@@ -1873,7 +1882,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
               style: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 13),
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF142A44),
               ),
               textAlign: TextAlign.right,
               overflow: TextOverflow.ellipsis,
@@ -1899,7 +1908,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
         ),
         child: Row(
           children: [
@@ -1945,7 +1954,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                   style: TextStyle(
                     fontSize: _getResponsiveFontSize(context, 15),
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF142A44),
                   ),
                 ),
               ],
@@ -1953,7 +1962,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
             TextButton(
               onPressed: () => _navigateToOvertimesWithFilter('Pending'),
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF6366F1),
+                foregroundColor: const Color(0xFF1769AA),
               ),
               child: const Text('Lihat Semua'),
             ),
@@ -1979,7 +1988,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
           style: TextStyle(
             fontSize: _getResponsiveFontSize(context, 15),
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF142A44),
           ),
         ),
         const SizedBox(height: 14),
@@ -2023,7 +2032,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                   title: 'Generate Report',
                   subtitle: 'Laporan overtime',
                   icon: Icons.assessment,
-                  color: const Color(0xFF6366F1),
+                  color: const Color(0xFF1769AA),
                   onTap: _showOvertimeReport,
                 ),
                 _buildQuickActionCard(
@@ -2056,7 +2065,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.04),
@@ -2086,7 +2095,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                     style: TextStyle(
                       fontSize: _getResponsiveFontSize(context, 12),
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1F2937),
+                      color: const Color(0xFF142A44),
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -2229,7 +2238,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
         side: isUrgent
             ? const BorderSide(color: Color(0xFFEF4444), width: 1)
             : isSelected
-            ? const BorderSide(color: Color(0xFF6366F1), width: 2)
+            ? const BorderSide(color: Color(0xFF1769AA), width: 2)
             : BorderSide.none,
       ),
       child: InkWell(
@@ -2253,7 +2262,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                     Checkbox(
                       value: isSelected,
                       onChanged: (_) => _toggleItemSelection(item.id),
-                      activeColor: const Color(0xFF6366F1),
+                      activeColor: const Color(0xFF1769AA),
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     const SizedBox(width: 6),
@@ -2302,7 +2311,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                       style: TextStyle(
                         fontSize: _getResponsiveFontSize(context, 14),
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1E293B),
+                        color: const Color(0xFF142A44),
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -2334,13 +2343,13 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                 children: [
                   CircleAvatar(
                     radius: 14,
-                    backgroundColor: const Color(0xFF6366F1).withOpacity(0.1),
+                    backgroundColor: const Color(0xFF1769AA).withOpacity(0.1),
                     child: Text(
                       item.userName.isNotEmpty
                           ? item.userName[0].toUpperCase()
                           : 'U',
                       style: const TextStyle(
-                        color: Color(0xFF6366F1),
+                        color: Color(0xFF1769AA),
                         fontWeight: FontWeight.w600,
                         fontSize: 11,
                       ),
@@ -2356,7 +2365,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                           style: TextStyle(
                             fontSize: _getResponsiveFontSize(context, 13),
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF1E293B),
+                            color: const Color(0xFF142A44),
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -2378,7 +2387,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: const Color(0xFFF5F9FF),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -2414,7 +2423,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF6366F1).withOpacity(0.1),
+                        color: const Color(0xFF1769AA).withOpacity(0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
@@ -2422,7 +2431,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                         style: TextStyle(
                           fontSize: _getResponsiveFontSize(context, 12),
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF6366F1),
+                          color: const Color(0xFF1769AA),
                         ),
                       ),
                     ),
@@ -2493,7 +2502,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
+                    color: const Color(0xFFF5F9FF),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
@@ -2613,11 +2622,11 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                 children: [
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: const Color(0xFF6366F1).withOpacity(0.1),
+                    backgroundColor: const Color(0xFF1769AA).withOpacity(0.1),
                     child: Text(
                       user.name.isNotEmpty ? user.name[0].toUpperCase() : 'U',
                       style: const TextStyle(
-                        color: Color(0xFF6366F1),
+                        color: Color(0xFF1769AA),
                         fontWeight: FontWeight.w600,
                         fontSize: 14,
                       ),
@@ -2633,7 +2642,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                           style: TextStyle(
                             fontSize: _getResponsiveFontSize(context, 14),
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF1E293B),
+                            color: const Color(0xFF142A44),
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -2703,7 +2712,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
               const SizedBox(height: 6),
               LinearProgressIndicator(
                 value: pct / 100,
-                backgroundColor: const Color(0xFFE5E7EB),
+                backgroundColor: const Color(0xFFD8E9FA),
                 valueColor: AlwaysStoppedAnimation<Color>(
                   isHigh ? Colors.orange : const Color(0xFF10B981),
                 ),
@@ -2775,11 +2784,13 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
   }
 
   Widget _buildEmptyState() {
-    return Center(
+    final hasError = _loadError != null && _loadError!.isNotEmpty;
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       child: Padding(
-        padding: const EdgeInsets.all(40),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               padding: const EdgeInsets.all(24),
@@ -2788,18 +2799,14 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                 borderRadius: BorderRadius.circular(100),
               ),
               child: Icon(
-                _allOvertimes.isEmpty && _users.isEmpty
-                    ? Icons.cloud_off_outlined
-                    : Icons.inbox_outlined,
+                hasError ? Icons.cloud_off_outlined : Icons.inbox_outlined,
                 size: 60,
                 color: const Color(0xFF9CA3AF),
               ),
             ),
             const SizedBox(height: 20),
             Text(
-              _allOvertimes.isEmpty && _users.isEmpty
-                  ? 'Tidak Ada Koneksi Data'
-                  : 'Tidak Ada Data',
+              hasError ? 'Gagal Memuat Data' : 'Tidak Ada Data Lembur',
               style: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 17),
                 fontWeight: FontWeight.w600,
@@ -2809,23 +2816,23 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
             ),
             const SizedBox(height: 8),
             Text(
-              _allOvertimes.isEmpty && _users.isEmpty
-                  ? 'Periksa koneksi internet dan coba lagi'
-                  : 'Belum ada data yang sesuai dengan filter',
+              hasError
+                  ? _loadError!
+                  : 'Belum ada pengajuan lembur pada periode atau filter ini.',
               style: TextStyle(
                 fontSize: _getResponsiveFontSize(context, 13),
                 color: const Color(0xFF6B7280),
               ),
               textAlign: TextAlign.center,
             ),
-            if (_allOvertimes.isEmpty && _users.isEmpty) ...[
+            if (hasError) ...[
               const SizedBox(height: 20),
               ElevatedButton.icon(
                 onPressed: _refreshData,
                 icon: const Icon(Icons.refresh),
                 label: const Text('Coba Lagi'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6366F1),
+                  backgroundColor: const Color(0xFF1769AA),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -3022,7 +3029,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
     }
 
     final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
-  final fileName = 'Laporan_Overtime_${_roleLabel}_$timestamp.xlsx';
+    final fileName = 'Laporan_Overtime_${_roleLabel}_$timestamp.xlsx';
 
     try {
       if (kIsWeb) {
@@ -3123,7 +3130,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
               ),
               title: Row(
                 children: const [
-                  Icon(Icons.assessment, color: Color(0xFF6366F1)),
+                  Icon(Icons.assessment, color: Color(0xFF1769AA)),
                   SizedBox(width: 8),
                   Expanded(child: Text('Generate Laporan Overtime')),
                 ],
@@ -3173,7 +3180,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
+                          color: const Color(0xFFF5F9FF),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
@@ -3206,7 +3213,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                           children: const [
                             Icon(
                               Icons.info_outline,
-                              color: Color(0xFF6366F1),
+                              color: Color(0xFF1769AA),
                               size: 18,
                             ),
                             SizedBox(width: 8),
@@ -3241,7 +3248,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
                   icon: const Icon(Icons.download, size: 16),
                   label: const Text('Generate'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6366F1),
+                    backgroundColor: const Color(0xFF1769AA),
                     foregroundColor: Colors.white,
                   ),
                 ),
@@ -3269,7 +3276,7 @@ class _OvertimeHRDScreenState extends State<OvertimeHRDScreen>
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1E293B),
+              color: Color(0xFF142A44),
             ),
           ),
         ],

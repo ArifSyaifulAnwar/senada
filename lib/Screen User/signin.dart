@@ -157,7 +157,9 @@ class _SignInScreenState extends State<SignInScreen>
                 }
                 await TokenService.setSessionToken(
                   sessionToken,
-                  expiresIn is int ? expiresIn : int.tryParse('$expiresIn') ?? 28800,
+                  expiresIn is int
+                      ? expiresIn
+                      : int.tryParse('$expiresIn') ?? 28800,
                   refreshToken: refreshToken,
                 );
 
@@ -199,9 +201,13 @@ class _SignInScreenState extends State<SignInScreen>
           _showDialog('Gagal mendapatkan token.');
         }
       } on TimeoutException {
-        _showDialog('Server login tidak merespons. Periksa koneksi lalu coba lagi.');
+        _showDialog(
+          'Server login tidak merespons. Periksa koneksi lalu coba lagi.',
+        );
       } catch (_) {
-        _showDialog('Login tidak dapat diproses. Silakan coba lagi beberapa saat.');
+        _showDialog(
+          'Login tidak dapat diproses. Silakan coba lagi beberapa saat.',
+        );
       } finally {
         setState(() => _isLoading = false);
       }
@@ -274,12 +280,28 @@ class _SignInScreenState extends State<SignInScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
           children: const [
-            Icon(Icons.info_outline, color: Color(0xFF246BFD)),
-            SizedBox(width: 8),
-            Text('Tentang SENADA'),
+            Icon(
+              Icons.info_outline_rounded,
+              color: Color(0xFF1769AA),
+              size: 28,
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Tentang SENADA',
+                style: TextStyle(
+                  color: Color(0xFF142A44),
+                  fontSize: 21,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
           ],
         ),
         content: const Text(
@@ -293,14 +315,19 @@ class _SignInScreenState extends State<SignInScreen>
           '• Reimbursement digital\n'
           '• Live Attendance Tracking\n'
           '• Laporan kehadiran otomatis',
-          style: TextStyle(height: 1.5),
+          style: TextStyle(height: 1.6, color: Color(0xFF475569), fontSize: 14),
         ),
         actions: [
-          TextButton(
+          ElevatedButton(
             onPressed: () => Navigator.pop(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1769AA),
+              foregroundColor: Colors.white,
+              elevation: 0,
+            ),
             child: const Text(
               'Tutup',
-              style: TextStyle(color: Color(0xFF246BFD)),
+              style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -315,55 +342,74 @@ class _SignInScreenState extends State<SignInScreen>
       context: context,
       builder: (context) {
         return Dialog(
-          backgroundColor: const Color(0xFF1f4262),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+          backgroundColor: Colors.white,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 24,
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Lupa Password',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF4FF),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.lock_reset_rounded,
+                    color: Color(0xFF1769AA),
+                    size: 28,
                   ),
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  'Masukkan email Anda untuk menerima kode verifikasi.',
-                  style: TextStyle(color: Colors.white70, fontSize: 14),
-                  textAlign: TextAlign.center,
+                  'Lupa kata sandi?',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF142A44),
+                  ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 8),
+                const Text(
+                  'Masukkan email Anda untuk menerima kode verifikasi.',
+                  style: TextStyle(
+                    color: Color(0xFF64748B),
+                    fontSize: 14,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 24),
                 TextField(
                   controller: emailController,
-                  style: const TextStyle(color: Colors.white),
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
                   decoration: InputDecoration(
-                    labelText: 'Email',
-                    labelStyle: const TextStyle(color: Colors.white70),
+                    labelText: 'Alamat email',
                     prefixIcon: const Icon(
-                      Icons.email,
-                      color: Color(0xFFF4BE42),
+                      Icons.email_outlined,
+                      color: Color(0xFF1769AA),
                     ),
                     filled: true,
-                    fillColor: Colors.transparent,
+                    fillColor: const Color(0xFFF5F9FF),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 Row(
                   children: [
                     Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1e3554),
-                        ),
+                      child: OutlinedButton(
                         onPressed: () => Navigator.pop(context),
                         child: const Text('Batal'),
                       ),
@@ -372,7 +418,8 @@ class _SignInScreenState extends State<SignInScreen>
                     Expanded(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFF4BE42),
+                          backgroundColor: const Color(0xFF1769AA),
+                          foregroundColor: Colors.white,
                         ),
                         onPressed: () {
                           if (emailController.text.isNotEmpty) {
@@ -405,7 +452,11 @@ class _SignInScreenState extends State<SignInScreen>
       final tokenResponse = await http.post(
         Uri.parse('$baseURL/api/auth/token'),
         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        body: {'grant_type': 'password', 'password': 'EE34B6C791EB149C2461F7E3D17B71FCC885855D04394776B4870C3D19D05A10108ABA8BB1E6BC3948E981AD8EF04FC1ABDE600BBB01AE57CA0287C7A04989F0'},
+        body: {
+          'grant_type': 'password',
+          'password':
+              'EE34B6C791EB149C2461F7E3D17B71FCC885855D04394776B4870C3D19D05A10108ABA8BB1E6BC3948E981AD8EF04FC1ABDE600BBB01AE57CA0287C7A04989F0',
+        },
       );
 
       if (tokenResponse.statusCode != 200) {
@@ -559,35 +610,60 @@ class _SignInScreenState extends State<SignInScreen>
         return StatefulBuilder(
           builder: (context, setState) {
             return Dialog(
-              backgroundColor: const Color(0xFF1f4262),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
+              backgroundColor: Colors.white,
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 24,
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(20),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Verifikasi OTP',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEAF4FF),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.verified_user_outlined,
+                        color: Color(0xFF1769AA),
+                        size: 28,
                       ),
                     ),
                     const SizedBox(height: 16),
+                    const Text(
+                      'Verifikasi OTP',
+                      style: TextStyle(
+                        color: Color(0xFF142A44),
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Masukkan kode yang dikirim ke $email, lalu buat kata sandi baru.',
+                      style: const TextStyle(
+                        color: Color(0xFF64748B),
+                        fontSize: 14,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
                     TextField(
                       controller: codeController,
                       maxLength: 6,
                       keyboardType: TextInputType.number,
-                      style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         labelText: 'Kode OTP',
-                        labelStyle: TextStyle(color: Colors.white70),
                         prefixIcon: Icon(
                           Icons.security,
-                          color: Color(0xFFF4BE42),
+                          color: Color(0xFF1769AA),
                         ),
                       ),
                     ),
@@ -595,24 +671,20 @@ class _SignInScreenState extends State<SignInScreen>
                     TextField(
                       controller: passController,
                       obscureText: true,
-                      style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         labelText: 'Password Baru',
-                        labelStyle: TextStyle(color: Colors.white70),
-                        prefixIcon: Icon(Icons.lock, color: Color(0xFFF4BE42)),
+                        prefixIcon: Icon(Icons.lock, color: Color(0xFF1769AA)),
                       ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: confirmPassController,
                       obscureText: true,
-                      style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         labelText: 'Konfirmasi Password',
-                        labelStyle: TextStyle(color: Colors.white70),
                         prefixIcon: Icon(
                           Icons.lock_outline,
-                          color: Color(0xFFF4BE42),
+                          color: Color(0xFF1769AA),
                         ),
                       ),
                     ),
@@ -620,10 +692,7 @@ class _SignInScreenState extends State<SignInScreen>
                     Row(
                       children: [
                         Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF1e3554),
-                            ),
+                          child: OutlinedButton(
                             onPressed: () => Navigator.pop(context),
                             child: const Text('Batal'),
                           ),
@@ -632,7 +701,8 @@ class _SignInScreenState extends State<SignInScreen>
                         Expanded(
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFF4BE42),
+                              backgroundColor: const Color(0xFF1769AA),
+                              foregroundColor: Colors.white,
                             ),
                             onPressed: () {
                               if (codeController.text.isEmpty ||
@@ -696,7 +766,7 @@ class _SignInScreenState extends State<SignInScreen>
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        color: Colors.white,
+        color: const Color(0xFFF5F9FF),
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
@@ -706,9 +776,17 @@ class _SignInScreenState extends State<SignInScreen>
                   child: Center(
                     child: Container(
                       width: isWeb ? maxWidth : double.infinity,
+                      margin: EdgeInsets.symmetric(vertical: isWeb ? 24 : 0),
                       padding: EdgeInsets.symmetric(
-                        horizontal: horizontalPadding,
-                        vertical: isWeb ? 20 : screenHeight * 0.05,
+                        horizontal: isWeb ? 32 : horizontalPadding,
+                        vertical: isWeb ? 32 : screenHeight * 0.05,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(isWeb ? 24 : 0),
+                        border: isWeb
+                            ? Border.all(color: const Color(0xFFD8E9FA))
+                            : null,
                       ),
                       child: Form(
                         key: _formKey,
@@ -726,13 +804,15 @@ class _SignInScreenState extends State<SignInScreen>
                                   color: Colors.white,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
+                                      color: const Color(
+                                        0xFF1769AA,
+                                      ).withOpacity(0.12),
                                       blurRadius: 20,
                                       offset: const Offset(0, 10),
                                     ),
                                     BoxShadow(
                                       color: const Color(
-                                        0xFF246BFD,
+                                        0xFF1769AA,
                                       ).withOpacity(0.3),
                                       blurRadius: 40,
                                       offset: const Offset(0, 20),
@@ -752,7 +832,7 @@ class _SignInScreenState extends State<SignInScreen>
                                               return Icon(
                                                 Icons.business,
                                                 size: logoSize * 0.5,
-                                                color: const Color(0xFF246BFD),
+                                                color: const Color(0xFF1769AA),
                                               );
                                             },
                                       ),
@@ -769,7 +849,7 @@ class _SignInScreenState extends State<SignInScreen>
                               style: TextStyle(
                                 fontSize: titleFontSize,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.black,
+                                color: const Color(0xFF142A44),
                               ),
                             ),
 
@@ -781,7 +861,7 @@ class _SignInScreenState extends State<SignInScreen>
                                   : 'Halo, login untuk melanjutkan',
                               style: TextStyle(
                                 fontSize: subtitleFontSize,
-                                color: Colors.black87,
+                                color: const Color(0xFF53677E),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -835,7 +915,7 @@ class _SignInScreenState extends State<SignInScreen>
                                   child: const Text(
                                     'Lupa Password?',
                                     style: TextStyle(
-                                      color: Color(0xFF246BFD),
+                                      color: Color(0xFF1769AA),
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -872,7 +952,7 @@ class _SignInScreenState extends State<SignInScreen>
                               child: ElevatedButton(
                                 onPressed: _isLoading ? null : _onSignInPressed,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF246BFD),
+                                  backgroundColor: const Color(0xFF1769AA),
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(15.0),
@@ -957,12 +1037,12 @@ class _SignInScreenState extends State<SignInScreen>
                                     child: Text(
                                       'Daftar',
                                       style: TextStyle(
-                                        color: const Color(0xFF246BFD),
+                                        color: const Color(0xFF1769AA),
                                         fontWeight: FontWeight.bold,
                                         fontSize: isWeb ? 16 : 14,
                                         decoration: TextDecoration.underline,
                                         decorationColor: const Color(
-                                          0xFF246BFD,
+                                          0xFF1769AA,
                                         ),
                                       ),
                                     ),
@@ -1032,12 +1112,12 @@ class _SignInScreenState extends State<SignInScreen>
           fontWeight: FontWeight.w500,
           fontSize: isWeb ? 14 : 12,
         ),
-        prefixIcon: Icon(icon, color: const Color(0xFF246BFD)),
+        prefixIcon: Icon(icon, color: const Color(0xFF1769AA)),
         suffixIcon: isPassword
             ? IconButton(
                 icon: Icon(
                   _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-                  color: const Color(0xFF246BFD),
+                  color: const Color(0xFF1769AA),
                 ),
                 onPressed: () {
                   setState(() {
@@ -1052,14 +1132,11 @@ class _SignInScreenState extends State<SignInScreen>
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15.0),
-          borderSide: BorderSide(
-            color: const Color(0xFF246BFD).withOpacity(0.7),
-            width: 1.5,
-          ),
+          borderSide: BorderSide(color: const Color(0xFFD8E9FA), width: 1.5),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15.0),
-          borderSide: const BorderSide(color: Color(0xFF246BFD), width: 2.0),
+          borderSide: const BorderSide(color: Color(0xFF1769AA), width: 2.0),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15.0),
@@ -1071,7 +1148,7 @@ class _SignInScreenState extends State<SignInScreen>
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15.0),
-          borderSide: const BorderSide(color: Color(0xFF246BFD)),
+          borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
         ),
         filled: true,
         fillColor: Colors.white,

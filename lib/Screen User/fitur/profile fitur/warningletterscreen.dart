@@ -186,22 +186,22 @@ class _WarningLetterScreenState extends State<WarningLetterScreen> {
         : 13;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Text(
           'Teguran',
           style: TextStyle(
             fontSize: cardFont + 6,
-            fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            fontWeight: FontWeight.w800,
+            color: const Color(0xFF142A44),
             letterSpacing: 0.3,
           ),
         ),
-        centerTitle: true,
+        centerTitle: false,
         elevation: 0,
         backgroundColor: Colors.white,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFF142A44)),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -223,7 +223,7 @@ class _WarningLetterScreenState extends State<WarningLetterScreen> {
                   padding: EdgeInsets.all(cardPadding + 4.0),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
+                      colors: [Color(0xFF1769AA), Color(0xFF142A44)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),

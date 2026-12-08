@@ -90,7 +90,11 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
   Future<void> _loadReimbursements() async {
     if (_currentUserId == null) return;
 
-    if (mounted) setState(() => _isLoading = true);
+    // Saat refresh, pertahankan daftar yang sudah tampil agar posisi scroll
+    // tidak hilang dan layar tidak berkedip menjadi spinner penuh.
+    if (mounted && _allReimbursements.isEmpty) {
+      setState(() => _isLoading = true);
+    }
 
     try {
       String? statusFilter;
@@ -135,10 +139,9 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
       // Token yang kedaluwarsa harus diperbarui sebelum mengambil periode,
       // agar filter tidak berubah menjadi kosong setelah sesi berjalan lama.
       final response = await TokenService.authorizedPost(
-            Uri.parse('$baseURL/api/calendar/period/list'),
-            body: jsonEncode({'tahun': year, 'userId': userId}),
-          )
-          .timeout(const Duration(seconds: 15));
+        Uri.parse('$baseURL/api/calendar/period/list'),
+        body: jsonEncode({'tahun': year, 'userId': userId}),
+      ).timeout(const Duration(seconds: 15));
 
       final decoded = response.body.trim().isEmpty
           ? <String, dynamic>{}
@@ -390,8 +393,10 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: const Color(0xFFF5F9FF),
+      useSafeArea: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) => DetailModalContent(
         initialItem: item,
@@ -407,7 +412,7 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
 
   Widget _buildDetailRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -417,7 +422,7 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
               '$label:',
               style: const TextStyle(
                 fontSize: 14,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
                 color: Color(0xFF64748B),
               ),
             ),
@@ -426,7 +431,7 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
             flex: 2,
             child: Text(
               value,
-              style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B)),
+              style: const TextStyle(fontSize: 14, color: Color(0xFF142A44)),
             ),
           ),
         ],
@@ -478,7 +483,7 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF6366F1),
+          backgroundColor: const Color(0xFF1769AA),
           foregroundColor: Colors.white,
           elevation: 2,
           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -494,14 +499,14 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: const Text(
           'Reimbursement',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: Color(0xFF142A44),
             letterSpacing: 0.3,
           ),
         ),
@@ -511,13 +516,13 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
         leading: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
-              color: Colors.black87,
+              color: Color(0xFF1769AA),
               size: 18,
             ),
             onPressed: () => Navigator.of(context).pop(),
@@ -527,11 +532,15 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
           Container(
             margin: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(12),
             ),
             child: IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.black87, size: 18),
+              icon: const Icon(
+                Icons.refresh,
+                color: Color(0xFF1769AA),
+                size: 18,
+              ),
               onPressed: _loadReimbursements,
             ),
           ),
@@ -540,66 +549,132 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
       body: _isLoading
           ? const Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF3B82F6)),
+                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1769AA)),
               ),
             )
           : RefreshIndicator(
               onRefresh: _loadReimbursements,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ── Tombol Finance Panel (hanya untuk Head Finance) ──
-                    _buildFinancePanelButton(),
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+                itemCount: _filteredReimbursements.length + 2,
+                itemBuilder: (context, index) {
+                  if (index > 0) {
+                    if (index == _filteredReimbursements.length + 1) {
+                      return const SizedBox(height: 100);
+                    }
+                    return Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 760),
+                        child: _buildReimbursementCard(
+                          _filteredReimbursements[index - 1],
+                        ),
+                      ),
+                    );
+                  }
+                  return Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 760),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // ── Tombol Finance Panel (hanya untuk Head Finance) ──
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Row(
+                              children: [
+                                Icon(
+                                  Icons.receipt_long_rounded,
+                                  color: Colors.white,
+                                  size: 30,
+                                ),
+                                SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Klaim pengeluaran kerja',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Ajukan klaim dan pantau prosesnya di sini.',
+                                        style: TextStyle(
+                                          color: Color(0xFFE2F2FF),
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          _buildFinancePanelButton(),
 
-                    // ── Filter Section ───────────────────────────────────
-                    _buildFilterSection(),
-                    const SizedBox(height: 24),
+                          // ── Filter Section ───────────────────────────────────
+                          _buildFilterSection(),
+                          const SizedBox(height: 24),
 
-                    // ── Section Header ───────────────────────────────────
-                    Row(
-                      children: [
-                        Container(
-                          width: 4,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF3B82F6),
-                            borderRadius: BorderRadius.circular(2),
+                          // ── Section Header ───────────────────────────────────
+                          Row(
+                            children: [
+                              Container(
+                                width: 4,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF1769AA),
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Expanded(
+                                child: Text(
+                                  'Riwayat Reimbursement',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 18,
+                                    color: Color(0xFF142A44),
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '${_filteredReimbursements.length} data',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: Color(0xFF6B7280),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Text(
-                          'Riwayat Reimbursement',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 18,
-                            color: Color(0xFF1F2937),
-                            letterSpacing: -0.3,
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          '${_filteredReimbursements.length} data',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF6B7280),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                          const SizedBox(height: 16),
+
+                          // ── Content ──────────────────────────────────────────
+                          if (_filteredReimbursements.isEmpty)
+                            _buildEmptyState(),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 16),
-
-                    // ── Content ──────────────────────────────────────────
-                    if (_filteredReimbursements.isEmpty)
-                      _buildEmptyState()
-                    else
-                      ..._filteredReimbursements.map(_buildReimbursementCard),
-
-                    const SizedBox(height: 100),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
       floatingActionButton: Container(
@@ -607,7 +682,7 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF3B82F6).withOpacity(0.3),
+              color: const Color(0xFF1769AA).withOpacity(0.3),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -620,7 +695,7 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
             style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
           ),
           icon: const Icon(Icons.add_rounded, size: 22),
-          backgroundColor: const Color(0xFF3B82F6),
+          backgroundColor: const Color(0xFF1769AA),
           foregroundColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -638,7 +713,7 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -664,13 +739,13 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withOpacity(0.1),
+                      color: const Color(0xFF1769AA).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
                       Icons.date_range_rounded,
                       size: 20,
-                      color: Color(0xFF3B82F6),
+                      color: Color(0xFF1769AA),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -680,7 +755,7 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1F2937),
+                        color: Color(0xFF142A44),
                       ),
                     ),
                   ),
@@ -951,7 +1026,7 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
                             style: TextStyle(fontWeight: FontWeight.w600),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF3B82F6),
+                            backgroundColor: const Color(0xFF1769AA),
                             foregroundColor: Colors.white,
                             disabledBackgroundColor: const Color(0xFFE5E7EB),
                             disabledForegroundColor: const Color(0xFF9CA3AF),
@@ -977,10 +1052,14 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
   Widget _buildReimbursementCard(ReimbursementData item) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFD8E9FA)),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         onTap: () => _showDetail(item),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -995,13 +1074,14 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
                       item.title,
                       style: const TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF1E293B),
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF142A44),
                       ),
                       overflow: TextOverflow.ellipsis,
                       maxLines: 2,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -1014,6 +1094,8 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
                     child: Text(
                       // Pakai statusLabel agar tampil "Menunggu HRD" / "Menunggu Finance"
                       item.statusLabel,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1023,7 +1105,7 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   const Icon(
@@ -1032,14 +1114,18 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
                     color: Color(0xFF94A3B8),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    item.category,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF64748B),
+                  Expanded(
+                    child: Text(
+                      item.category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF64748B),
+                      ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   const Icon(
                     Icons.calendar_today_outlined,
                     size: 16,
@@ -1055,21 +1141,23 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
+              const Divider(height: 1, color: Color(0xFFD8E9FA)),
+              const SizedBox(height: 14),
               Row(
                 children: [
                   const Icon(
-                    Icons.attach_money_outlined,
-                    size: 16,
-                    color: Color(0xFF94A3B8),
+                    Icons.account_balance_wallet_outlined,
+                    size: 18,
+                    color: Color(0xFF1769AA),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     item.formattedAmount,
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF1E293B),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF142A44),
                     ),
                   ),
                 ],
@@ -1180,29 +1268,34 @@ class _HalamanReimbursementState extends State<HalamanReimbursement> {
   }
 
   Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(40),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
-            Icon(Icons.receipt_long_outlined, size: 80, color: Colors.grey),
-            SizedBox(height: 16),
-            Text(
-              'Belum Ada Data Reimbursement',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey,
-              ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
+      ),
+      child: const Column(
+        children: [
+          Icon(Icons.receipt_long_outlined, size: 64, color: Color(0xFF1769AA)),
+          SizedBox(height: 16),
+          Text(
+            'Belum Ada Data Reimbursement',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF142A44),
             ),
-            SizedBox(height: 8),
-            Text(
-              'Mulai dengan membuat reimbursement baru',
-              style: TextStyle(fontSize: 14, color: Colors.grey),
-            ),
-          ],
-        ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Mulai dengan membuat reimbursement baru',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, color: Color(0xFF64748B)),
+          ),
+        ],
       ),
     );
   }

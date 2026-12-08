@@ -23,6 +23,7 @@ import 'package:absensikaryawan/Services/face_recognition_service.dart';
 import 'package:absensikaryawan/Services/time_off_service.dart';
 import 'package:absensikaryawan/Services/token_service.dart';
 import 'package:absensikaryawan/designnya/tanggal.dart';
+import 'package:absensikaryawan/designnya/mobile_home_header.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,6 +35,7 @@ import '../../Screen User/fitur/notifikasi.dart';
 import '../../Screen User/fitur/org_approval_screen.dart';
 import '../../Screen User/fitur/profile fitur/infoprofile.dart';
 import '../../Services/notification_service.dart';
+
 // import '../notifikasi_broadcast_screen.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -567,8 +569,7 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
 
   Color _getSliderColor() {
     if (_hasCheckedOut) return Colors.grey;
-    if (_hasCheckedIn) return const Color(0xFFFC8980);
-    return Colors.blue;
+    return const Color(0xFF1769AA);
   }
 
   String _getSliderText() {
@@ -605,14 +606,17 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
     const double baseW = 375, baseH = 812;
     final double scale = isWeb
         ? 1.0
-        : ((size.width / baseW) + (size.height / baseH)) / 2;
+        : (((size.width / baseW) + (size.height / baseH)) / 2).clamp(
+            0.85,
+            1.12,
+          );
     final double hPad = isWeb ? 32 : size.width * 0.04;
     final double vPad = isWeb ? 24 : size.height * 0.02;
     final double bottomSafe = MediaQuery.of(context).padding.bottom;
-    final double slidePad = bottomSafe > 0 ? bottomSafe + 16 : 40;
+    final double slidePad = isWeb ? 16 : (bottomSafe > 0 ? 16 : 24);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: const Color(0xFFF5F9FF),
       body: SafeArea(
         child: isWeb
             ? _buildWebLayout(scale, hPad, vPad)
@@ -640,9 +644,11 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildProfileSection(scale),
-                  SizedBox(height: 20 * scale),
-                  _buildAttendanceStatusInfo(scale),
+                  MobileHomeHeader(
+                    role: 'HRD',
+                    profile: _buildProfileSection(scale),
+                    attendanceStatus: _buildAttendanceStatusInfo(scale),
+                  ),
                   SizedBox(height: 20 * scale),
                   const TanggalanHorizontal(),
                   SizedBox(height: 20 * scale),
@@ -650,8 +656,12 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
                     key: ValueKey('summary_mobile_$_summaryRefreshTick'),
                   ),
                   SizedBox(height: 20 * scale),
+                  _buildMobileSectionLabel('Akses cepat', 'Layanan'),
+                  const SizedBox(height: 12),
                   _buildServiceIconsSection(scale),
                   SizedBox(height: 20 * scale),
+                  _buildMobileSectionLabel('Informasi hari ini', 'Aktivitas'),
+                  const SizedBox(height: 12),
                   _buildActivitiesSection(scale),
                   SizedBox(height: 20 * scale),
                   _buildTasksSection(scale),
@@ -667,6 +677,30 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
       ],
     );
   }
+
+  Widget _buildMobileSectionLabel(String eyebrow, String title) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        eyebrow.toUpperCase(),
+        style: const TextStyle(
+          color: Color(0xFF1769AA),
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.3,
+        ),
+      ),
+      const SizedBox(height: 3),
+      Text(
+        title,
+        style: const TextStyle(
+          color: Color(0xFF142A44),
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    ],
+  );
 
   // ── Layout: Web ────────────────────────────────────────────────────────────
 
@@ -757,7 +791,11 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(hPad, 16, hPad, bottomPad),
+      padding: EdgeInsets.fromLTRB(hPad, 12, hPad, bottomPad),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Color(0xFFD8E9FA))),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -795,7 +833,7 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
               fontWeight: FontWeight.bold,
               fontSize: 16 * scale,
             ),
-            height: screenHeight * 0.07,
+            height: (screenHeight * 0.07).clamp(48.0, 60.0),
             borderRadius: 12,
           ),
         ],
@@ -1215,7 +1253,7 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
     ServiceIconData(
       icon: Icons.calendar_today,
       label: 'Kalender',
-      color: const Color(0xFF007AFF),
+      color: const Color(0xFF1769AA),
       onTap: () async {
         await Navigator.push(
           context,
@@ -1227,7 +1265,7 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
     ServiceIconData(
       icon: Icons.schedule,
       label: 'Izin',
-      color: const Color(0xFF5856D6),
+      color: const Color(0xFF0E4C82),
       onTap: () async {
         await Navigator.push(
           context,
@@ -1342,43 +1380,46 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(isWeb ? 18 : 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      padding: EdgeInsets.all(isWeb ? 18 : 0),
+      decoration: isWeb
+          ? BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFD8E9FA)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            )
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 4,
-                height: 18,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF007AFF),
-                  borderRadius: BorderRadius.circular(10),
+          if (isWeb)
+            Row(
+              children: [
+                Container(
+                  width: 4,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1769AA),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'Layanan',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1F2937),
+                const SizedBox(width: 8),
+                const Text(
+                  'Layanan',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF142A44),
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           SizedBox(height: isWeb ? 16 : 14),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -1388,9 +1429,10 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
                         ? 6
                         : w >= 900
                         ? 5
-                        : 4)
-                  : 3; // mobile selalu 3 kolom (landscape bisa lebih)
-              const double ratio = 1.15;
+                        : w >= 600
+                        ? 4
+                        : 3)
+                  : (w < 320 ? 2 : 3);
 
               return GridView.builder(
                 shrinkWrap: true,
@@ -1400,7 +1442,7 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
                   crossAxisCount: cols,
                   crossAxisSpacing: isWeb ? 10 : 8,
                   mainAxisSpacing: isWeb ? 10 : 8,
-                  childAspectRatio: ratio,
+                  mainAxisExtent: isWeb ? 98 : 104,
                 ),
                 itemBuilder: (_, i) =>
                     _buildServiceGridItem(services[i], isWeb: isWeb),
@@ -1432,9 +1474,9 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
             vertical: isWeb ? 10 : 8,
           ),
           decoration: BoxDecoration(
-            color: const Color(0xFFF9FAFB),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
+            color: isWeb ? const Color(0xFFF9FAFB) : Colors.white,
+            borderRadius: BorderRadius.circular(isWeb ? 14 : 18),
+            border: Border.all(color: const Color(0xFFD8E9FA)),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1503,7 +1545,7 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
                     fontSize: fontSize,
                     height: 1.15,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF374151),
+                    color: const Color(0xFF142A44),
                   ),
                   textAlign: TextAlign.center,
                   maxLines: 2,
@@ -1591,19 +1633,19 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
     return Container(
       padding: EdgeInsets.all(12 * scale),
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(10 * scale),
-        border: Border.all(color: Colors.grey.shade200),
+        color: const Color(0xFFF5F9FF),
+        borderRadius: BorderRadius.circular(14 * scale),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Row(
         children: [
           Container(
             padding: EdgeInsets.all(8 * scale),
             decoration: BoxDecoration(
-              color: Colors.blue.shade50,
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(8 * scale),
             ),
-            child: Icon(icon, color: Colors.blue, size: 20 * scale),
+            child: Icon(icon, color: const Color(0xFF1769AA), size: 20 * scale),
           ),
           SizedBox(width: 12 * scale),
           Expanded(
@@ -1614,7 +1656,8 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
                   title,
                   style: TextStyle(
                     fontSize: 14 * scale,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF142A44),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1633,27 +1676,34 @@ class _HomeScreenHRDState extends State<HomeScreenHRD> {
             ),
           ),
           SizedBox(width: 8 * scale),
-          Flexible(
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: 8 * scale,
-                vertical: 4 * scale,
-              ),
-              decoration: BoxDecoration(
-                color: sc.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                status,
-                style: TextStyle(
-                  fontSize: 10 * scale,
-                  color: sc,
-                  fontWeight: FontWeight.w600,
+          Container(
+            constraints: BoxConstraints(maxWidth: 130 * scale),
+            padding: EdgeInsets.symmetric(
+              horizontal: 8 * scale,
+              vertical: 4 * scale,
+            ),
+            decoration: BoxDecoration(
+              color: sc.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.circle, size: 6 * scale, color: sc),
+                SizedBox(width: 5 * scale),
+                Flexible(
+                  child: Text(
+                    status,
+                    style: TextStyle(
+                      fontSize: 10 * scale,
+                      color: sc,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-              ),
+              ],
             ),
           ),
         ],

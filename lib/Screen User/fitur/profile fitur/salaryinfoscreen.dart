@@ -63,7 +63,7 @@ class SalaryScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
+                  colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),

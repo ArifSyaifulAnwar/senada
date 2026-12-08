@@ -139,7 +139,7 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen>
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: const Color(0xFF007AFF), width: 2),
+        borderSide: BorderSide(color: const Color(0xFF1769AA), width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -202,7 +202,7 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen>
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
-              primary: Color(0xFF007AFF),
+              primary: Color(0xFF1769AA),
               onPrimary: Colors.white,
               surface: Colors.white,
               onSurface: Colors.black,
@@ -304,7 +304,7 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen>
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
+            colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
           ),
           borderRadius: BorderRadius.circular(16),
         ),
@@ -626,8 +626,8 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen>
                           ? null
                           : LinearGradient(
                               colors: [
-                                const Color(0xFF007AFF),
-                                const Color(0xFF5856D6),
+                                const Color(0xFF1769AA),
+                                const Color(0xFF0E4C82),
                               ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
@@ -638,7 +638,7 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen>
                           : [
                               BoxShadow(
                                 color: const Color(
-                                  0xFF007AFF,
+                                  0xFF1769AA,
                                 ).withOpacity(0.3),
                                 blurRadius: 12,
                                 offset: Offset(0, 6),

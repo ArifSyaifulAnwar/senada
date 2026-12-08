@@ -96,11 +96,15 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
         }
         final activity = widget.activity;
         if (activity != null) {
-          _selectedCategory = categories.cast<DailyActivityCategory?>().firstWhere(
+          _selectedCategory = categories
+              .cast<DailyActivityCategory?>()
+              .firstWhere(
                 (category) => category?.id == activity.categoryId,
                 orElse: () => categories.isNotEmpty ? categories.first : null,
               );
-          _selectedOfficeLocation = locations.cast<OfficeLocation?>().firstWhere(
+          _selectedOfficeLocation = locations
+              .cast<OfficeLocation?>()
+              .firstWhere(
                 (location) => location?.id == activity.officeLocationId,
                 orElse: () => null,
               );
@@ -124,7 +128,7 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
       lastDate: DateTime.now(),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.light(primary: Color(0xFF007AFF)),
+          colorScheme: const ColorScheme.light(primary: Color(0xFF1769AA)),
         ),
         child: child!,
       ),
@@ -138,7 +142,7 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
       initialTime: _startTime ?? TimeOfDay.now(),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.light(primary: Color(0xFF007AFF)),
+          colorScheme: const ColorScheme.light(primary: Color(0xFF1769AA)),
         ),
         child: child!,
       ),
@@ -157,7 +161,7 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
       initialTime: _endTime ?? (_startTime ?? TimeOfDay.now()),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.light(primary: Color(0xFF007AFF)),
+          colorScheme: const ColorScheme.light(primary: Color(0xFF1769AA)),
         ),
         child: child!,
       ),
@@ -172,10 +176,8 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
 
   int _toMinutes(TimeOfDay t) => t.hour * 60 + t.minute;
 
-  int get _totalAttachmentBytes => _attachments.fold(
-    0,
-    (total, attachment) => total + attachment.sizeBytes,
-  );
+  int get _totalAttachmentBytes =>
+      _attachments.fold(0, (total, attachment) => total + attachment.sizeBytes);
 
   bool _canAddAttachment(String fileName, int byteLength) {
     if (byteLength <= 0) {
@@ -392,7 +394,9 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
         Navigator.pop(context, true);
       } else {
         _showSnack(
-          _isEditing ? 'Gagal memperbarui aktivitas. Coba lagi.' : 'Gagal menyimpan aktivitas. Coba lagi.',
+          _isEditing
+              ? 'Gagal memperbarui aktivitas. Coba lagi.'
+              : 'Gagal menyimpan aktivitas. Coba lagi.',
           Colors.red,
         );
       }
@@ -410,14 +414,14 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
     final isWeb = _isWideScreen(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Text(
           _isEditing ? 'Edit Aktivitas Harian' : 'Tambah Aktivitas Harian',
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        foregroundColor: const Color(0xFF142A44),
         elevation: 0,
         centerTitle: true,
         surfaceTintColor: Colors.white,
@@ -528,23 +532,24 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
                 maxLines: 5,
                 style: const TextStyle(fontSize: 13.5),
                 decoration: InputDecoration(
-                  hintText: 'Contoh: Menyelesaikan rekap data absensi dan mengirimkannya ke atasan.',
+                  hintText:
+                      'Contoh: Menyelesaikan rekap data absensi dan mengirimkannya ke atasan.',
                   hintStyle: TextStyle(fontSize: 13, color: Colors.grey[400]),
                   filled: true,
-                  fillColor: const Color(0xFFF9FAFB),
+                  fillColor: const Color(0xFFF5F9FF),
                   contentPadding: const EdgeInsets.all(14),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(color: Colors.grey.shade200),
+                    borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(color: Colors.grey.shade200),
+                    borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: const BorderSide(
-                      color: Color(0xFF007AFF),
+                      color: Color(0xFF1769AA),
                       width: 1.5,
                     ),
                   ),
@@ -613,16 +618,17 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(13),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFF),
+                    color: const Color(0xFFEAF4FF),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFF007AFF).withOpacity(0.13),
-                    ),
+                    border: Border.all(color: const Color(0xFFD8E9FA)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.info_outline_rounded,
-                          color: Color(0xFF5B8DEF), size: 17),
+                      const Icon(
+                        Icons.info_outline_rounded,
+                        color: Color(0xFF1769AA),
+                        size: 17,
+                      ),
                       const SizedBox(width: 9),
                       Expanded(
                         child: Text(
@@ -657,13 +663,13 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(
-          colors: [Color(0xFF1769E0), Color(0xFF5B8DEF)],
+          colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1769E0).withOpacity(0.22),
+            color: const Color(0xFF1769AA).withOpacity(0.22),
             blurRadius: 16,
             offset: const Offset(0, 7),
           ),
@@ -680,33 +686,42 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
                   color: Colors.white.withOpacity(0.18),
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(Icons.edit_note_rounded,
-                    size: 23, color: Colors.white),
+                child: const Icon(
+                  Icons.edit_note_rounded,
+                  size: 23,
+                  color: Colors.white,
+                ),
               ),
               const Spacer(),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.16),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(dateText,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                    )),
+                child: Text(
+                  dateText,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 15),
-          const Text('Catat progres kerja Anda',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-              )),
+          const Text(
+            'Catat progres kerja Anda',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 5),
           Text(
             'Lengkapi detail aktivitas dan bukti pendukung agar mudah ditinjau.',
@@ -740,30 +755,38 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
           height: 20,
           alignment: Alignment.center,
           decoration: const BoxDecoration(
-              color: Colors.white, shape: BoxShape.circle),
-          child: Text(number,
-              style: const TextStyle(
-                  color: Color(0xFF1769E0),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800)),
+            color: Colors.white,
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            number,
+            style: const TextStyle(
+              color: Color(0xFF1769E0),
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ),
         const SizedBox(width: 5),
-        Text(label,
-            style: TextStyle(
-                color: Colors.white.withOpacity(0.93),
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600)),
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white.withOpacity(0.93),
+            fontSize: 10.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ],
     );
   }
 
   Widget _heroConnector() => Expanded(
-        child: Container(
-          height: 1,
-          margin: const EdgeInsets.symmetric(horizontal: 8),
-          color: Colors.white.withOpacity(0.35),
-        ),
-      );
+    child: Container(
+      height: 1,
+      margin: const EdgeInsets.symmetric(horizontal: 8),
+      color: Colors.white.withOpacity(0.35),
+    ),
+  );
 
   // ── Reusable pieces ────────────────────────────────────────────────────
 
@@ -779,50 +802,59 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: const Color(0xFF1769AA).withOpacity(0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                color: const Color(0xFF007AFF).withOpacity(0.10),
-                borderRadius: BorderRadius.circular(9),
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAF4FF),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(icon, size: 16, color: const Color(0xFF1769AA)),
               ),
-              child: Icon(icon, size: 16, color: const Color(0xFF007AFF)),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
                       style: const TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1F2937),
-                      )),
-                  if (subtitle != null)
-                    Text(subtitle,
+                        color: Color(0xFF142A44),
+                      ),
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 10.5, color: Colors.grey[500])),
-                ],
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: Colors.grey[500],
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            if (trailing != null) trailing,
-          ]),
+              if (trailing != null) trailing,
+            ],
+          ),
           const SizedBox(height: 14),
           child,
         ],
@@ -848,16 +880,16 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
-          color: const Color(0xFFF9FAFB),
+          color: const Color(0xFFF5F9FF),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
         ),
         child: Row(
           children: [
             const Icon(
               Icons.calendar_today_rounded,
               size: 16,
-              color: Color(0xFF007AFF),
+              color: Color(0xFF1769AA),
             ),
             const SizedBox(width: 10),
             Text(
@@ -882,16 +914,16 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
         decoration: BoxDecoration(
-          color: const Color(0xFFF9FAFB),
+          color: const Color(0xFFF5F9FF),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
         ),
         child: Row(
           children: [
             Icon(
               isStart ? Icons.login_rounded : Icons.logout_rounded,
               size: 15,
-              color: const Color(0xFF007AFF),
+              color: const Color(0xFF1769AA),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -956,10 +988,10 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
             decoration: BoxDecoration(
-              color: sel ? const Color(0xFF007AFF) : const Color(0xFFF9FAFB),
+              color: sel ? const Color(0xFF1769AA) : const Color(0xFFF5F9FF),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: sel ? const Color(0xFF007AFF) : Colors.grey.shade200,
+                color: sel ? const Color(0xFF1769AA) : const Color(0xFFD8E9FA),
               ),
             ),
             child: Row(
@@ -991,9 +1023,9 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: const Color(0xFFF5F9FF),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<OfficeLocation>(
@@ -1013,7 +1045,7 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
                       const Icon(
                         Icons.location_on_outlined,
                         size: 16,
-                        color: Color(0xFF007AFF),
+                        color: Color(0xFF1769AA),
                       ),
                       const SizedBox(width: 8),
                       Flexible(
@@ -1044,22 +1076,22 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
         prefixIcon: const Icon(
           Icons.edit_location_alt_outlined,
           size: 18,
-          color: Color(0xFF007AFF),
+          color: Color(0xFF1769AA),
         ),
         filled: true,
-        fillColor: const Color(0xFFF9FAFB),
+        fillColor: const Color(0xFFF5F9FF),
         contentPadding: const EdgeInsets.symmetric(vertical: 13),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: Colors.grey.shade200),
+          borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: Colors.grey.shade200),
+          borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFF007AFF), width: 1.5),
+          borderSide: const BorderSide(color: Color(0xFF1769AA), width: 1.5),
         ),
       ),
     );
@@ -1076,23 +1108,29 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 13),
         decoration: BoxDecoration(
-          color: (onTap == null ? Colors.grey : const Color(0xFF007AFF)).withOpacity(0.07),
+          color: (onTap == null ? Colors.grey : const Color(0xFF1769AA))
+              .withOpacity(0.07),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: (onTap == null ? Colors.grey : const Color(0xFF007AFF)).withOpacity(0.18),
+            color: (onTap == null ? Colors.grey : const Color(0xFF1769AA))
+                .withOpacity(0.18),
           ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: onTap == null ? Colors.grey : const Color(0xFF007AFF), size: 20),
+            Icon(
+              icon,
+              color: onTap == null ? Colors.grey : const Color(0xFF1769AA),
+              size: 20,
+            ),
             const SizedBox(height: 5),
             Text(
               label,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: onTap == null ? Colors.grey : const Color(0xFF007AFF),
+                color: onTap == null ? Colors.grey : const Color(0xFF1769AA),
               ),
             ),
           ],
@@ -1107,9 +1145,9 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: const Color(0xFFF5F9FF),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Row(
         children: [
@@ -1168,7 +1206,7 @@ class _AddDailyActivityScreenState extends State<AddDailyActivityScreen> {
     return ElevatedButton.icon(
       onPressed: _isSubmitting ? null : _submit,
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF1769E0),
+        backgroundColor: const Color(0xFF1769AA),
         foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 18),

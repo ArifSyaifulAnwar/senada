@@ -717,8 +717,10 @@ class FaceRecognitionService {
         return false;
       }
 
-      if (base64Image.length > 5000000) {
-        // More than ~3.75MB
+      // Foto resolusi tinggi bisa lebih besar dari 3,75 MB dan bukan berarti
+      // buram. Sisakan ruang di bawah batas request API 25 MB (base64 + JSON).
+      if (base64Image.length > 15000000) {
+        // Sekitar 11 MB gambar asli; jangan kirim payload terlalu besar.
         return false;
       }
 

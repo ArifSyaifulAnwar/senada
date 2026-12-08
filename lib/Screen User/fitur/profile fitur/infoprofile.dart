@@ -64,6 +64,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
   String manager = '';
   List<FileUserResponse> _userFiles = [];
   bool _isLoadingFiles = false;
+  String? _userFilesError;
   bool _hasHRDFileAccess = false;
   bool _isCheckingHRDAccess = true;
   bool _isLoadingHRDFiles = false;
@@ -76,6 +77,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
   List<EmployeeApiData> _hrdEmployeesForPicker = [];
   bool _isLoadingHRDEmployeePicker = false;
   int _selectedTabIndex = 0;
+  late final ScrollController _tabScrollController;
   // final List<String> _tabs = ["Personal", "Profesional", "Dokumen"];
   List<String> get _tabs {
     if (_isCheckingHRDAccess) {
@@ -98,6 +100,9 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
   void initState() {
     super.initState();
     _selectedTabIndex = widget.initialTabIndex;
+    _tabScrollController = ScrollController(
+      initialScrollOffset: _selectedTabIndex >= 2 ? 150 : 0,
+    );
     _initProfile();
     _checkHRDFileAccess();
     _controller = AnimationController(
@@ -193,9 +198,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
       // Sengaja TIDAK filter status: file bisa saja milik karyawan yang
       // sedang Cuti/Non-Aktif — kalau difilter 'Aktif', resolve email untuk
       // edit/hapus file mereka akan gagal ("Email pemilik tidak ditemukan").
-      final res = await HrdEmployeeService.getEmployeeList(
-        pageSize: 1000,
-      );
+      final res = await HrdEmployeeService.getEmployeeList(pageSize: 1000);
       if (res.success && res.data != null) {
         _safeSetState(() => _hrdEmployeesForPicker = res.data!.data);
       }
@@ -372,7 +375,8 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
     final uploadCats = _categories.where((c) => c.name != 'Semua').toList();
     final matches = uploadCats.where((c) => c.name == f.fileCategory);
     final matchedCat = matches.isEmpty ? null : matches.first;
-    FileCategory? selCat = matchedCat ?? FileCategory(id: 0, name: f.fileCategory);
+    FileCategory? selCat =
+        matchedCat ?? FileCategory(id: 0, name: f.fileCategory);
     final editCatOptions = matchedCat != null
         ? uploadCats
         : [selCat, ...uploadCats];
@@ -392,7 +396,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
           ),
           title: Row(
             children: [
-              const Icon(Icons.edit, color: Color(0xFF007AFF)),
+              const Icon(Icons.edit, color: Color(0xFF1769AA)),
               const SizedBox(width: 8),
               const Expanded(child: Text('Edit Dokumen')),
               IconButton(
@@ -412,7 +416,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                   '${f.employeeName} • ${f.jobPosition}',
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF007AFF),
+                    color: Color(0xFF1769AA),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -504,7 +508,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                   ? null
                   : () => Navigator.pop(context, true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF007AFF),
+                backgroundColor: const Color(0xFF1769AA),
                 foregroundColor: Colors.white,
               ),
               child: const Text('Simpan'),
@@ -975,12 +979,19 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
 
   Future<void> _loadUserFiles() async {
     if (!mounted) return;
-    _safeSetState(() => _isLoadingFiles = true);
+    _safeSetState(() {
+      _isLoadingFiles = true;
+      _userFilesError = null;
+    });
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('UserID');
     final mail = prefs.getString('Email');
     if (userId == null || mail == null) {
-      _safeSetState(() => _isLoadingFiles = false);
+      _safeSetState(() {
+        _isLoadingFiles = false;
+        _userFilesError =
+            'Sesi pengguna tidak ditemukan. Silakan masuk kembali.';
+      });
       return;
     }
     try {
@@ -997,10 +1008,15 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
               .toList();
         });
       } else {
-        _safeSetState(() => _userFiles = []);
+        _safeSetState(
+          () => _userFilesError =
+              'Dokumen belum dapat dimuat (${response.statusCode}).',
+        );
       }
     } catch (_) {
-      _safeSetState(() => _userFiles = []);
+      _safeSetState(
+        () => _userFilesError = 'Koneksi bermasalah. Coba muat ulang dokumen.',
+      );
     }
     _safeSetState(() => _isLoadingFiles = false);
   }
@@ -1262,7 +1278,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: const BoxDecoration(
-                  color: Color(0xFF007AFF),
+                  color: Color(0xFF1769AA),
                   borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
                 ),
                 child: Row(
@@ -1334,7 +1350,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                             icon: const Icon(Icons.download),
                             label: const Text('Download'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF007AFF),
+                              backgroundColor: const Color(0xFF1769AA),
                               foregroundColor: Colors.white,
                             ),
                           ),
@@ -1573,7 +1589,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
           ),
           title: Row(
             children: [
-              const Icon(Icons.cloud_upload, color: Color(0xFF007AFF)),
+              const Icon(Icons.cloud_upload, color: Color(0xFF1769AA)),
               const SizedBox(width: 8),
               const Expanded(child: Text('Upload Dokumen')),
               IconButton(
@@ -1668,7 +1684,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFF007AFF)),
+                      borderSide: const BorderSide(color: Color(0xFF1769AA)),
                     ),
                   ),
                   maxLines: 3,
@@ -1698,7 +1714,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                       );
                     },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF007AFF),
+                backgroundColor: const Color(0xFF1769AA),
                 foregroundColor: Colors.white,
               ),
               child: const Text('Upload'),
@@ -1712,6 +1728,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
   @override
   void dispose() {
     _controller.dispose();
+    _tabScrollController.dispose();
     super.dispose();
   }
 
@@ -1722,7 +1739,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: const Color(0xFFFAFAFA),
+        backgroundColor: const Color(0xFFF5F9FF),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1741,7 +1758,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                   ],
                 ),
                 child: const CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF007AFF)),
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1769AA)),
                   strokeWidth: 3,
                 ),
               ),
@@ -1757,14 +1774,14 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: const Text(
           'Profil Saya',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: Color(0xFF142A44),
           ),
         ),
         centerTitle: true,
@@ -1773,13 +1790,13 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
         leading: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
-              color: Colors.black87,
+              color: Color(0xFF1769AA),
               size: 18,
             ),
             onPressed: () => Navigator.of(context).pop(),
@@ -1802,17 +1819,21 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                 ],
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                 child: Container(
                   padding: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(25),
+                    color: const Color(0xFFEAF4FF),
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                  child: Row(
-                    children: List.generate(
-                      _tabs.length,
-                      (i) => _buildTabButton(_tabs[i], i),
+                  child: SingleChildScrollView(
+                    controller: _tabScrollController,
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: List.generate(
+                        _tabs.length,
+                        (i) => _buildTabButton(_tabs[i], i),
+                      ),
                     ),
                   ),
                 ),
@@ -1829,23 +1850,32 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
 
   Widget _buildTabButton(String title, int index) {
     final isSel = _selectedTabIndex == index;
-    return Expanded(
+    return Padding(
+      padding: const EdgeInsets.only(right: 4),
       child: GestureDetector(
         onTap: () {
           if (index == 2 && _selectedTabIndex != 2) _loadUserFiles();
           if (index == 3 && _selectedTabIndex != 3) _reloadHRDAllFiles();
           _safeSetState(() => _selectedTabIndex = index);
+          _tabScrollController.animateTo(
+            (index * 115.0).clamp(
+              0,
+              _tabScrollController.position.maxScrollExtent,
+            ),
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOut,
+          );
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 16),
           decoration: BoxDecoration(
-            color: isSel ? const Color(0xFF007AFF) : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
+            color: isSel ? const Color(0xFF1769AA) : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
             boxShadow: isSel
                 ? [
                     BoxShadow(
-                      color: const Color(0xFF007AFF).withOpacity(0.3),
+                      color: const Color(0xFF1769AA).withOpacity(0.2),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -1855,10 +1885,12 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
           child: Text(
             title,
             textAlign: TextAlign.center,
+            maxLines: 1,
+            softWrap: false,
             style: TextStyle(
               color: isSel ? Colors.white : Colors.grey[600],
               fontWeight: isSel ? FontWeight.w600 : FontWeight.w500,
-              fontSize: 14,
+              fontSize: 13,
             ),
           ),
         ),
@@ -1922,7 +1954,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                             selected: sel,
                             onSelected: (_) =>
                                 setState(() => _hrdSelectedCategory = c),
-                            selectedColor: const Color(0xFF007AFF),
+                            selectedColor: const Color(0xFF1769AA),
                             labelStyle: TextStyle(
                               color: sel ? Colors.white : Colors.black87,
                               fontSize: 12,
@@ -1940,7 +1972,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                       icon: const Icon(Icons.upload_file, size: 18),
                       label: const Text('Upload Dokumen untuk Karyawan'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF007AFF),
+                        backgroundColor: const Color(0xFF1769AA),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -1974,93 +2006,93 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                             border: Border.all(color: Colors.grey.shade200),
                           ),
                           child: Material(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          clipBehavior: Clip.antiAlias,
-                          child: ListTile(
-                            onTap: () => _openHRDFile(f),
-                            leading: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: _getFileColor(
-                                  f.fileType,
-                                ).withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(10),
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            clipBehavior: Clip.antiAlias,
+                            child: ListTile(
+                              onTap: () => _openHRDFile(f),
+                              leading: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: _getFileColor(
+                                    f.fileType,
+                                  ).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  _getFileIcon(f.fileType),
+                                  color: _getFileColor(f.fileType),
+                                ),
                               ),
-                              child: Icon(
-                                _getFileIcon(f.fileType),
-                                color: _getFileColor(f.fileType),
+                              title: Text(
+                                f.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${f.employeeName} • ${f.jobPosition}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF1769AA),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${f.fileCategory} • ${DateFormat('dd/MM/yyyy').format(f.uploadedAt)}',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.grey[500],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              trailing: PopupMenuButton<String>(
+                                icon: const Icon(Icons.more_vert, size: 20),
+                                onSelected: (value) {
+                                  if (value == 'download') {
+                                    _downloadHRDFile(f);
+                                  }
+                                  if (value == 'edit') _startEditHRDFile(f);
+                                  if (value == 'delete') {
+                                    _confirmDeleteHRDFile(f);
+                                  }
+                                },
+                                itemBuilder: (context) => const [
+                                  PopupMenuItem(
+                                    value: 'download',
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.download,
+                                          size: 16,
+                                          color: Colors.grey,
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text('Unduh'),
+                                      ],
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'edit',
+                                    child: Text('Edit'),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'delete',
+                                    child: Text('Hapus'),
+                                  ),
+                                ],
                               ),
                             ),
-                            title: Text(
-                              f.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
-                            ),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${f.employeeName} • ${f.jobPosition}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFF007AFF),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                Text(
-                                  '${f.fileCategory} • ${DateFormat('dd/MM/yyyy').format(f.uploadedAt)}',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.grey[500],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            trailing: PopupMenuButton<String>(
-                              icon: const Icon(Icons.more_vert, size: 20),
-                              onSelected: (value) {
-                                if (value == 'download') {
-                                  _downloadHRDFile(f);
-                                }
-                                if (value == 'edit') _startEditHRDFile(f);
-                                if (value == 'delete') {
-                                  _confirmDeleteHRDFile(f);
-                                }
-                              },
-                              itemBuilder: (context) => const [
-                                PopupMenuItem(
-                                  value: 'download',
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.download,
-                                        size: 16,
-                                        color: Colors.grey,
-                                      ),
-                                      SizedBox(width: 8),
-                                      Text('Unduh'),
-                                    ],
-                                  ),
-                                ),
-                                PopupMenuItem(
-                                  value: 'edit',
-                                  child: Text('Edit'),
-                                ),
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text('Hapus'),
-                                ),
-                              ],
-                            ),
-                          ),
                           ),
                         );
                       },
@@ -2111,7 +2143,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
         icon: const Icon(Icons.edit),
         label: const Text('Edit Profil'),
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF007AFF),
+          backgroundColor: const Color(0xFF1769AA),
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(
@@ -2137,7 +2169,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
         'Alamat Email',
         _profileDisplay!.email,
         icon: Icons.email_outlined,
-        valueColor: const Color(0xFF007AFF),
+        valueColor: const Color(0xFF1769AA),
       ),
       _ItemData(
         'Nomor Telepon',
@@ -2441,6 +2473,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
   // ── Mobile documents (layout asli) ────────────────────────────
   Widget _buildDocumentsTabMobile() {
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
         children: [
           _buildUploadBanner(),
@@ -2451,14 +2484,15 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
               margin: const EdgeInsets.symmetric(horizontal: 16),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF007AFF).withOpacity(0.1),
+                color: const Color(0xFFEAF4FF),
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFD8E9FA)),
               ),
               child: Row(
                 children: [
                   const Icon(
                     Icons.folder_open,
-                    color: Color(0xFF007AFF),
+                    color: Color(0xFF1769AA),
                     size: 18,
                   ),
                   const SizedBox(width: 8),
@@ -2467,7 +2501,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF007AFF),
+                      color: Color(0xFF1769AA),
                     ),
                   ),
                 ],
@@ -2504,7 +2538,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
+                      colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -2659,14 +2693,14 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF007AFF).withOpacity(0.08),
+                    color: const Color(0xFF1769AA).withOpacity(0.08),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.folder_open,
-                        color: Color(0xFF007AFF),
+                        color: Color(0xFF1769AA),
                         size: 16,
                       ),
                       const SizedBox(width: 8),
@@ -2675,7 +2709,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF007AFF),
+                          color: Color(0xFF1769AA),
                         ),
                       ),
                     ],
@@ -2693,11 +2727,31 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      CircularProgressIndicator(color: Color(0xFF007AFF)),
+                      CircularProgressIndicator(color: Color(0xFF1769AA)),
                       SizedBox(height: 14),
                       Text(
                         'Memuat dokumen...',
                         style: TextStyle(color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                )
+              : _userFilesError != null
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.cloud_off_outlined,
+                        size: 48,
+                        color: Color(0xFF1769AA),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(_userFilesError!, textAlign: TextAlign.center),
+                      TextButton.icon(
+                        onPressed: _loadUserFiles,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Muat ulang'),
                       ),
                     ],
                   ),
@@ -2740,14 +2794,14 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF007AFF), Color(0xFF5856D6)],
+          colors: [Color(0xFF1769AA), Color(0xFF142A44)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF007AFF).withOpacity(0.3),
+            color: const Color(0xFF1769AA).withOpacity(0.18),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -2811,9 +2865,10 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: const Color(0xFF1769AA).withOpacity(0.06),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -2923,11 +2978,36 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              CircularProgressIndicator(color: Color(0xFF007AFF)),
+              CircularProgressIndicator(color: Color(0xFF1769AA)),
               SizedBox(height: 14),
               Text('Memuat dokumen...', style: TextStyle(color: Colors.grey)),
             ],
           ),
+        ),
+      );
+    }
+    if (_userFilesError != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        child: Column(
+          children: [
+            const Icon(
+              Icons.cloud_off_outlined,
+              size: 42,
+              color: Color(0xFF1769AA),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              _userFilesError!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFF52657A)),
+            ),
+            TextButton.icon(
+              onPressed: _loadUserFiles,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Muat ulang'),
+            ),
+          ],
         ),
       );
     }
@@ -2954,6 +3034,17 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
       );
     }
     final filtered = _getFilteredFiles();
+    if (filtered.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(32),
+        child: Center(
+          child: Text(
+            'Tidak ada dokumen yang cocok dengan filter.',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
     return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -2971,16 +3062,16 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
       margin: const EdgeInsets.only(bottom: 14, top: 6),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.grey.withOpacity(0.1)),
+        color: const Color(0xFFEAF4FF),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
       ),
       child: Text(
         title,
         style: TextStyle(
           fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: Colors.grey[700],
+          fontWeight: FontWeight.w800,
+          color: const Color(0xFF142A44),
         ),
       ),
     );
@@ -3000,15 +3091,15 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.07),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
+              color: const Color(0xFF1769AA).withOpacity(0.06),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
             ),
           ],
-          border: Border.all(color: Colors.grey.withOpacity(0.1)),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
         ),
         child: Row(
           children: [
@@ -3016,10 +3107,10 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF007AFF).withOpacity(0.1),
+                  color: const Color(0xFFEAF4FF),
                   borderRadius: BorderRadius.circular(9),
                 ),
-                child: Icon(icon, color: const Color(0xFF007AFF), size: 18),
+                child: Icon(icon, color: const Color(0xFF1769AA), size: 18),
               ),
               const SizedBox(width: 12),
             ],
@@ -3058,18 +3149,19 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
       margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            color: const Color(0xFF1769AA).withOpacity(0.07),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: InkWell(
         onTap: () => _previewFile(file),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -3098,7 +3190,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                        color: Color(0xFF142A44),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -3110,7 +3202,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF007AFF).withOpacity(0.1),
+                        color: const Color(0xFFEAF4FF),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -3118,7 +3210,7 @@ class _InfoProfileScreenState extends State<InfoProfileScreen>
                         style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFF007AFF),
+                          color: Color(0xFF1769AA),
                         ),
                       ),
                     ),
@@ -3350,10 +3442,7 @@ class _EmployeePickerDialog extends StatefulWidget {
   final List<EmployeeApiData> employees;
   final bool loading;
 
-  const _EmployeePickerDialog({
-    required this.employees,
-    required this.loading,
-  });
+  const _EmployeePickerDialog({required this.employees, required this.loading});
 
   @override
   State<_EmployeePickerDialog> createState() => _EmployeePickerDialogState();
@@ -3416,10 +3505,9 @@ class _EmployeePickerDialogState extends State<_EmployeePickerDialog> {
                             return ListTile(
                               title: Text(e.name),
                               subtitle: Text(
-                                [
-                                  e.jobPosition,
-                                  e.department,
-                                ].where((v) => (v ?? '').isNotEmpty).join(' • '),
+                                [e.jobPosition, e.department]
+                                    .where((v) => (v ?? '').isNotEmpty)
+                                    .join(' • '),
                               ),
                               onTap: () => Navigator.pop(context, e),
                             );

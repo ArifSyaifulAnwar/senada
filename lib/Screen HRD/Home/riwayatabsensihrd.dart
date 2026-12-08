@@ -1083,7 +1083,6 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
     DateTime endDate,
   ) async {
     final map = <String, String>{};
-    try {
       // Kumpulkan semua kombinasi (tahun, bulan) yang dilewati rentang
       // export — getAllTimeOffs difilter per bulan, jadi range yang
       // melintasi beberapa bulan perlu beberapa kali panggil.
@@ -1102,7 +1101,9 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
           yearFilter: ym.$1,
           monthFilter: ym.$2,
         );
-        if (!res.success || res.data == null) continue;
+        if (!res.success || res.data == null) {
+          throw Exception('Data izin ${ym.$2}/${ym.$1} gagal dimuat: ${res.message}');
+        }
 
         for (final izin in res.data!) {
           final mulai = DateTime(
@@ -1126,7 +1127,6 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
           }
         }
       }
-    } catch (_) {}
     return map;
   }
 
@@ -1163,17 +1163,16 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
   // ditandai "Tidak Hadir" untuk hari-hari sebelum dia bergabung.
   Future<Map<String, DateTime>> _getJoinDateMap() async {
     final map = <String, DateTime>{};
-    try {
-      final res = await HrdEmployeeService.getEmployeeList(pageSize: 1000);
-      if (res.success && res.data != null) {
-        for (final e in res.data!.data) {
-          final jd = e.joinDate;
-          if (jd != null) {
-            map[e.userId] = DateTime(jd.year, jd.month, jd.day);
-          }
-        }
+    final res = await HrdEmployeeService.getEmployeeList(pageSize: 1000);
+    if (!res.success || res.data == null) {
+      throw Exception('Tanggal bergabung karyawan gagal dimuat: ${res.message}');
+    }
+    for (final e in res.data!.data) {
+      final jd = e.joinDate;
+      if (jd != null) {
+        map[e.userId] = DateTime(jd.year, jd.month, jd.day);
       }
-    } catch (_) {}
+    }
     return map;
   }
 
@@ -1918,11 +1917,13 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
               } else if (approved.contains('sakit') ||
                   status.contains('sakit')) {
                 sick++;
-              } else if (approved.isNotEmpty ||
-                  status.contains('izin') ||
-                  status.contains('cuti')) {
+              } else if ((approved.isNotEmpty &&
+                      !approved.contains('datang terlambat')) ||
+                  (approved.isEmpty &&
+                      (status.contains('izin') || status.contains('cuti')))) {
                 permit++;
-              } else if (date.isBefore(today)) {
+              } else if (date.isBefore(today) ||
+                  (date.isAtSameMomentAs(today) && DateTime.now().hour >= 17)) {
                 absent++;
               } else {
                 work--; // Hari ini belum selesai, jangan dinilai alpa.
@@ -2184,7 +2185,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
   Widget build(BuildContext context) {
     final isWebLayout = _isWeb(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: _buildAppBar(isWebLayout),
       body: SafeArea(child: isWebLayout ? _buildWebBody() : _buildMobileBody()),
     );
@@ -2199,12 +2200,12 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: const Color(0xFF6366F1).withOpacity(0.1),
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
               Icons.assignment_ind,
-              color: Color(0xFF6366F1),
+              color: Color(0xFF1769AA),
               size: 20,
             ),
           ),
@@ -2214,8 +2215,8 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
               '$_roleLabel - Data Absensi',
               style: const TextStyle(
                 color: Color(0xFF1E293B),
-                fontWeight: FontWeight.w600,
-                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                fontSize: 17,
               ),
               overflow: TextOverflow.ellipsis,
             ),
@@ -2234,12 +2235,12 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
               icon: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: const Color(0xFFEAF4FF),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
                   Icons.edit_calendar,
-                  color: Color(0xFF6366F1),
+                  color: Color(0xFF1769AA),
                   size: 20,
                 ),
               ),
@@ -2258,12 +2259,12 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
             icon: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: const Color(0xFFEAF4FF),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
                 Icons.refresh_rounded,
-                color: Color(0xFF6366F1),
+                color: Color(0xFF1769AA),
                 size: 20,
               ),
             ),
@@ -2275,34 +2276,23 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
           ? null
           : TabBar(
               controller: _tabController,
-              labelColor: const Color(0xFF6366F1),
-              unselectedLabelColor: Colors.grey,
-              indicatorColor: const Color(0xFF6366F1),
-              isScrollable:
-                  !_isDirectorView || MediaQuery.of(context).size.width < 400,
+              labelColor: const Color(0xFF1769AA),
+              unselectedLabelColor: const Color(0xFF64748B),
+              indicatorColor: const Color(0xFF1769AA),
+              indicatorWeight: 3,
+              isScrollable: false,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+              labelStyle: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+              unselectedLabelStyle: const TextStyle(fontSize: 11),
               tabs: [
-                const Tab(
-                  icon: Icon(Icons.dashboard, size: 18),
-                  text: 'Dashboard',
-                ),
-                const Tab(
-                  icon: Icon(Icons.list_alt, size: 18),
-                  text: 'Absensi',
-                ),
-                const Tab(
-                  icon: Icon(Icons.analytics, size: 18),
-                  text: 'Analitik',
-                ),
-                if (!_isDirectorView)
-                  const Tab(
-                    icon: Icon(Icons.volunteer_activism, size: 18),
-                    text: 'Input Doa',
-                  ),
-                if (!_isDirectorView)
-                  const Tab(
-                    icon: Icon(Icons.mosque, size: 18),
-                    text: 'Jadwal Salat',
-                  ),
+                const Tab(text: 'Dashboard'),
+                const Tab(text: 'Absensi'),
+                const Tab(text: 'Analitik'),
+                if (!_isDirectorView) const Tab(text: 'Doa'),
+                if (!_isDirectorView) const Tab(text: 'Salat'),
               ],
             ),
     );
@@ -2415,7 +2405,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
       child: SingleChildScrollView(
         controller: _dashboardScrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -2424,11 +2414,11 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
               children: [
                 Expanded(
                   child: Text(
-                    'Dashboard $_roleLabel - Absensi',
+                    'Ringkasan Absensi',
                     style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1E293B),
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF142A44),
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -2456,11 +2446,9 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: const Color(0xFF6366F1).withOpacity(0.3),
-                      ),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFD8E9FA)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -2468,7 +2456,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                         const Icon(
                           Icons.calendar_today,
                           size: 14,
-                          color: Color(0xFF6366F1),
+                          color: Color(0xFF1769AA),
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -2481,7 +2469,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF6366F1),
+                            color: Color(0xFF1769AA),
                           ),
                         ),
                         if (_dashboardDate != null) ...[
@@ -2495,7 +2483,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                             child: const Icon(
                               Icons.close,
                               size: 14,
-                              color: Color(0xFF6366F1),
+                              color: Color(0xFF1769AA),
                             ),
                           ),
                         ],
@@ -2566,10 +2554,9 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
     DateTime start,
     DateTime end,
   ) async {
-    final years = <int>{start.year, end.year};
     final events = <CompanyCalendarEvent>[];
 
-    for (final year in years) {
+    for (var year = start.year; year <= end.year; year++) {
       final yearEvents = await CompanyCalendarService.getByYear(
         year,
         userId: _currentUserId ?? '',
@@ -2581,21 +2568,11 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
     return events;
   }
 
-  bool _isSameExportDate(DateTime a, DateTime b) {
-    return a.year == b.year && a.month == b.month && a.day == b.day;
-  }
-
   bool _isLiburExport(
     DateTime date,
     List<CompanyCalendarEvent> calendarEvents,
   ) {
-    if (date.weekday == DateTime.saturday || date.weekday == DateTime.sunday) {
-      return true;
-    }
-
-    return calendarEvents.any((e) {
-      return e.isLibur && _isSameExportDate(e.tanggal, date);
-    });
+    return CompanyCalendarService.isHariLibur(date, calendarEvents);
   }
 
   Widget _buildTidakHadirSection({double? height}) {
@@ -3978,7 +3955,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
         value: formatJam(avgMin),
         subtitle: 'per hari hadir',
         icon: Icons.schedule_rounded,
-        color: const Color(0xFF3B82F6),
+        color: const Color(0xFF1769AA),
       ),
 
       summaryItem(
@@ -4717,15 +4694,13 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                   'Total Karyawan',
                   s.totalKaryawan.toString(),
                   Icons.people,
-                  const Color(0xFF3B82F6),
-                  subtitle: 'Terdaftar',
+                  const Color(0xFF1769AA),
                 ),
                 _statCard(
                   'Tepat Waktu',
                   s.tepatWaktu.toString(),
                   Icons.check_circle,
                   const Color(0xFF10B981),
-                  subtitle: 'Karyawan',
                   onTap: () => _filterByStatusAndGoToTab('Tepat Waktu'),
                 ),
                 _statCard(
@@ -4733,7 +4708,6 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                   s.terlambat.toString(),
                   Icons.access_time,
                   const Color(0xFFF59E0B),
-                  subtitle: 'Karyawan',
                   warn: s.terlambat > 5,
                   onTap: () => _filterByStatusAndGoToTab('Terlambat'),
                 ),
@@ -4743,7 +4717,6 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                   s.tidakHadir.toString(),
                   tidakHadirIcon,
                   tidakHadirColor,
-                  subtitle: 'Karyawan',
                   warn: !isBelumAbsen && s.tidakHadir > 3,
                   onTap: () => _scrollToTidakHadir(),
                 ),
@@ -4752,10 +4725,10 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
             const SizedBox(height: 16),
             // Tingkat Kehadiran
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
+                  colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -4763,23 +4736,32 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.analytics, color: Colors.white, size: 32),
-                  const SizedBox(width: 16),
+                  const Icon(
+                    Icons.analytics_rounded,
+                    color: Colors.white,
+                    size: 27,
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Tingkat Kehadiran Hari Ini',
-                          style: TextStyle(color: Colors.white70, fontSize: 14),
+                        Text(
+                          isToday
+                              ? 'Kehadiran Hari Ini'
+                              : 'Kehadiran ${DateFormat('dd MMM yyyy', 'id_ID').format(targetDate)}',
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           '${_calculateAttendanceRate().toStringAsFixed(1)}%',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         Text(
@@ -4835,7 +4817,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
             Text('Menampilkan karyawan: $status hari ini'),
           ],
         ),
-        backgroundColor: const Color(0xFF6366F1),
+        backgroundColor: const Color(0xFF1769AA),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         margin: const EdgeInsets.all(16),
@@ -4860,7 +4842,6 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
     String value,
     IconData icon,
     Color color, {
-    String? subtitle,
     bool warn = false,
     VoidCallback? onTap, // ← TAMBAH
   }) {
@@ -4868,7 +4849,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
       // ← WRAP dengan GestureDetector
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
@@ -4876,11 +4857,11 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
             color:
                 onTap !=
                     null // ← highlight kalau bisa diklik
-                ? color.withOpacity(0.4)
+                ? const Color(0xFFD8E9FA)
                 : warn
-                ? color.withOpacity(0.5)
-                : color.withOpacity(0.2),
-            width: warn || onTap != null ? 2 : 1,
+                ? color.withOpacity(0.45)
+                : const Color(0xFFD8E9FA),
+            width: 1,
           ),
           boxShadow: [
             BoxShadow(
@@ -4900,10 +4881,10 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
                     color: color.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(icon, color: color, size: 18),
                 ),
@@ -4948,20 +4929,12 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                         color: color,
                       ),
                     ),
-                    if (subtitle != null)
-                      Text(
-                        subtitle,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: Color(0xFF64748B),
-                        ),
-                      ),
                     Text(
                       title,
                       style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black87,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF475569),
                       ),
                     ),
                   ],
@@ -5077,7 +5050,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFF3B82F6)),
+                borderSide: const BorderSide(color: Color(0xFF1769AA)),
               ),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
@@ -5097,7 +5070,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
             'Periode',
             selectedTimeRange,
             Icons.calendar_today,
-            const Color(0xFF3B82F6),
+            const Color(0xFF1769AA),
             _showDateFilterSheet,
           ),
           const SizedBox(height: 6),
@@ -5290,80 +5263,84 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              data.userName,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF1E293B),
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            if (data.department != null)
                               Text(
-                                data.userName,
+                                data.department!,
                                 style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF1E293B),
+                                  fontSize: 11,
+                                  color: Color(0xFF6366F1),
+                                  fontWeight: FontWeight.w500,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              if (data.department != null)
-                                Text(
-                                  data.department!,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Color(0xFF6366F1),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          children: [
+                            // Badge status
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: color.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                data.displayStatus,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w500,
+                                  color: color,
                                 ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        // Badge status
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: color.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            data.displayStatus,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w500,
-                              color: color,
-                            ),
-                          ),
-                        ),
-                        // Badge doa (TAMBAH)
-                        if (doaVal.isNotEmpty) ...[
-                          const SizedBox(width: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: doaVal == 'ikut'
-                                  ? const Color(0xFF10B981).withOpacity(0.1)
-                                  : Colors.red.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              '🙏 $doaVal',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: doaVal == 'ikut'
-                                    ? const Color(0xFF10B981)
-                                    : Colors.red[700],
                               ),
                             ),
-                          ),
-                        ],
+                            // Badge doa (TAMBAH)
+                            if (doaVal.isNotEmpty) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: doaVal == 'ikut'
+                                      ? const Color(0xFF10B981).withOpacity(0.1)
+                                      : Colors.red.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  '🙏 $doaVal',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: doaVal == 'ikut'
+                                        ? const Color(0xFF10B981)
+                                        : Colors.red[700],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),

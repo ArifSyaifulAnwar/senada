@@ -287,22 +287,22 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        centerTitle: true,
-        iconTheme: IconThemeData(color: Colors.grey.shade800),
+        centerTitle: false,
+        iconTheme: const IconThemeData(color: Color(0xFF142A44)),
         title: Text(
-          'Ubah Password',
+          'Ubah Kata Sandi',
           style: theme.textTheme.titleLarge?.copyWith(
-            color: Colors.grey.shade900,
-            fontWeight: FontWeight.bold,
+            color: const Color(0xFF142A44),
+            fontWeight: FontWeight.w800,
             letterSpacing: 0.5,
           ),
         ),
       ),
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: const Color(0xFFF5F9FF),
       body: Form(
         key: _formKey,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: ListView(
             children: [
               Center(
@@ -311,18 +311,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color.fromARGB(
-                          255,
-                          84,
-                          137,
-                          251,
-                        ).withOpacity(0.1),
+                        color: const Color(0xFFEAF4FF),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.password,
-                        size: 80,
-                        color: Color(0xFF246AFD),
+                        size: 48,
+                        color: Color(0xFF1769AA),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -331,14 +326,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 20,
-                        color: Colors.black87,
+                        color: Color(0xFF142A44),
                       ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 4),
                     const Text(
                       'Ganti password Anda untuk menjaga keamanan akun.',
-                      style: TextStyle(fontSize: 16, color: Colors.black54),
+                      style: TextStyle(fontSize: 14, color: Color(0xFF64748B)),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 24),
@@ -386,7 +381,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       if (states.contains(WidgetState.disabled)) {
                         return Colors.grey.shade400;
                       }
-                      return const Color(0xFF246AFD);
+                      return const Color(0xFF1769AA);
                     }),
                     foregroundColor: WidgetStateProperty.all(Colors.white),
                     padding: WidgetStateProperty.all(
@@ -394,12 +389,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     ),
                     shape: WidgetStateProperty.all(
                       RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    elevation: WidgetStateProperty.all(6),
+                    elevation: WidgetStateProperty.all(0),
                     shadowColor: WidgetStateProperty.all(
-                      const Color(0xFF246AFD),
+                      const Color(0xFF1769AA),
                     ),
                   ),
                   child: _isLoading

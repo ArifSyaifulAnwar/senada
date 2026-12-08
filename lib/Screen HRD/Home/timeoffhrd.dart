@@ -25,10 +25,7 @@ bool _isWebLayout(BuildContext context) =>
 class TimeOffHRDScreen extends StatefulWidget {
   final String presentationRole;
 
-  const TimeOffHRDScreen({
-    super.key,
-    this.presentationRole = 'HRD',
-  });
+  const TimeOffHRDScreen({super.key, this.presentationRole = 'HRD'});
 
   @override
   _TimeOffHRDScreenState createState() => _TimeOffHRDScreenState();
@@ -82,12 +79,13 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
   }
 
   List<String> get _jenisIzinOptions {
-    final values = _sourceTimeOffs
-        .map((item) => item.jenisTimeOff.trim())
-        .where((value) => value.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    final values =
+        _sourceTimeOffs
+            .map((item) => item.jenisTimeOff.trim())
+            .where((value) => value.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     return values;
   }
 
@@ -103,58 +101,57 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
       itemsByUser.putIfAbsent(item.userId, () => []).add(item);
     }
 
-    return _users
-        .where((user) => itemsByUser.containsKey(user.userId))
-        .map((user) {
-          final items = itemsByUser[user.userId]!;
-          final pending = items.where(
-            (item) => _pendingLikeStatuses.contains(item.status.toLowerCase()),
-          );
-          final approved = items.where((item) {
+    return _users.where((user) => itemsByUser.containsKey(user.userId)).map((
+      user,
+    ) {
+      final items = itemsByUser[user.userId]!;
+      final pending = items.where(
+        (item) => _pendingLikeStatuses.contains(item.status.toLowerCase()),
+      );
+      final approved = items.where((item) {
+        final status = item.status.toLowerCase();
+        return status == 'approved' || status == 'disetujui';
+      });
+      final rejected = items.where((item) {
+        final status = item.status.toLowerCase();
+        return status == 'rejected' || status == 'ditolak';
+      });
+      final processed = items.where(
+        (item) => item.status.toLowerCase() == 'processed',
+      );
+      final approvedDays = items
+          .where((item) {
             final status = item.status.toLowerCase();
-            return status == 'approved' || status == 'disetujui';
-          });
-          final rejected = items.where((item) {
-            final status = item.status.toLowerCase();
-            return status == 'rejected' || status == 'ditolak';
-          });
-          final processed = items.where(
-            (item) => item.status.toLowerCase() == 'processed',
-          );
-          final approvedDays = items
-              .where((item) {
-                final status = item.status.toLowerCase();
-                return status == 'approved' ||
-                    status == 'disetujui' ||
-                    status == 'processed';
-              })
-              .fold<int>(0, (total, item) => total + item.totalHari);
+            return status == 'approved' ||
+                status == 'disetujui' ||
+                status == 'processed';
+          })
+          .fold<int>(0, (total, item) => total + item.totalHari);
 
-          return UserWithTimeOffs(
-            annualQuota: user.annualQuota,
-            usedDays: user.usedDays,
-            remainingDays: user.remainingDays,
-            userId: user.userId,
-            name: user.name,
-            email: user.email,
-            phone: user.phone,
-            jobs: user.jobs,
-            companyName: user.companyName,
-            department: user.department,
-            jobPosition: user.jobPosition,
-            totalTimeOff: items.length,
-            pendingCount: pending.length,
-            approvedCount: approved.length,
-            rejectedCount: rejected.length,
-            processedCount: processed.length,
-            totalApprovedDays: approvedDays,
-            totalRequestedDays: items.fold<int>(
-              0,
-              (total, item) => total + item.totalHari,
-            ),
-          );
-        })
-        .toList();
+      return UserWithTimeOffs(
+        annualQuota: user.annualQuota,
+        usedDays: user.usedDays,
+        remainingDays: user.remainingDays,
+        userId: user.userId,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        jobs: user.jobs,
+        companyName: user.companyName,
+        department: user.department,
+        jobPosition: user.jobPosition,
+        totalTimeOff: items.length,
+        pendingCount: pending.length,
+        approvedCount: approved.length,
+        rejectedCount: rejected.length,
+        processedCount: processed.length,
+        totalApprovedDays: approvedDays,
+        totalRequestedDays: items.fold<int>(
+          0,
+          (total, item) => total + item.totalHari,
+        ),
+      );
+    }).toList();
   }
 
   void _openEmployeesTab() {
@@ -214,7 +211,8 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
       }
       setState(() {
         _workPeriods = periods;
-        _selectedWorkPeriod = active ?? (periods.isEmpty ? null : periods.first);
+        _selectedWorkPeriod =
+            active ?? (periods.isEmpty ? null : periods.first);
         _syncPeriodTimeOffs();
       });
     }
@@ -362,7 +360,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
           children: [
             Row(
               children: [
-                const Icon(Icons.tune, color: Color(0xFF6366F1), size: 20),
+                const Icon(Icons.tune, color: Color(0xFF1769AA), size: 20),
                 const SizedBox(width: 8),
                 const Text(
                   'Atur Kuota Izin',
@@ -390,7 +388,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                 label: 'Izin Tahunan',
                 desc: 'Cuti tahunan berbayar',
                 ctrl: annualCtrl,
-                color: const Color(0xFF6366F1),
+                color: const Color(0xFF1769AA),
               ),
               const SizedBox(height: 10),
               _quotaInputTile(
@@ -453,7 +451,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
             icon: const Icon(Icons.save, size: 16),
             label: const Text('Simpan'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: const Color(0xFF1769AA),
               foregroundColor: Colors.white,
             ),
           ),
@@ -488,7 +486,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
               Text(
@@ -596,15 +594,12 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
         // "Menunggu Review" = status apa pun yang masih dalam kategori
         // pending (lihat _pendingLikeStatuses), bukan cuma literal 'Pending'.
         f = f
-            .where(
-              (i) => _pendingLikeStatuses.contains(i.status.toLowerCase()),
-            )
+            .where((i) => _pendingLikeStatuses.contains(i.status.toLowerCase()))
             .toList();
       } else {
         f = f
             .where(
-              (i) =>
-                  i.status.toLowerCase() == _selectedStatus!.toLowerCase(),
+              (i) => i.status.toLowerCase() == _selectedStatus!.toLowerCase(),
             )
             .toList();
       }
@@ -612,9 +607,11 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
 
     if (_selectedJenisIzin != null) {
       f = f
-          .where((i) =>
-              i.jenisTimeOff.trim().toLowerCase() ==
-              _selectedJenisIzin!.toLowerCase())
+          .where(
+            (i) =>
+                i.jenisTimeOff.trim().toLowerCase() ==
+                _selectedJenisIzin!.toLowerCase(),
+          )
           .toList();
     }
 
@@ -710,7 +707,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
   Widget build(BuildContext context) {
     final isWeb = _isWebLayout(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: _buildAppBar(isWeb),
       body: _isLoading
           ? Center(
@@ -719,7 +716,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                 children: [
                   const CircularProgressIndicator(
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      Color(0xFF6366F1),
+                      Color(0xFF1769AA),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -748,12 +745,12 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: const Color(0xFF6366F1).withOpacity(0.1),
+            color: const Color(0xFF1769AA).withOpacity(0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: const Icon(
             Icons.business_center,
-            color: Color(0xFF6366F1),
+            color: Color(0xFF1769AA),
             size: 20,
           ),
         ),
@@ -802,9 +799,9 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
         ? null
         : TabBar(
             controller: _tabController,
-            labelColor: const Color(0xFF6366F1),
+            labelColor: const Color(0xFF1769AA),
             unselectedLabelColor: Colors.grey,
-            indicatorColor: const Color(0xFF6366F1),
+            indicatorColor: const Color(0xFF1769AA),
             indicatorWeight: 3,
             isScrollable: true,
             tabs: const [
@@ -873,12 +870,12 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                     ),
                     decoration: BoxDecoration(
                       color: sel
-                          ? const Color(0xFF6366F1).withOpacity(0.08)
+                          ? const Color(0xFF1769AA).withOpacity(0.08)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(10),
                       border: sel
                           ? Border.all(
-                              color: const Color(0xFF6366F1).withOpacity(0.2),
+                              color: const Color(0xFF1769AA).withOpacity(0.2),
                             )
                           : null,
                     ),
@@ -888,7 +885,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                           tab.icon,
                           size: 16,
                           color: sel
-                              ? const Color(0xFF6366F1)
+                              ? const Color(0xFF1769AA)
                               : Colors.grey[500],
                         ),
                         const SizedBox(width: 10),
@@ -900,7 +897,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                                 ? FontWeight.w600
                                 : FontWeight.normal,
                             color: sel
-                                ? const Color(0xFF6366F1)
+                                ? const Color(0xFF1769AA)
                                 : Colors.grey[600],
                           ),
                         ),
@@ -979,7 +976,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1F2937),
+            color: Color(0xFF142A44),
           ),
         ),
         const SizedBox(height: 8),
@@ -1086,14 +1083,14 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
       gradient: const LinearGradient(
-        colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+        colors: [Color(0xFF1769AA), Color(0xFF124F82)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
       borderRadius: BorderRadius.circular(16),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF6366F1).withOpacity(0.3),
+          color: const Color(0xFF1769AA).withOpacity(0.3),
           blurRadius: 20,
           offset: const Offset(0, 10),
         ),
@@ -1215,7 +1212,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
             style: TextStyle(
               fontSize: _fs(17),
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
           ),
           TextButton.icon(
@@ -1226,7 +1223,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
             icon: const Icon(Icons.arrow_forward, size: 16),
             label: const Text('Lihat Detail'),
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF6366F1),
+              foregroundColor: const Color(0xFF1769AA),
             ),
           ),
         ],
@@ -1245,7 +1242,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
               title: 'Total Pengajuan',
               value: _allTimeOffs.length.toString(),
               icon: Icons.calendar_month,
-              color: const Color(0xFF6366F1),
+              color: const Color(0xFF1769AA),
               trend: '+12%',
               onTap: () => _navFilter('all'),
             ),
@@ -1297,7 +1294,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: urgent ? color.withOpacity(0.5) : const Color(0xFFE5E7EB),
+          color: urgent ? color.withOpacity(0.5) : const Color(0xFFD8E9FA),
           width: urgent ? 2 : 1,
         ),
         boxShadow: [
@@ -1357,7 +1354,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                 style: TextStyle(
                   fontSize: _fs(22),
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
             ),
@@ -1395,7 +1392,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
           style: TextStyle(
             fontSize: _fs(15),
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF142A44),
           ),
         ),
         const SizedBox(height: 14),
@@ -1431,7 +1428,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                 const SizedBox(height: 6),
                 LinearProgressIndicator(
                   value: pct,
-                  backgroundColor: const Color(0xFFE5E7EB),
+                  backgroundColor: const Color(0xFFD8E9FA),
                   valueColor: AlwaysStoppedAnimation<Color>(_deptColor(e.key)),
                   minHeight: 5,
                 ),
@@ -1478,13 +1475,13 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
               style: TextStyle(
                 fontSize: _fs(15),
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1F2937),
+                color: const Color(0xFF142A44),
               ),
             ),
             TextButton(
               onPressed: _openEmployeesTab,
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF6366F1),
+                foregroundColor: const Color(0xFF1769AA),
               ),
               child: const Text('Lihat Semua'),
             ),
@@ -1511,11 +1508,11 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: const Color(0xFF6366F1).withOpacity(0.1),
+                  backgroundColor: const Color(0xFF1769AA).withOpacity(0.1),
                   child: Text(
                     u.name.isNotEmpty ? u.name[0].toUpperCase() : 'U',
                     style: const TextStyle(
-                      color: Color(0xFF6366F1),
+                      color: Color(0xFF1769AA),
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
                     ),
@@ -1531,7 +1528,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                         style: TextStyle(
                           fontSize: _fs(13),
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1F2937),
+                          color: const Color(0xFF142A44),
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1557,13 +1554,13 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                       child: Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6366F1).withOpacity(0.08),
+                          color: const Color(0xFF1769AA).withOpacity(0.08),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
                           Icons.settings,
                           size: 16,
-                          color: Color(0xFF6366F1),
+                          color: Color(0xFF1769AA),
                         ),
                       ),
                     ),
@@ -1589,7 +1586,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
         ),
         child: Row(
           children: [
@@ -1629,7 +1626,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                   style: TextStyle(
                     fontSize: _fs(15),
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF142A44),
                   ),
                 ),
               ],
@@ -1637,7 +1634,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
             TextButton(
               onPressed: () => _navFilter('Pending HRD'),
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF6366F1),
+                foregroundColor: const Color(0xFF1769AA),
               ),
               child: const Text('Lihat Semua'),
             ),
@@ -1662,7 +1659,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
         style: TextStyle(
           fontSize: _fs(15),
           fontWeight: FontWeight.w700,
-          color: const Color(0xFF1F2937),
+          color: const Color(0xFF142A44),
         ),
       ),
       const SizedBox(height: 14),
@@ -1686,7 +1683,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
               title: 'Generate Report',
               subtitle: 'Laporan bulanan',
               icon: Icons.assessment,
-              color: const Color(0xFF6366F1),
+              color: const Color(0xFF1769AA),
               onTap: _openReportsTab,
             ),
             _buildQuickActionCard(
@@ -1987,7 +1984,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -2017,7 +2014,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                   style: TextStyle(
                     fontSize: _fs(12),
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF1F2937),
+                    color: const Color(0xFF142A44),
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -2053,7 +2050,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withOpacity(0.1),
+                  color: const Color(0xFF1769AA).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
@@ -2062,7 +2059,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                     const Icon(
                       Icons.filter_list,
                       size: 14,
-                      color: Color(0xFF6366F1),
+                      color: Color(0xFF1769AA),
                     ),
                     const SizedBox(width: 5),
                     Text(
@@ -2070,7 +2067,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                       style: TextStyle(
                         fontSize: _fs(13),
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF6366F1),
+                        color: const Color(0xFF1769AA),
                       ),
                     ),
                   ],
@@ -2140,7 +2137,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                 : null,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+              borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
             ),
             filled: true,
             fillColor: const Color(0xFFF9FAFB),
@@ -2165,12 +2162,22 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
         ] else ...[
           _buildJenisIzinFilter(),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(child: _buildStatusFilter()),
-              const SizedBox(width: 10),
-              Expanded(child: _buildDepartmentFilter()),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) => constraints.maxWidth < 380
+                ? Column(
+                    children: [
+                      _buildStatusFilter(),
+                      const SizedBox(height: 8),
+                      _buildDepartmentFilter(),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: _buildStatusFilter()),
+                      const SizedBox(width: 10),
+                      Expanded(child: _buildDepartmentFilter()),
+                    ],
+                  ),
           ),
         ],
       ],
@@ -2188,6 +2195,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
 
     return DropdownButtonFormField<String>(
       value: safeValue,
+      isExpanded: true,
       decoration: InputDecoration(
         labelText: 'Status',
         labelStyle: TextStyle(fontSize: _fs(12)),
@@ -2258,9 +2266,12 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
     // getter) — kalau karyawan terakhir di departemen yang sedang dipilih
     // hilang/pindah departemen setelah refresh, _selectedDepartment tidak
     // pernah direset dan dropdown-nya crash. Guard di sini sebelum dipakai.
-    value: _selectedDepartment != null && !_departments.contains(_selectedDepartment)
+    value:
+        _selectedDepartment != null &&
+            !_departments.contains(_selectedDepartment)
         ? null
         : _selectedDepartment,
+    isExpanded: true,
     decoration: InputDecoration(
       labelText: 'Departemen',
       labelStyle: TextStyle(fontSize: _fs(12)),
@@ -2355,7 +2366,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+              colors: [Color(0xFF1769AA), Color(0xFF8B5CF6)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -2396,7 +2407,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
               _buildReportCard(
                 title: 'Laporan Bulanan',
                 icon: Icons.calendar_today,
-                color: const Color(0xFF3B82F6),
+                color: const Color(0xFF1769AA),
                 onTap: () => _exportReportData('bulanan'),
               ),
               _buildReportCard(
@@ -2454,7 +2465,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                 style: TextStyle(
                   fontSize: _fs(16),
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1F2937),
+                  color: const Color(0xFF142A44),
                 ),
               ),
               const SizedBox(height: 16),
@@ -3025,7 +3036,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: const Color(0xFFD8E9FA)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -3051,7 +3062,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
             style: TextStyle(
               fontSize: _fs(13),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
             textAlign: TextAlign.center,
           ),
@@ -3074,7 +3085,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
           style: TextStyle(
             fontSize: _fs(13),
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF1F2937),
+            color: const Color(0xFF142A44),
           ),
         ),
       ],
@@ -3086,14 +3097,14 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
     bool isUrgent = false,
   }) => Card(
     margin: const EdgeInsets.only(bottom: 10),
-    elevation: isUrgent ? 4 : 2,
+    elevation: 0,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
       side: isUrgent
           ? const BorderSide(color: Color(0xFFEF4444), width: 1)
           : item.isPendingDirector
           ? const BorderSide(color: Color(0xFF8B5CF6), width: 1)
-          : BorderSide.none,
+          : const BorderSide(color: Color(0xFFD8E9FA)),
     ),
     child: InkWell(
       borderRadius: BorderRadius.circular(12),
@@ -3145,7 +3156,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                     style: TextStyle(
                       fontSize: _fs(14),
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF142A44),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -3160,12 +3171,17 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                     color: item.statusColorValue.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: Text(
-                    item.statusText,
-                    style: TextStyle(
-                      fontSize: _fs(11),
-                      fontWeight: FontWeight.w600,
-                      color: item.statusColorValue,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 100),
+                    child: Text(
+                      item.statusText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: _fs(11),
+                        fontWeight: FontWeight.w600,
+                        color: item.statusColorValue,
+                      ),
                     ),
                   ),
                 ),
@@ -3213,13 +3229,13 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
               children: [
                 CircleAvatar(
                   radius: 14,
-                  backgroundColor: const Color(0xFF6366F1).withOpacity(0.1),
+                  backgroundColor: const Color(0xFF1769AA).withOpacity(0.1),
                   child: Text(
                     item.userName.isNotEmpty
                         ? item.userName[0].toUpperCase()
                         : 'U',
                     style: const TextStyle(
-                      color: Color(0xFF6366F1),
+                      color: Color(0xFF1769AA),
                       fontWeight: FontWeight.w600,
                       fontSize: 11,
                     ),
@@ -3235,7 +3251,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                         style: TextStyle(
                           fontSize: _fs(13),
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1E293B),
+                          color: const Color(0xFF142A44),
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -3258,36 +3274,43 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: const Color(0xFFF5F9FF),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.calendar_today,
-                        size: 13,
-                        color: Color(0xFF94A3B8),
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        item.formattedDate,
-                        style: TextStyle(
-                          fontSize: _fs(12),
-                          color: const Color(0xFF64748B),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.calendar_today,
+                          size: 13,
+                          color: Color(0xFF94A3B8),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            item.formattedDate,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: _fs(12),
+                              color: const Color(0xFF64748B),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 7,
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withOpacity(0.1),
+                      color: const Color(0xFF1769AA).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -3295,7 +3318,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                       style: TextStyle(
                         fontSize: _fs(12),
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF6366F1),
+                        color: const Color(0xFF1769AA),
                       ),
                     ),
                   ),
@@ -3490,7 +3513,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          border: Border.all(color: const Color(0xFFD8E9FA)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.04),
@@ -3507,11 +3530,11 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
               children: [
                 CircleAvatar(
                   radius: 22,
-                  backgroundColor: const Color(0xFF6366F1).withOpacity(0.1),
+                  backgroundColor: const Color(0xFF1769AA).withOpacity(0.1),
                   child: Text(
                     user.name.isNotEmpty ? user.name[0].toUpperCase() : 'U',
                     style: const TextStyle(
-                      color: Color(0xFF6366F1),
+                      color: Color(0xFF1769AA),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -3526,7 +3549,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                         style: TextStyle(
                           fontSize: _fs(14),
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF1F2937),
+                          color: const Color(0xFF142A44),
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -3548,13 +3571,13 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                   child: Container(
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withOpacity(0.08),
+                      color: const Color(0xFF1769AA).withOpacity(0.08),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
                       Icons.tune,
                       size: 17,
-                      color: Color(0xFF6366F1),
+                      color: Color(0xFF1769AA),
                     ),
                   ),
                 ),
@@ -3571,7 +3594,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                 _buildQuotaBadge(
                   'Cuti Tahunan',
                   '${bal.toInt()}/${user.annualQuota}',
-                  low ? const Color(0xFFEF4444) : const Color(0xFF6366F1),
+                  low ? const Color(0xFFEF4444) : const Color(0xFF1769AA),
                 ),
                 _buildQuotaBadge(
                   'Total Izin',
@@ -3599,9 +3622,9 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                           ? 0
                           : (user.usedDays / user.annualQuota).clamp(0.0, 1.0),
                       minHeight: 6,
-                      backgroundColor: const Color(0xFFE5E7EB),
+                      backgroundColor: const Color(0xFFD8E9FA),
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        low ? const Color(0xFFEF4444) : const Color(0xFF6366F1),
+                        low ? const Color(0xFFEF4444) : const Color(0xFF1769AA),
                       ),
                     ),
                   ),
@@ -3628,7 +3651,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                   'Lihat riwayat izin',
                   style: TextStyle(
                     fontSize: _fs(11),
-                    color: const Color(0xFF6366F1),
+                    color: const Color(0xFF1769AA),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -3636,7 +3659,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
                 const Icon(
                   Icons.arrow_forward_ios,
                   size: 11,
-                  color: Color(0xFF6366F1),
+                  color: Color(0xFF1769AA),
                 ),
               ],
             ),
@@ -3725,7 +3748,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
             icon: const Icon(Icons.refresh),
             label: const Text('Reset Filter'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: const Color(0xFF1769AA),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -3750,7 +3773,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
             style: TextStyle(
               fontSize: _fs(19),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: const Color(0xFF142A44),
             ),
           ),
           const SizedBox(height: 8),
@@ -3765,7 +3788,7 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
             icon: const Icon(Icons.arrow_back),
             label: const Text('Kembali'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
+              backgroundColor: const Color(0xFF1769AA),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -3780,14 +3803,11 @@ class _TimeOffHRDScreenState extends State<TimeOffHRDScreen>
   int _calculateTotalDaysUsed() => _allTimeOffs
       .where((i) => i.status == 'Approved')
       .fold(0, (s, i) => s + i.totalHari);
-  double _calculateAverageDays() =>
-      _periodUsers.isEmpty
+  double _calculateAverageDays() => _periodUsers.isEmpty
       ? 0
       : _calculateTotalDaysUsed() / _periodUsers.length;
   double _calculateApprovalRate() =>
-      _allTimeOffs.isEmpty
-      ? 0
-      : _approvedCountLive / _allTimeOffs.length * 100;
+      _allTimeOffs.isEmpty ? 0 : _approvedCountLive / _allTimeOffs.length * 100;
   String _getMostActiveDepartment() => _departmentStats.isEmpty
       ? 'N/A'
       : (_departmentStats.entries.toList()
@@ -3947,7 +3967,8 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
       final res = await TimeOffAdminService.exportTimeOffFormAdmin(
         timeOffId: widget.item.id,
         adminId: widget.currentHRDId,
-        directorId: widget.item.directorUserId ??
+        directorId:
+            widget.item.directorUserId ??
             (widget.item.requiresDirectorApproval
                 ? widget.item.approvedBy
                 : null),
@@ -4511,11 +4532,11 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB))),
+                border: Border(bottom: BorderSide(color: Color(0xFFD8E9FA))),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.assignment, color: Color(0xFF6366F1)),
+                  const Icon(Icons.assignment, color: Color(0xFF1769AA)),
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Text(
@@ -4523,7 +4544,7 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1F2937),
+                        color: Color(0xFF142A44),
                       ),
                     ),
                   ),
@@ -4651,7 +4672,7 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1F2937),
+                          color: Color(0xFF142A44),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -4664,18 +4685,18 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
                           hintStyle: const TextStyle(color: Colors.black54),
                           prefixIcon: const Icon(
                             Icons.note_add,
-                            color: Color(0xFF6366F1),
+                            color: Color(0xFF1769AA),
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(
-                              color: Color(0xFF6366F1),
+                              color: Color(0xFF1769AA),
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(
-                              color: Color(0xFF6366F1),
+                              color: Color(0xFF1769AA),
                               width: 2,
                             ),
                           ),
@@ -4691,7 +4712,7 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
+                border: Border(top: BorderSide(color: Color(0xFFD8E9FA))),
               ),
               child: SafeArea(
                 child: _isProcessing
@@ -4800,7 +4821,7 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF1F2937),
+                    color: Color(0xFF142A44),
                   ),
                 ),
                 if (file.sizeLabel.isNotEmpty) ...[
@@ -4839,7 +4860,7 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withOpacity(0.1),
+                      color: const Color(0xFF1769AA).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Row(
@@ -4848,7 +4869,7 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
                         Icon(
                           Icons.visibility_rounded,
                           size: 14,
-                          color: Color(0xFF3B82F6),
+                          color: Color(0xFF1769AA),
                         ),
                         SizedBox(width: 4),
                         Text(
@@ -4856,7 +4877,7 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF3B82F6),
+                            color: Color(0xFF1769AA),
                           ),
                         ),
                       ],
@@ -4983,7 +5004,7 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
             label: 'Laporan Hasil Kerja',
             fileName: widget.item.laporanDisplayFileName,
             fileType: 'laporan',
-            color: const Color(0xFF3B82F6),
+            color: const Color(0xFF1769AA),
             icon: Icons.description_outlined,
           ),
 
@@ -5100,16 +5121,16 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
   }) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: const Color(0xFFF8FAFC),
+      color: const Color(0xFFF5F9FF),
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0xFFE5E7EB)),
+      border: Border.all(color: const Color(0xFFD8E9FA)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(icon, size: 18, color: const Color(0xFF6366F1)),
+            Icon(icon, size: 18, color: const Color(0xFF1769AA)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -5117,7 +5138,7 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF1F2937),
+                  color: Color(0xFF142A44),
                 ),
               ),
             ),
@@ -5150,7 +5171,7 @@ class _HRDTimeOffDetailModalState extends State<HRDTimeOffDetailModal> {
             value,
             style: const TextStyle(
               fontSize: 13,
-              color: Color(0xFF1E293B),
+              color: Color(0xFF142A44),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -5394,19 +5415,19 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
             Container(
               padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
               decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB))),
+                border: Border(bottom: BorderSide(color: Color(0xFFD8E9FA))),
               ),
               child: Row(
                 children: [
                   CircleAvatar(
                     radius: 22,
-                    backgroundColor: const Color(0xFF6366F1).withOpacity(0.1),
+                    backgroundColor: const Color(0xFF1769AA).withOpacity(0.1),
                     child: Text(
                       widget.user.name.isNotEmpty
                           ? widget.user.name[0].toUpperCase()
                           : 'U',
                       style: const TextStyle(
-                        color: Color(0xFF6366F1),
+                        color: Color(0xFF1769AA),
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
                       ),
@@ -5422,7 +5443,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF1F2937),
+                            color: Color(0xFF142A44),
                           ),
                         ),
                         Text(
@@ -5443,10 +5464,10 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withOpacity(0.08),
+                      color: const Color(0xFF1769AA).withOpacity(0.08),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: const Color(0xFF6366F1).withOpacity(0.3),
+                        color: const Color(0xFF1769AA).withOpacity(0.3),
                       ),
                     ),
                     child: DropdownButton<int>(
@@ -5456,7 +5477,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF6366F1),
+                        color: Color(0xFF1769AA),
                       ),
                       items: List.generate(3, (i) {
                         final y = DateTime.now().year - 1 + i;
@@ -5489,7 +5510,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
               child: _loading
                   ? const Center(
                       child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation(Color(0xFF6366F1)),
+                        valueColor: AlwaysStoppedAnimation(Color(0xFF1769AA)),
                       ),
                     )
                   : SingleChildScrollView(
@@ -5507,7 +5528,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF1F2937),
+                                  color: Color(0xFF142A44),
                                 ),
                               ),
                               TextButton.icon(
@@ -5517,7 +5538,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                                 icon: const Icon(Icons.tune, size: 14),
                                 label: const Text('Edit Kuota'),
                                 style: TextButton.styleFrom(
-                                  foregroundColor: const Color(0xFF6366F1),
+                                  foregroundColor: const Color(0xFF1769AA),
                                   visualDensity: VisualDensity.compact,
                                 ),
                               ),
@@ -5541,7 +5562,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF1F2937),
+                              color: Color(0xFF142A44),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -5586,9 +5607,9 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
   Widget _buildEmptyHistory() => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: const Color(0xFFF8FAFC),
+      color: const Color(0xFFF5F9FF),
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0xFFE5E7EB)),
+      border: Border.all(color: const Color(0xFFD8E9FA)),
     ),
     child: Row(
       children: [
@@ -5615,7 +5636,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
     final String icon;
     switch (qType) {
       case 'annual':
-        color = const Color(0xFF6366F1);
+        color = const Color(0xFF1769AA);
         icon = '🏖️';
         break;
       case 'birth_leave':
@@ -5638,7 +5659,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: low ? color.withOpacity(0.5) : const Color(0xFFE5E7EB),
+          color: low ? color.withOpacity(0.5) : const Color(0xFFD8E9FA),
           width: low ? 1.5 : 1,
         ),
         boxShadow: [
@@ -5662,7 +5683,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF1F2937),
+                    color: Color(0xFF142A44),
                   ),
                 ),
               ),
@@ -5696,7 +5717,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                   child: LinearProgressIndicator(
                     value: pct,
                     minHeight: 7,
-                    backgroundColor: const Color(0xFFE5E7EB),
+                    backgroundColor: const Color(0xFFD8E9FA),
                     valueColor: AlwaysStoppedAnimation<Color>(color),
                   ),
                 ),
@@ -5762,7 +5783,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
+            border: Border.all(color: const Color(0xFFD8E9FA)),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.03),
@@ -5781,7 +5802,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                   vertical: 10,
                 ),
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF8FAFC),
+                  color: Color(0xFFF5F9FF),
                   borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
                 ),
                 child: Row(
@@ -5797,7 +5818,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1F2937),
+                          color: Color(0xFF142A44),
                         ),
                       ),
                     ),
@@ -5808,7 +5829,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                       ),
                       decoration: BoxDecoration(
                         color: usesQuota
-                            ? const Color(0xFF6366F1).withOpacity(0.1)
+                            ? const Color(0xFF1769AA).withOpacity(0.1)
                             : const Color(0xFF6B7280).withOpacity(0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),
@@ -5818,7 +5839,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                           color: usesQuota
-                              ? const Color(0xFF6366F1)
+                              ? const Color(0xFF1769AA)
                               : const Color(0xFF6B7280),
                         ),
                       ),
@@ -5887,7 +5908,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                             Container(
                               width: 1,
                               height: 30,
-                              color: const Color(0xFFE5E7EB),
+                              color: const Color(0xFFD8E9FA),
                             ),
                         ],
                       ),
@@ -5906,7 +5927,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF1F2937),
+                                      color: Color(0xFF142A44),
                                     ),
                                   ),
                                 ),
@@ -5917,7 +5938,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: const Color(
-                                      0xFF6366F1,
+                                      0xFF1769AA,
                                     ).withOpacity(0.08),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -5926,7 +5947,7 @@ class _EmployeeDetailModalState extends State<_EmployeeDetailModal> {
                                     style: const TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF6366F1),
+                                      color: Color(0xFF1769AA),
                                     ),
                                   ),
                                 ),

@@ -717,7 +717,7 @@ class _OrgApprovalScreenState extends State<OrgApprovalScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: Column(
           mainAxisSize: MainAxisSize.min,
@@ -727,7 +727,7 @@ class _OrgApprovalScreenState extends State<OrgApprovalScreen> {
               style: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF1F2937),
+                color: Color(0xFF142A44),
               ),
             ),
             if (!_isLoading && _items.isNotEmpty)
@@ -748,13 +748,13 @@ class _OrgApprovalScreenState extends State<OrgApprovalScreen> {
         leading: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: const Color(0xFFEAF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios,
-              color: Colors.black87,
+              color: Color(0xFF1769AA),
               size: 18,
             ),
             onPressed: () => Navigator.of(context).pop(totalPending),
@@ -764,11 +764,15 @@ class _OrgApprovalScreenState extends State<OrgApprovalScreen> {
           Container(
             margin: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: const Color(0xFFEAF4FF),
               borderRadius: BorderRadius.circular(12),
             ),
             child: IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.black87, size: 18),
+              icon: const Icon(
+                Icons.refresh,
+                color: Color(0xFF1769AA),
+                size: 18,
+              ),
               onPressed: _load,
             ),
           ),
@@ -778,13 +782,57 @@ class _OrgApprovalScreenState extends State<OrgApprovalScreen> {
     );
   }
 
+  Widget _buildOverviewBanner() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1769AA), Color(0xFF0E4C82)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.approval_rounded, color: Colors.white, size: 30),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Perlu persetujuan Anda',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$totalPending pengajuan menunggu tindakan',
+                  style: const TextStyle(
+                    color: Color(0xFFE2F2FF),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildBody() {
     if (_isLoading) {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(60),
           child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0EA5E9)),
+            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1769AA)),
           ),
         ),
       );
@@ -806,6 +854,8 @@ class _OrgApprovalScreenState extends State<OrgApprovalScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        _buildOverviewBanner(),
+        const SizedBox(height: 18),
         for (final entry in grouped.entries) ...[
           _sectionHeader(entry.key, entry.value.length),
           const SizedBox(height: 8),
@@ -2039,7 +2089,7 @@ class _OrgApprovalScreenState extends State<OrgApprovalScreen> {
           ElevatedButton(
             onPressed: _load,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3B82F6),
+              backgroundColor: const Color(0xFF1769AA),
               foregroundColor: Colors.white,
             ),
             child: const Text('Coba Lagi'),
@@ -2248,7 +2298,7 @@ class _DetailSheetState extends State<_DetailSheet> {
               if (hasTextLaporan) const SizedBox(height: 8),
               _buildLaporanFileRow(
                 icon: Icons.description_outlined,
-                color: const Color(0xFF3B82F6),
+                color: const Color(0xFF1769AA),
                 label: 'Laporan Perjalanan Dinas',
                 fileName: ft.laporanFileName!,
                 fileType: 'laporan',
@@ -2265,8 +2315,7 @@ class _DetailSheetState extends State<_DetailSheet> {
               ..._laporanPaymentFiles.map(
                 (file) => _buildSubmittedPaymentFileRow(file, c),
               ),
-            ]
-            else if (ft.anggaranFileName != null) ...[
+            ] else if (ft.anggaranFileName != null) ...[
               const SizedBox(height: 8),
               _buildLaporanFileRow(
                 icon: Icons.receipt_outlined,
@@ -2357,23 +2406,15 @@ class _DetailSheetState extends State<_DetailSheet> {
                 size: 20,
                 color: accentColor,
               ),
-              onPressed: () => _previewFile(
-                fileId,
-                fileName,
-                isImg: isImage,
-                isPdf: isPdf,
-              ),
+              onPressed: () =>
+                  _previewFile(fileId, fileName, isImg: isImage, isPdf: isPdf),
               tooltip: 'Preview',
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
             ),
           const SizedBox(width: 4),
           IconButton(
-            icon: Icon(
-              Icons.download_rounded,
-              size: 20,
-              color: accentColor,
-            ),
+            icon: Icon(Icons.download_rounded, size: 20, color: accentColor),
             onPressed: () => _downloadFile(fileId, fileName),
             tooltip: 'Download',
             padding: EdgeInsets.zero,

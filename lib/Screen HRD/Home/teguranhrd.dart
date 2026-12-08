@@ -103,24 +103,27 @@ class _TeguranHrdScreenState extends State<TeguranHrdScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF5F9FF),
       appBar: AppBar(
         title: const Text(
           'Teguran Karyawan',
-          style: TextStyle(fontWeight: FontWeight.w700, color: Colors.black87),
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF142A44),
+          ),
         ),
         centerTitle: true,
         elevation: 0,
         backgroundColor: Colors.white,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
+          icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF142A44)),
           onPressed: () => Navigator.of(context).pop(),
         ),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: const Color(0xFF007AFF),
+          labelColor: const Color(0xFF1769AA),
           unselectedLabelColor: Colors.black54,
-          indicatorColor: const Color(0xFF007AFF),
+          indicatorColor: const Color(0xFF1769AA),
           tabs: const [
             Tab(text: 'Buat Teguran'),
             Tab(text: 'Daftar Teguran'),
@@ -152,14 +155,14 @@ class _TeguranHrdScreenState extends State<TeguranHrdScreen>
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: TextField(
               decoration: InputDecoration(
-                hintText: 'Cari nama karyawan / judul / no. surat...',
+                hintText: 'Cari karyawan, judul, atau nomor surat',
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: Colors.white,
                 contentPadding: const EdgeInsets.symmetric(vertical: 0),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                  borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                 ),
               ),
               onChanged: (v) => setState(() => _searchKeyword = v),
@@ -179,6 +182,19 @@ class _TeguranHrdScreenState extends State<TeguranHrdScreen>
                   return ChoiceChip(
                     label: Text(lvl),
                     selected: selected,
+                    selectedColor: const Color(0xFFEAF4FF),
+                    backgroundColor: Colors.white,
+                    side: BorderSide(
+                      color: selected
+                          ? const Color(0xFF1769AA)
+                          : const Color(0xFFD8E9FA),
+                    ),
+                    labelStyle: TextStyle(
+                      color: selected
+                          ? const Color(0xFF1769AA)
+                          : const Color(0xFF64748B),
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
                     onSelected: (_) => setState(() => _levelFilter = lvl),
                   );
                 },
@@ -203,7 +219,7 @@ class _TeguranHrdScreenState extends State<TeguranHrdScreen>
                   )
                 : ListView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                     itemCount: _filteredTeguran.length,
                     itemBuilder: (context, i) => _TeguranListCard(
                       data: _filteredTeguran[i],
@@ -298,7 +314,9 @@ class _CreateTeguranTabState extends State<_CreateTeguranTab> {
   Future<void> _submit() async {
     if (_selectedEmployees.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pilih minimal 1 karyawan yang akan ditegur.')),
+        const SnackBar(
+          content: Text('Pilih minimal 1 karyawan yang akan ditegur.'),
+        ),
       );
       return;
     }
@@ -330,8 +348,8 @@ class _CreateTeguranTabState extends State<_CreateTeguranTab> {
     final successCount = total - failedNames.length;
     final message = failedNames.isEmpty
         ? (total > 1
-            ? 'Berhasil membuat $total teguran.'
-            : 'Teguran berhasil dibuat.')
+              ? 'Berhasil membuat $total teguran.'
+              : 'Teguran berhasil dibuat.')
         : '$successCount/$total teguran berhasil dibuat. Gagal: ${failedNames.join(', ')}';
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -363,6 +381,47 @@ class _CreateTeguranTabState extends State<_CreateTeguranTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF1769AA), Color(0xFF124F82)],
+                ),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Row(
+                children: [
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: Colors.white,
+                    size: 25,
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Buat teguran baru',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        SizedBox(height: 3),
+                        Text(
+                          'Pilih karyawan, tentukan level, lalu lengkapi isi teguran.',
+                          style: TextStyle(color: Colors.white70, fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
             const Text(
               'Pilih Karyawan',
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
@@ -375,9 +434,13 @@ class _CreateTeguranTabState extends State<_CreateTeguranTab> {
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: Colors.white,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                  borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                 ),
               ),
               onChanged: (_) => setState(() {}),
@@ -419,10 +482,10 @@ class _CreateTeguranTabState extends State<_CreateTeguranTab> {
                 const SizedBox(height: 10),
               ],
               Container(
-                constraints: const BoxConstraints(maxHeight: 220),
+                constraints: const BoxConstraints(maxHeight: 280),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: const Color(0xFFD8E9FA)),
                 ),
                 child: _filteredEmployees.isEmpty
                     ? const Padding(
@@ -435,36 +498,49 @@ class _CreateTeguranTabState extends State<_CreateTeguranTab> {
                     : ClipRRect(
                         borderRadius: BorderRadius.circular(11),
                         child: Material(
-                        color: Colors.white,
-                        child: ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: _filteredEmployees.length,
-                        itemBuilder: (context, i) {
-                          final emp = _filteredEmployees[i];
-                          final isSelected = _selectedEmployees.any(
-                            (e) => e.userId == emp.userId,
-                          );
-                          return CheckboxListTile(
-                            value: isSelected,
-                            title: Text(emp.name),
-                            subtitle: Text(
-                              [
-                                emp.jobPosition,
-                                emp.department,
-                              ].where((e) => (e ?? '').isNotEmpty).join(' • '),
-                            ),
-                            onChanged: (checked) => setState(() {
-                              if (checked == true) {
-                                _selectedEmployees.add(emp);
-                              } else {
-                                _selectedEmployees.removeWhere(
-                                  (e) => e.userId == emp.userId,
-                                );
-                              }
-                            }),
-                          );
-                        },
-                        ),
+                          color: Colors.white,
+                          child: ListView.builder(
+                            shrinkWrap: true,
+                            itemCount: _filteredEmployees.length,
+                            itemBuilder: (context, i) {
+                              final emp = _filteredEmployees[i];
+                              final isSelected = _selectedEmployees.any(
+                                (e) => e.userId == emp.userId,
+                              );
+                              return CheckboxListTile(
+                                value: isSelected,
+                                activeColor: const Color(0xFF1769AA),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 3,
+                                ),
+                                title: Text(
+                                  emp.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF142A44),
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  [emp.jobPosition, emp.department]
+                                      .where((e) => (e ?? '').isNotEmpty)
+                                      .join(' • '),
+                                ),
+                                onChanged: (checked) => setState(() {
+                                  if (checked == true) {
+                                    _selectedEmployees.add(emp);
+                                  } else {
+                                    _selectedEmployees.removeWhere(
+                                      (e) => e.userId == emp.userId,
+                                    );
+                                  }
+                                }),
+                              );
+                            },
+                          ),
                         ),
                       ),
               ),
@@ -478,6 +554,7 @@ class _CreateTeguranTabState extends State<_CreateTeguranTab> {
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
+              runSpacing: 8,
               children: _levels.map((lvl) {
                 final selected = _level == lvl;
                 final color = _colorForLevel(lvl);
@@ -508,7 +585,7 @@ class _CreateTeguranTabState extends State<_CreateTeguranTab> {
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                  borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                 ),
               ),
               validator: (v) =>
@@ -530,7 +607,7 @@ class _CreateTeguranTabState extends State<_CreateTeguranTab> {
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                  borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                 ),
               ),
             ),
@@ -544,15 +621,22 @@ class _CreateTeguranTabState extends State<_CreateTeguranTab> {
             InkWell(
               onTap: _pickDate,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: const Color(0xFFD8E9FA)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.calendar_today_outlined, size: 18, color: Colors.grey),
+                    const Icon(
+                      Icons.calendar_today_outlined,
+                      size: 18,
+                      color: Colors.grey,
+                    ),
                     const SizedBox(width: 10),
                     Text(DateFormat('d MMMM yyyy', 'id_ID').format(_tanggal)),
                   ],
@@ -566,7 +650,7 @@ class _CreateTeguranTabState extends State<_CreateTeguranTab> {
               child: ElevatedButton(
                 onPressed: _submitting ? null : _submit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF007AFF),
+                  backgroundColor: const Color(0xFF1769AA),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -629,10 +713,8 @@ class _TeguranListCardState extends State<_TeguranListCard> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => _EditTeguranSheet(
-        data: data,
-        currentUserId: widget.currentUserId,
-      ),
+      builder: (context) =>
+          _EditTeguranSheet(data: data, currentUserId: widget.currentUserId),
     );
     if (updated == true) widget.onUpdated();
   }
@@ -660,9 +742,9 @@ class _TeguranListCardState extends State<_TeguranListCard> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal membuka surat: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Gagal membuka surat: $e')));
     } finally {
       if (mounted) setState(() => _downloading = false);
     }
@@ -699,8 +781,13 @@ class _TeguranListCardState extends State<_TeguranListCard> {
     final color = _colorForLevel(data.level);
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 2,
+      color: Colors.white,
+      surfaceTintColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFD8E9FA)),
+      ),
+      elevation: 0,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -719,20 +806,34 @@ class _TeguranListCardState extends State<_TeguranListCard> {
                     children: [
                       Text(
                         data.userName ?? data.userId,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          color: Color(0xFF142A44),
+                        ),
                       ),
-                      if ((data.jobPosition ?? '').isNotEmpty || (data.department ?? '').isNotEmpty)
+                      if ((data.jobPosition ?? '').isNotEmpty ||
+                          (data.department ?? '').isNotEmpty)
                         Text(
-                          [data.jobPosition, data.department]
-                              .where((e) => (e ?? '').isNotEmpty)
-                              .join(' • '),
-                          style: TextStyle(fontSize: 11.5, color: Colors.grey[600]),
+                          [
+                            data.jobPosition,
+                            data.department,
+                          ].where((e) => (e ?? '').isNotEmpty).join(' • '),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: Colors.grey[600],
+                          ),
                         ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: color.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(8),
@@ -751,13 +852,19 @@ class _TeguranListCardState extends State<_TeguranListCard> {
             const SizedBox(height: 10),
             Text(
               data.judul,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                color: Color(0xFF142A44),
+              ),
             ),
             if ((data.deskripsi ?? '').isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 data.deskripsi!,
-                maxLines: 3,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: Colors.grey[700], fontSize: 12.5),
               ),
@@ -765,14 +872,22 @@ class _TeguranListCardState extends State<_TeguranListCard> {
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.calendar_today_outlined, size: 13, color: Colors.grey[500]),
+                Icon(
+                  Icons.calendar_today_outlined,
+                  size: 13,
+                  color: Colors.grey[500],
+                ),
                 const SizedBox(width: 4),
                 Text(
                   DateFormat('d MMM yyyy', 'id_ID').format(data.tanggal),
                   style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
                 const SizedBox(width: 14),
-                Icon(Icons.confirmation_number, size: 13, color: Colors.grey[500]),
+                Icon(
+                  Icons.confirmation_number,
+                  size: 13,
+                  color: Colors.grey[500],
+                ),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
@@ -784,8 +899,11 @@ class _TeguranListCardState extends State<_TeguranListCard> {
               ],
             ),
             const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            const Divider(height: 1, color: Color(0xFFD8E9FA)),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 4,
               children: [
                 TextButton.icon(
                   onPressed: _showEditSheet,
@@ -797,7 +915,6 @@ class _TeguranListCardState extends State<_TeguranListCard> {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
-                const SizedBox(width: 12),
                 _downloading
                     ? const SizedBox(
                         width: 18,
@@ -806,7 +923,10 @@ class _TeguranListCardState extends State<_TeguranListCard> {
                       )
                     : TextButton.icon(
                         onPressed: _downloadAndOpenSurat,
-                        icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                        icon: const Icon(
+                          Icons.picture_as_pdf_outlined,
+                          size: 16,
+                        ),
                         label: const Text('Lihat/Unduh Surat'),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -831,10 +951,7 @@ class _EditTeguranSheet extends StatefulWidget {
   final TeguranData data;
   final String currentUserId;
 
-  const _EditTeguranSheet({
-    required this.data,
-    required this.currentUserId,
-  });
+  const _EditTeguranSheet({required this.data, required this.currentUserId});
 
   @override
   State<_EditTeguranSheet> createState() => _EditTeguranSheetState();
@@ -854,7 +971,9 @@ class _EditTeguranSheetState extends State<_EditTeguranSheet> {
   void initState() {
     super.initState();
     _judulController = TextEditingController(text: widget.data.judul);
-    _deskripsiController = TextEditingController(text: widget.data.deskripsi ?? '');
+    _deskripsiController = TextEditingController(
+      text: widget.data.deskripsi ?? '',
+    );
     _level = widget.data.level;
     _tanggal = widget.data.tanggal;
   }
@@ -937,7 +1056,10 @@ class _EditTeguranSheetState extends State<_EditTeguranSheet> {
                   const Expanded(
                     child: Text(
                       'Edit Teguran',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -988,11 +1110,12 @@ class _EditTeguranSheetState extends State<_EditTeguranSheet> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                    borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                   ),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Judul wajib diisi.' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Judul wajib diisi.'
+                    : null,
               ),
               const SizedBox(height: 16),
 
@@ -1009,7 +1132,7 @@ class _EditTeguranSheetState extends State<_EditTeguranSheet> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                    borderSide: const BorderSide(color: Color(0xFFD8E9FA)),
                   ),
                 ),
               ),
@@ -1023,15 +1146,22 @@ class _EditTeguranSheetState extends State<_EditTeguranSheet> {
               InkWell(
                 onTap: _pickDate,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                    border: Border.all(color: const Color(0xFFD8E9FA)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_today_outlined, size: 18, color: Colors.grey),
+                      const Icon(
+                        Icons.calendar_today_outlined,
+                        size: 18,
+                        color: Colors.grey,
+                      ),
                       const SizedBox(width: 10),
                       Text(DateFormat('d MMMM yyyy', 'id_ID').format(_tanggal)),
                     ],
@@ -1045,7 +1175,7 @@ class _EditTeguranSheetState extends State<_EditTeguranSheet> {
                 child: ElevatedButton(
                   onPressed: _submitting ? null : _submit,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF007AFF),
+                    backgroundColor: const Color(0xFF1769AA),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),

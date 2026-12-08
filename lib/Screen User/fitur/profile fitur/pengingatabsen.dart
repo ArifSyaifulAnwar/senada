@@ -58,7 +58,8 @@ class _PengingatAbsenScreenState extends State<PengingatAbsenScreen> {
           'Pengingat Absen',
           style: TextStyle(
             fontSize: isSmallScreen ? 16 : 18,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w800,
+            color: const Color(0xFF142A44),
           ),
         ),
         leading: IconButton(
@@ -66,11 +67,11 @@ class _PengingatAbsenScreenState extends State<PengingatAbsenScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        foregroundColor: const Color(0xFF142A44),
         elevation: 0,
-        centerTitle: true,
+        centerTitle: false,
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF5F9FF),
       body: _isLoadingInitial
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
@@ -79,10 +80,54 @@ class _PengingatAbsenScreenState extends State<PengingatAbsenScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1769AA),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(
+                            Icons.notifications_active_outlined,
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                          SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Tetap tepat waktu',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  'Kelola notifikasi pengingat absensi Anda.',
+                                  style: TextStyle(
+                                    color: Color(0xFFEAF4FF),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     Card(
-                      elevation: 2,
+                      color: Colors.white,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(18),
+                        side: const BorderSide(color: Color(0xFFD8E9FA)),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -97,7 +142,8 @@ class _PengingatAbsenScreenState extends State<PengingatAbsenScreen> {
                           title: Text(
                             'Aktifkan Pengingat Absen',
                             style: TextStyle(
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF142A44),
                               fontSize: isSmallScreen ? 13 : 14,
                             ),
                           ),
@@ -115,7 +161,7 @@ class _PengingatAbsenScreenState extends State<PengingatAbsenScreen> {
                           ),
                           value: _enabled,
                           onChanged: _isSaving ? null : _onToggle,
-                          activeColor: Colors.blue,
+                          activeColor: const Color(0xFF1769AA),
                           secondary: _isSaving
                               ? const SizedBox(
                                   width: 20,
@@ -128,7 +174,9 @@ class _PengingatAbsenScreenState extends State<PengingatAbsenScreen> {
                                   _enabled
                                       ? Icons.notifications_active_outlined
                                       : Icons.notifications_off_outlined,
-                                  color: _enabled ? Colors.blue : Colors.grey,
+                                  color: _enabled
+                                      ? const Color(0xFF1769AA)
+                                      : Colors.grey,
                                 ),
                         ),
                       ),
@@ -137,14 +185,18 @@ class _PengingatAbsenScreenState extends State<PengingatAbsenScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.blue[50],
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.blue[100]!),
+                        color: const Color(0xFFEAF4FF),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFFD8E9FA)),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.info_outline, color: Colors.blue[700], size: 18),
+                          const Icon(
+                            Icons.info_outline,
+                            color: Color(0xFF1769AA),
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -156,7 +208,7 @@ class _PengingatAbsenScreenState extends State<PengingatAbsenScreen> {
                               'Tidak muncul di hari libur/weekend '
                               'atau di luar jadwal kerja Anda.',
                               style: TextStyle(
-                                color: Colors.blue[900],
+                                color: const Color(0xFF142A44),
                                 fontSize: isSmallScreen ? 11 : 12,
                               ),
                             ),

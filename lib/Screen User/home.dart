@@ -40,7 +40,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final double scale = size.width / 375.0;
+    final double scale = (size.width / 375.0).clamp(0.9, 1.15);
     final isWeb = _isWide(context);
 
     final List<Widget> pages = [
@@ -101,18 +101,18 @@ class _HomePageState extends State<HomePage> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2E57C9).withOpacity(0.1),
+                  color: const Color(0xFFEAF4FF),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.fingerprint,
-                  color: Color(0xFF2E57C9),
+                  color: Color(0xFF1769AA),
                   size: 22,
                 ),
               ),
             ),
             selectedIconTheme: const IconThemeData(
-              color: Color(0xFF2E57C9),
+              color: Color(0xFF1769AA),
               size: 24,
             ),
             unselectedIconTheme: IconThemeData(
@@ -120,7 +120,7 @@ class _HomePageState extends State<HomePage> {
               size: 22,
             ),
             selectedLabelTextStyle: const TextStyle(
-              color: Color(0xFF2E57C9),
+              color: Color(0xFF1769AA),
               fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
@@ -128,7 +128,7 @@ class _HomePageState extends State<HomePage> {
               color: Colors.grey[500],
               fontSize: 11,
             ),
-            indicatorColor: const Color(0xFF2E57C9).withOpacity(0.1),
+            indicatorColor: const Color(0xFFEAF4FF),
             destinations: navItems
                 .map(
                   (item) => NavigationRailDestination(
@@ -161,25 +161,17 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       body: pages[myCurrentIndex],
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: Container(
+      floatingActionButton: SizedBox(
         width: 60 * scale,
         height: 60 * scale,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: const Color(0xFF2E57C9),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.blueAccent.withOpacity(0.4),
-              blurRadius: 12 * scale,
-              offset: Offset(0, 6 * scale),
-            ),
-          ],
-        ),
         child: FloatingActionButton(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
+          backgroundColor: const Color(0xFF1769AA),
+          foregroundColor: Colors.white,
+          elevation: 4,
+          shape: const CircleBorder(),
+          tooltip: 'Buka absensi',
           onPressed: () => setState(() => myCurrentIndex = 2),
-          child: Icon(Icons.camera_alt, size: 24 * scale, color: Colors.white),
+          child: Icon(Icons.camera_alt_rounded, size: 24 * scale),
         ),
       ),
       bottomNavigationBar: BottomAppBar(
@@ -214,13 +206,13 @@ class _HomePageState extends State<HomePage> {
       child: Container(
         padding: EdgeInsets.all(6 * scale),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.blue.shade50 : Colors.transparent,
+          color: isSelected ? const Color(0xFFEAF4FF) : Colors.transparent,
           borderRadius: BorderRadius.circular(12 * scale),
         ),
         child: Icon(
           icon,
           size: 24 * scale,
-          color: isSelected ? const Color(0xFF2E57C9) : Colors.grey,
+          color: isSelected ? const Color(0xFF1769AA) : Colors.grey,
         ),
       ),
     );

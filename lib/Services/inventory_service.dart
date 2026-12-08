@@ -213,8 +213,7 @@ class InventoryRequestModel {
     reviewedAt: (j['ReviewedAt'] ?? j['reviewedAt']) != null
         ? DateTime.tryParse((j['ReviewedAt'] ?? j['reviewedAt']).toString())
         : null,
-    rejectionReason: (j['RejectionReason'] ?? j['rejectionReason'])
-        ?.toString(),
+    rejectionReason: (j['RejectionReason'] ?? j['rejectionReason'])?.toString(),
     createdAt:
         DateTime.tryParse(
           (j['CreatedAt'] ?? j['createdAt'] ?? '').toString(),
@@ -307,6 +306,95 @@ class InventoryService {
     final pascal = key[0].toUpperCase() + key.substring(1);
     if (body.containsKey(pascal)) return body[pascal];
     return null;
+  }
+
+  static Future<ApiResponse<Map<String, dynamic>>> createNewItemRequest({
+    required String userId,
+    required String namaBarang,
+    required DateTime tanggalPinjam,
+    required DateTime tanggalRencanaKembali,
+    String? catatan,
+  }) async {
+    try {
+      final res = await http.post(
+        Uri.parse('$baseURL$_base/request-new-item'),
+        headers: await _jsonHeaders(),
+        body: jsonEncode({
+          'userId': userId,
+          'namaBarang': namaBarang,
+          'tanggalPinjam': tanggalPinjam.toIso8601String(),
+          'tanggalRencanaKembali': tanggalRencanaKembali.toIso8601String(),
+          'catatan': catatan,
+        }),
+      );
+      final body = jsonDecode(res.body) as Map<String, dynamic>;
+      return ApiResponse(
+        success: _get(body, 'success') == true,
+        message: (_get(body, 'message') ?? 'Gagal mengirim usulan').toString(),
+        data: _get(body, 'data') is Map
+            ? Map<String, dynamic>.from(_get(body, 'data') as Map)
+            : null,
+      );
+    } catch (e) {
+      return ApiResponse(success: false, message: 'Koneksi bermasalah: $e');
+    }
+  }
+
+  static Future<ApiResponse<List<Map<String, dynamic>>>> getNewItemRequests({
+    required String userId,
+    bool pendingOnly = false,
+  }) async {
+    try {
+      final route = pendingOnly
+          ? 'request-new-item-get-pending'
+          : 'request-new-item-get-my';
+      final res = await http.post(
+        Uri.parse('$baseURL$_base/$route'),
+        headers: await _jsonHeaders(),
+        body: jsonEncode({'userId': userId}),
+      );
+      final body = jsonDecode(res.body) as Map<String, dynamic>;
+      final data = _get(body, 'data');
+      final items = data is Map
+          ? _get(Map<String, dynamic>.from(data), 'items')
+          : null;
+      return ApiResponse(
+        success: _get(body, 'success') == true,
+        message: (_get(body, 'message') ?? '').toString(),
+        data: items is List
+            ? items.map((e) => Map<String, dynamic>.from(e as Map)).toList()
+            : [],
+      );
+    } catch (e) {
+      return ApiResponse(success: false, message: 'Koneksi bermasalah: $e');
+    }
+  }
+
+  static Future<ApiResponse<void>> reviewNewItemRequest({
+    required int id,
+    required String reviewedBy,
+    required String status,
+    String? rejectionReason,
+  }) async {
+    try {
+      final res = await http.post(
+        Uri.parse('$baseURL$_base/request-new-item-review'),
+        headers: await _jsonHeaders(),
+        body: jsonEncode({
+          'id': id,
+          'reviewedBy': reviewedBy,
+          'status': status,
+          'rejectionReason': rejectionReason,
+        }),
+      );
+      final body = jsonDecode(res.body) as Map<String, dynamic>;
+      return ApiResponse(
+        success: _get(body, 'success') == true,
+        message: (_get(body, 'message') ?? 'Gagal memproses usulan').toString(),
+      );
+    } catch (e) {
+      return ApiResponse(success: false, message: 'Koneksi bermasalah: $e');
+    }
   }
 
   static Future<bool> isHeadHrd({required String userId}) async {

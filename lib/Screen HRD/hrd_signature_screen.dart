@@ -649,7 +649,7 @@ class _HrdSignatureScreenState extends State<HrdSignatureScreen> {
               if (hasTtd)
                 _iconBtn(
                   Icons.visibility_rounded,
-                  const Color(0xFF3B82F6),
+                  const Color(0xFF1769AA),
                   'Preview',
                   () => _previewTtd(user),
                 ),
