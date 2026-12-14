@@ -3,6 +3,7 @@
 
 import 'dart:io';
 import 'package:absensikaryawan/Services/teguran_service.dart';
+import 'package:absensikaryawan/Services/teguran_excel_export.dart';
 import 'package:absensikaryawan/Screen%20User/Screen%20HRD/hrd_employee_service.dart';
 import 'package:absensikaryawan/models/employee_models.dart';
 import 'package:absensikaryawan/utils/web_file_download.dart';
@@ -32,6 +33,7 @@ class _TeguranHrdScreenState extends State<TeguranHrdScreen>
 
   List<TeguranData> _allTeguran = [];
   bool _loadingList = true;
+  bool _exportingExcel = false;
   String _searchKeyword = '';
   String _levelFilter = 'Semua';
 
@@ -100,6 +102,70 @@ class _TeguranHrdScreenState extends State<TeguranHrdScreen>
     }).toList();
   }
 
+  Future<void> _exportAllTeguranExcel() async {
+    if (_exportingExcel) return;
+    if (_hrdUserId == null || _hrdUserId!.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sesi HRD tidak tersedia. Login ulang.')),
+      );
+      return;
+    }
+    setState(() => _exportingExcel = true);
+    try {
+      // Ambil ulang dari server supaya ekspor tidak memakai daftar UI yang
+      // mungkin sedang difilter atau belum diperbarui.
+      final warnings = await TeguranService.getAllTeguran(
+        _hrdUserId!,
+        throwOnError: true,
+      );
+      final employees = <EmployeeApiData>[];
+      for (var page = 1; ; page++) {
+        final response = await HrdEmployeeService.getEmployeeList(
+          page: page,
+          pageSize: 200,
+          forceRefresh: true,
+        );
+        if (!response.success || response.data == null) {
+          throw Exception('Daftar karyawan gagal dimuat: ${response.message}');
+        }
+        employees.addAll(response.data!.data);
+        if (page >= response.data!.totalPages || response.data!.data.isEmpty) {
+          break;
+        }
+      }
+      final bytes = TeguranExcelExport.build(
+        employees: employees,
+        warnings: warnings,
+      );
+      if (bytes == null) throw Exception('File Excel gagal dibuat.');
+      final fileName =
+          'Rekap_Teguran_Semua_Karyawan_${DateFormat('yyyyMMdd_HHmm').format(DateTime.now())}.xlsx';
+      if (kIsWeb) {
+        downloadFileWeb(fileName, bytes);
+      } else {
+        final dir = await getApplicationDocumentsDirectory();
+        final file = File('${dir.path}/$fileName');
+        await file.writeAsBytes(bytes, flush: true);
+        await OpenFile.open(file.path);
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Rekap ${warnings.length} teguran berhasil dibuat.'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal ekspor teguran: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _exportingExcel = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -151,6 +217,44 @@ class _TeguranHrdScreenState extends State<TeguranHrdScreen>
       onRefresh: _loadTeguranList,
       child: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Rekap seluruh karyawan',
+                    style: TextStyle(
+                      color: const Color(0xFF142A44),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _exportingExcel ? null : _exportAllTeguranExcel,
+                  icon: _exportingExcel
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.file_download_outlined, size: 18),
+                  label: Text(_exportingExcel ? 'Menyiapkan' : 'Export Excel'),
+                ),
+              ],
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Ekspor mencakup semua karyawan dan seluruh teguran, tanpa filter tampilan.',
+                style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              ),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: TextField(

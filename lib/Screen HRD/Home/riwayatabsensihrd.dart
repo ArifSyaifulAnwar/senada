@@ -782,7 +782,8 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
         // ← Filter dari date picker dashboard
         startDateToSend = _dashboardDate;
         endDateToSend = _dashboardDate;
-      } else if (selectedTimeRange == 'Pilih Periode' &&
+      } else if ((selectedTimeRange == 'Pilih Periode' ||
+              selectedTimeRange == '6 Periode Kerja') &&
           customDateRange != null) {
         startDateToSend = customDateRange!.start;
         endDateToSend = customDateRange!.end;
@@ -871,9 +872,25 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
       });
     }
     try {
+      if (selectedTimeRange == '6 Periode Kerja' &&
+          selectedStatusFilter == 'Tidak Hadir' &&
+          customDateRange != null) {
+        if (selectedOffice != null) {
+          setState(() {
+            isLoading = false;
+            errorMessage =
+                'Hari tanpa absensi tidak memiliki kantor. Hapus filter kantor untuk melihat alpa sesuai rekap.';
+          });
+          return;
+        }
+        await _loadSixPeriodAbsences();
+        return;
+      }
       String? timeRangeToSend;
       DateTime? startDateToSend, endDateToSend;
-      if (selectedTimeRange == 'Pilih Periode' && customDateRange != null) {
+      if ((selectedTimeRange == 'Pilih Periode' ||
+              selectedTimeRange == '6 Periode Kerja') &&
+          customDateRange != null) {
         startDateToSend = customDateRange!.start;
         endDateToSend = customDateRange!.end;
       } else if (selectedTimeRange != 'Semua Data') {
@@ -923,6 +940,122 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
     }
   }
 
+  // API status "Tidak Hadir" hanya mengembalikan baris yang tersimpan. Rekap
+  // Excel juga menghitung hari kerja tanpa baris sama sekali, jadi untuk
+  // rentang enam periode view harus menghitung gap dari data terbaru.
+  Future<void> _loadSixPeriodAbsences() async {
+    final range = customDateRange!;
+    try {
+      final start = _onlyDate(range.start);
+      final end = _onlyDate(range.end);
+      final today = _onlyDate(DateTime.now());
+      final calendar = await _getCalendarEventsForExportRange(start, end);
+      final izin = await _getApprovedIzinMapForExportRange(start, end);
+      final joined = await _getJoinDateMap();
+      final records = <String, Map<String, AdminAttendanceData>>{};
+      for (var page = 1; ; page++) {
+        final response = await _adminService.getAllAttendanceData(
+          filterUserId: selectedEmployee?.userId,
+          startDate: start,
+          endDate: end,
+          page: page,
+          pageSize: 500,
+        );
+        if (!response.success || response.data == null) {
+          throw Exception(response.message);
+        }
+        final data = response.data!;
+        for (final item in data.data) {
+          final key = DateFormat('yyyy-MM-dd').format(item.attendanceDate);
+          records.putIfAbsent(item.userId, () => {})[key] = item;
+        }
+        if (page >= data.totalPages || data.data.isEmpty) break;
+      }
+
+      final result = <AdminAttendanceData>[];
+      for (final user in employees) {
+        if (!user.isActive || user.userId.isEmpty) continue;
+        if (selectedEmployee != null &&
+            user.userId != selectedEmployee!.userId) {
+          continue;
+        }
+        if (selectedDepartment != null &&
+            user.department != selectedDepartment) {
+          continue;
+        }
+        if (searchTerm.isNotEmpty &&
+            !user.name.toLowerCase().contains(searchTerm.toLowerCase()) &&
+            !user.userId.toLowerCase().contains(searchTerm.toLowerCase())) {
+          continue;
+        }
+        var date = start;
+        while (!date.isAfter(end) && !date.isAfter(today)) {
+          final custom = _workDaysMap[user.userId];
+          final join = joined[user.userId];
+          if (!_isLiburExport(date, calendar) &&
+              (join == null || !date.isBefore(join)) &&
+              (custom == null || custom.contains(date.weekday))) {
+            final key = DateFormat('yyyy-MM-dd').format(date);
+            final record = records[user.userId]?[key];
+            final approved = izin['${user.userId}_$key']?.toLowerCase() ?? '';
+            final status = (record?.checkInStatus ?? '').toLowerCase();
+            final hasFullDayLeave =
+                approved.isNotEmpty && !approved.contains('datang terlambat');
+            final isSickOrPermitted =
+                approved.contains('sakit') ||
+                status.contains('sakit') ||
+                hasFullDayLeave ||
+                (approved.isEmpty &&
+                    (status.contains('izin') || status.contains('cuti')));
+            final dayClosed =
+                date.isBefore(today) ||
+                (date.isAtSameMomentAs(today) && DateTime.now().hour >= 17);
+            if (record?.checkInTime == null &&
+                !isSickOrPermitted &&
+                dayClosed) {
+              result.add(
+                record ??
+                    AdminAttendanceData(
+                      id: -1,
+                      userId: user.userId,
+                      userName: user.name,
+                      employeeId: user.employeeId,
+                      department: user.department,
+                      attendanceDate: date,
+                      checkInStatus: 'Tidak Hadir',
+                      checkOutStatus: '',
+                      notes: 'Belum ada catatan absensi',
+                      createdAt: date,
+                      updatedAt: date,
+                      displayStatus: 'Tidak Hadir',
+                      formattedCheckIn: '-',
+                      formattedCheckOut: '-',
+                    ),
+              );
+            }
+          }
+          date = date.add(const Duration(days: 1));
+        }
+      }
+      result.sort((a, b) => b.attendanceDate.compareTo(a.attendanceDate));
+      if (!mounted) return;
+      setState(() {
+        attendanceData = result;
+        currentPage = 1;
+        totalPages = 1;
+        hasMoreData = false;
+        isLoading = false;
+        errorMessage = '';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        isLoading = false;
+        errorMessage = 'Daftar alpa belum dapat dimuat: $e';
+      });
+    }
+  }
+
   Future<void> _loadMoreData() async {
     if (!hasMoreData || isLoading) return;
     setState(() => currentPage++);
@@ -930,7 +1063,29 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
   }
 
   Future<void> _refreshData() async {
-    await Future.wait([_loadDefaultWorkPeriod(), _loadAnalyticsPeriods()]);
+    if (selectedTimeRange == '6 Periode Kerja') {
+      try {
+        final periods = await _loadContiguousPeriods();
+        if (!mounted) return;
+        if (periods.length < 6) {
+          _showErrorSnackBar('Enam periode kerja berurutan belum tersedia.');
+          return;
+        }
+        setState(() {
+          customDateRange = DateTimeRange(
+            start: _onlyDate(periods[5].tanggalMulai),
+            end: _onlyDate(periods.first.tanggalSelesai),
+          );
+        });
+      } catch (e) {
+        if (mounted) _showErrorSnackBar('Gagal memperbarui periode: $e');
+        return;
+      }
+    } else if (selectedTimeRange == 'Pilih Periode' &&
+        customDateRange == null) {
+      await _loadDefaultWorkPeriod();
+    }
+    await _loadAnalyticsPeriods();
     await _loadInitialData();
   }
 
@@ -1083,50 +1238,51 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
     DateTime endDate,
   ) async {
     final map = <String, String>{};
-      // Kumpulkan semua kombinasi (tahun, bulan) yang dilewati rentang
-      // export — getAllTimeOffs difilter per bulan, jadi range yang
-      // melintasi beberapa bulan perlu beberapa kali panggil.
-      final months = <String, (int, int)>{};
-      var cursor = DateTime(startDate.year, startDate.month, 1);
-      final endCursor = DateTime(endDate.year, endDate.month, 1);
-      while (!cursor.isAfter(endCursor)) {
-        months['${cursor.year}-${cursor.month}'] = (cursor.year, cursor.month);
-        cursor = DateTime(cursor.year, cursor.month + 1, 1);
-      }
+    // Kumpulkan semua kombinasi (tahun, bulan) yang dilewati rentang
+    // export — getAllTimeOffs difilter per bulan, jadi range yang
+    // melintasi beberapa bulan perlu beberapa kali panggil.
+    final months = <String, (int, int)>{};
+    var cursor = DateTime(startDate.year, startDate.month, 1);
+    final endCursor = DateTime(endDate.year, endDate.month, 1);
+    while (!cursor.isAfter(endCursor)) {
+      months['${cursor.year}-${cursor.month}'] = (cursor.year, cursor.month);
+      cursor = DateTime(cursor.year, cursor.month + 1, 1);
+    }
 
-      for (final ym in months.values) {
-        final res = await TimeOffAdminService.getAllTimeOffs(
-          adminId: _currentUserId ?? '',
-          status: 'Approved',
-          yearFilter: ym.$1,
-          monthFilter: ym.$2,
+    for (final ym in months.values) {
+      final res = await TimeOffAdminService.getAllTimeOffs(
+        adminId: _currentUserId ?? '',
+        status: 'Approved',
+        yearFilter: ym.$1,
+        monthFilter: ym.$2,
+      );
+      if (!res.success || res.data == null) {
+        throw Exception(
+          'Data izin ${ym.$2}/${ym.$1} gagal dimuat: ${res.message}',
         );
-        if (!res.success || res.data == null) {
-          throw Exception('Data izin ${ym.$2}/${ym.$1} gagal dimuat: ${res.message}');
-        }
+      }
 
-        for (final izin in res.data!) {
-          final mulai = DateTime(
-            izin.tanggalMulai.year,
-            izin.tanggalMulai.month,
-            izin.tanggalMulai.day,
-          );
-          final selesai = DateTime(
-            izin.tanggalSelesai.year,
-            izin.tanggalSelesai.month,
-            izin.tanggalSelesai.day,
-          );
-          var d = mulai;
-          while (!d.isAfter(selesai)) {
-            if (!d.isBefore(startDate) && !d.isAfter(endDate)) {
-              final key =
-                  '${izin.userId}_${DateFormat('yyyy-MM-dd').format(d)}';
-              map[key] = izin.jenisTimeOff;
-            }
-            d = d.add(const Duration(days: 1));
+      for (final izin in res.data!) {
+        final mulai = DateTime(
+          izin.tanggalMulai.year,
+          izin.tanggalMulai.month,
+          izin.tanggalMulai.day,
+        );
+        final selesai = DateTime(
+          izin.tanggalSelesai.year,
+          izin.tanggalSelesai.month,
+          izin.tanggalSelesai.day,
+        );
+        var d = mulai;
+        while (!d.isAfter(selesai)) {
+          if (!d.isBefore(startDate) && !d.isAfter(endDate)) {
+            final key = '${izin.userId}_${DateFormat('yyyy-MM-dd').format(d)}';
+            map[key] = izin.jenisTimeOff;
           }
+          d = d.add(const Duration(days: 1));
         }
       }
+    }
     return map;
   }
 
@@ -1165,7 +1321,9 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
     final map = <String, DateTime>{};
     final res = await HrdEmployeeService.getEmployeeList(pageSize: 1000);
     if (!res.success || res.data == null) {
-      throw Exception('Tanggal bergabung karyawan gagal dimuat: ${res.message}');
+      throw Exception(
+        'Tanggal bergabung karyawan gagal dimuat: ${res.message}',
+      );
     }
     for (final e in res.data!.data) {
       final jd = e.joinDate;
@@ -1740,24 +1898,64 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
     }
   }
 
-  Future<void> _exportMultiPeriod() async {
+  List<HrdWorkPeriod> _contiguousPeriods(Iterable<HrdWorkPeriod> source) {
+    final candidates = source.toList()
+      ..sort((a, b) => b.tanggalMulai.compareTo(a.tanggalMulai));
+    final periods = <HrdWorkPeriod>[];
+    if (candidates.isEmpty) return periods;
+    final latestStart = _onlyDate(candidates.first.tanggalMulai);
+    final latest = candidates
+        .where((p) => _onlyDate(p.tanggalMulai) == latestStart)
+        .toList();
+    if (latest.length != 1) return periods;
+    periods.add(latest.single);
+    while (true) {
+      final expectedEnd = _onlyDate(
+        periods.last.tanggalMulai,
+      ).subtract(const Duration(days: 1));
+      final previous = candidates
+          .where((p) => _onlyDate(p.tanggalSelesai) == expectedEnd)
+          .toList();
+      if (previous.length != 1) break;
+      periods.add(previous.single);
+    }
+    return periods;
+  }
+
+  Future<List<HrdWorkPeriod>> _loadContiguousPeriods() async {
     final today = _onlyDate(DateTime.now());
     final years = [today.year - 2, today.year - 1, today.year];
     final responses = await Future.wait(
       years.map((year) => _adminService.getWorkPeriodsByYear(tahun: year)),
     );
-    if (!mounted) return;
+    if (responses.any((r) => !r.success || r.data == null)) {
+      throw Exception('Periode kerja perusahaan gagal dimuat.');
+    }
     final byId = <int, HrdWorkPeriod>{};
     for (final response in responses) {
       for (final period in response.data ?? <HrdWorkPeriod>[]) {
         if (!period.tanggalMulai.isAfter(today)) byId[period.id] = period;
       }
     }
-    final periods = byId.values.toList()
-      ..sort((a, b) => b.tanggalMulai.compareTo(a.tanggalMulai));
+    // Perusahaan bisa memiliki beberapa baris periode untuk bulan yang sama.
+    // Ambil hanya rantai yang tanggalnya benar-benar berurutan; mengurutkan
+    // semua baris lalu take(6) dapat melewati Juli karena duplikat Juni.
+    return _contiguousPeriods(byId.values);
+  }
+
+  Future<void> _exportMultiPeriod() async {
+    final today = _onlyDate(DateTime.now());
+    late final List<HrdWorkPeriod> periods;
+    try {
+      periods = await _loadContiguousPeriods();
+    } catch (e) {
+      if (mounted) _showErrorSnackBar(e.toString());
+      return;
+    }
+    if (!mounted) return;
     if (periods.length < 2) {
       _showErrorSnackBar(
-        'Minimal dua periode kerja perusahaan harus tersedia.',
+        'Periode kerja berurutan tidak ditemukan atau memiliki duplikat. Periksa kalender HRD.',
       );
       return;
     }
@@ -6037,6 +6235,34 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
     }
   }
 
+  Future<void> _selectSixWorkPeriods() async {
+    try {
+      final periods = await _loadContiguousPeriods();
+      if (!mounted) return;
+      if (periods.length < 6) {
+        _showErrorSnackBar(
+          'Enam periode kerja berurutan belum tersedia. Periksa kalender HRD.',
+        );
+        return;
+      }
+      final selected = periods.take(6).toList();
+      setState(() {
+        selectedTimeRange = '6 Periode Kerja';
+        selectedOffice = null;
+        customDateRange = DateTimeRange(
+          start: _onlyDate(selected.last.tanggalMulai),
+          end: _onlyDate(selected.first.tanggalSelesai),
+        );
+      });
+      await Future.wait([
+        _loadAttendanceData(refresh: true),
+        _loadDashboardStats(),
+      ]);
+    } catch (e) {
+      if (mounted) _showErrorSnackBar('Gagal memuat periode kerja: $e');
+    }
+  }
+
   Color _statusColor(String s) {
     final l = s.toLowerCase();
     if (l.contains('tepat') || l == 'on_time') return Colors.green;
@@ -6212,6 +6438,27 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                       _loadDashboardStats(),
                       _loadTidakHadirList(),
                     ]);
+                  },
+                ),
+
+                const Divider(height: 1),
+
+                ListTile(
+                  leading: const Icon(
+                    Icons.view_timeline_rounded,
+                    color: Color(0xFF1769AA),
+                  ),
+                  title: const Text('6 Periode Kerja Terakhir'),
+                  subtitle: const Text(
+                    'Rentang yang sama dengan rekap Excel beberapa periode',
+                  ),
+                  selected: selectedTimeRange == '6 Periode Kerja',
+                  trailing: selectedTimeRange == '6 Periode Kerja'
+                      ? const Icon(Icons.check_circle, color: Color(0xFF1769AA))
+                      : null,
+                  onTap: () async {
+                    Navigator.pop(context);
+                    await _selectSixWorkPeriods();
                   },
                 ),
 

@@ -36,11 +36,21 @@ class TeguranData {
     required this.createdAt,
   });
 
-  static dynamic _j(Map<String, dynamic> json, String camelKey, String snakeKey) {
-    if (json.containsKey(camelKey) && json[camelKey] != null) return json[camelKey];
-    if (json.containsKey(snakeKey) && json[snakeKey] != null) return json[snakeKey];
+  static dynamic _j(
+    Map<String, dynamic> json,
+    String camelKey,
+    String snakeKey,
+  ) {
+    if (json.containsKey(camelKey) && json[camelKey] != null) {
+      return json[camelKey];
+    }
+    if (json.containsKey(snakeKey) && json[snakeKey] != null) {
+      return json[snakeKey];
+    }
     final pascalKey = camelKey[0].toUpperCase() + camelKey.substring(1);
-    if (json.containsKey(pascalKey) && json[pascalKey] != null) return json[pascalKey];
+    if (json.containsKey(pascalKey) && json[pascalKey] != null) {
+      return json[pascalKey];
+    }
     return null;
   }
 
@@ -54,11 +64,17 @@ class TeguranData {
       level: _j(json, 'level', 'level')?.toString() ?? 'Verbal',
       judul: _j(json, 'judul', 'judul')?.toString() ?? '',
       deskripsi: _j(json, 'deskripsi', 'deskripsi')?.toString(),
-      tanggal: DateTime.tryParse(_j(json, 'tanggal', 'tanggal')?.toString() ?? '') ?? DateTime.now(),
+      tanggal:
+          DateTime.tryParse(_j(json, 'tanggal', 'tanggal')?.toString() ?? '') ??
+          DateTime.now(),
       noSurat: _j(json, 'noSurat', 'no_surat')?.toString() ?? '',
       issuedBy: _j(json, 'issuedBy', 'issued_by')?.toString(),
       issuedByName: _j(json, 'issuedByName', 'issued_by_name')?.toString(),
-      createdAt: DateTime.tryParse(_j(json, 'createdAt', 'created_at')?.toString() ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(
+            _j(json, 'createdAt', 'created_at')?.toString() ?? '',
+          ) ??
+          DateTime.now(),
     );
   }
 }
@@ -67,9 +83,13 @@ class TeguranService {
   /// Ambil field dari response JSON tanpa peduli casing (backend ASN kadang
   /// balikin PascalCase mentah `Success`/`Message`/`Data`, bukan camelCase).
   static dynamic _r(Map<String, dynamic> json, String camelKey) {
-    if (json.containsKey(camelKey) && json[camelKey] != null) return json[camelKey];
+    if (json.containsKey(camelKey) && json[camelKey] != null) {
+      return json[camelKey];
+    }
     final pascalKey = camelKey[0].toUpperCase() + camelKey.substring(1);
-    if (json.containsKey(pascalKey) && json[pascalKey] != null) return json[pascalKey];
+    if (json.containsKey(pascalKey) && json[pascalKey] != null) {
+      return json[pascalKey];
+    }
     return null;
   }
 
@@ -86,7 +106,8 @@ class TeguranService {
   }
 
   /// HRD membuat teguran baru untuk seorang karyawan.
-  static Future<({bool success, String message, TeguranData? data})> createTeguran({
+  static Future<({bool success, String message, TeguranData? data})>
+  createTeguran({
     required String userId,
     required String level,
     required String judul,
@@ -117,17 +138,26 @@ class TeguranService {
 
       return (
         success: success,
-        message: message.isNotEmpty ? message : (success ? 'Teguran berhasil dibuat.' : 'Gagal membuat teguran.'),
-        data: dataJson != null ? TeguranData.fromJson(dataJson as Map<String, dynamic>) : null,
+        message: message.isNotEmpty
+            ? message
+            : (success ? 'Teguran berhasil dibuat.' : 'Gagal membuat teguran.'),
+        data: dataJson != null
+            ? TeguranData.fromJson(dataJson as Map<String, dynamic>)
+            : null,
       );
     } catch (e) {
-      return (success: false, message: 'Terjadi kesalahan jaringan: $e', data: null);
+      return (
+        success: false,
+        message: 'Terjadi kesalahan jaringan: $e',
+        data: null,
+      );
     }
   }
 
   /// Koreksi teguran yang sudah dibuat (level/judul/deskripsi/tanggal).
   /// UserId/issuedBy/noSurat tidak berubah.
-  static Future<({bool success, String message, TeguranData? data})> updateTeguran({
+  static Future<({bool success, String message, TeguranData? data})>
+  updateTeguran({
     required int id,
     required String updatedBy,
     required String level,
@@ -156,11 +186,21 @@ class TeguranService {
 
       return (
         success: success,
-        message: message.isNotEmpty ? message : (success ? 'Teguran berhasil diperbarui.' : 'Gagal memperbarui teguran.'),
-        data: dataJson != null ? TeguranData.fromJson(dataJson as Map<String, dynamic>) : null,
+        message: message.isNotEmpty
+            ? message
+            : (success
+                  ? 'Teguran berhasil diperbarui.'
+                  : 'Gagal memperbarui teguran.'),
+        data: dataJson != null
+            ? TeguranData.fromJson(dataJson as Map<String, dynamic>)
+            : null,
       );
     } catch (e) {
-      return (success: false, message: 'Terjadi kesalahan jaringan: $e', data: null);
+      return (
+        success: false,
+        message: 'Terjadi kesalahan jaringan: $e',
+        data: null,
+      );
     }
   }
 
@@ -190,7 +230,10 @@ class TeguranService {
 
   /// HRD melihat semua teguran yang pernah dibuat (karyawan di perusahaan
   /// yang sama saja).
-  static Future<List<TeguranData>> getAllTeguran(String hrdUserId) async {
+  static Future<List<TeguranData>> getAllTeguran(
+    String hrdUserId, {
+    bool throwOnError = false,
+  }) async {
     try {
       final response = await http.post(
         Uri.parse('$baseURL/api/teguran/list'),
@@ -207,17 +250,24 @@ class TeguranService {
               .toList();
         }
       }
+      if (throwOnError) {
+        throw Exception(
+          'Daftar teguran gagal dimuat (${response.statusCode}).',
+        );
+      }
       return [];
-    } catch (_) {
+    } catch (e) {
+      if (throwOnError) rethrow;
       return [];
     }
   }
 
   /// Cek apakah user adalah Head (job_position 'HEAD OF...') — dipakai untuk
   /// menampilkan/menyembunyikan menu "Teguran" secara kondisional.
-  static Future<({bool isHead, bool isHrdHead, String? name, String? jobPosition})> checkIsHead(
-    String userId,
-  ) async {
+  static Future<
+    ({bool isHead, bool isHrdHead, String? name, String? jobPosition})
+  >
+  checkIsHead(String userId) async {
     try {
       final response = await http.post(
         Uri.parse('$baseURL/api/teguran/check-head'),
@@ -288,8 +338,7 @@ class TeguranService {
     String? userId,
     required String level,
   }) {
-    String sanitize(String s) =>
-        s.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
+    String sanitize(String s) => s.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
 
     final namePart = sanitize(userName ?? userId ?? '');
     final levelPart = sanitize(level);
