@@ -436,6 +436,47 @@ class HrdAttendanceService {
     }
   }
 
+  static Future<_ApiResult<void>> createManualAttendance({
+    required String targetUserId,
+    required String attendanceDate,
+    required String editReason,
+    String? checkInTime,
+    String? checkOutTime,
+    String? checkInStatus,
+    String? checkOutStatus,
+    String? notes,
+  }) async {
+    try {
+      final hrdUserId = await _getUserId();
+      if (hrdUserId == null) {
+        return _ApiResult(success: false, message: 'UserID tidak ditemukan.');
+      }
+      final res = await TokenService.authorizedPost(
+        Uri.parse('$_baseUrl/create-manual'),
+        body: jsonEncode({
+          'HrdUserId': hrdUserId,
+          'UserId': targetUserId,
+          'AttendanceDate': attendanceDate,
+          'EditReason': editReason,
+          'CheckInTime': checkInTime,
+          'CheckOutTime': checkOutTime,
+          'CheckInStatus': checkInStatus,
+          'CheckOutStatus': checkOutStatus,
+          'Notes': notes,
+        }),
+      );
+      final body = jsonDecode(res.body);
+      return _ApiResult(
+        success: res.statusCode == 200 && body['success'] == true,
+        message:
+            (body['message'] ?? body['Message'] ?? 'Gagal mencatat absensi.')
+                .toString(),
+      );
+    } catch (e) {
+      return _ApiResult(success: false, message: 'Network error: $e');
+    }
+  }
+
   // ── Input izin manual (Approved langsung) dari Edit Absensi ─────────────
   // Dinas Luar tidak didukung — alurnya butuh dokumen & approval bertahap,
   // harus tetap lewat form Izin biasa.

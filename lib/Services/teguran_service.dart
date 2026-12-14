@@ -204,6 +204,33 @@ class TeguranService {
     }
   }
 
+  /// Hapus teguran oleh penerbit atau Head HRD dalam perusahaan yang sama.
+  static Future<({bool success, String message})> deleteTeguran({
+    required int id,
+    required String deletedBy,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$baseURL/api/teguran/delete'),
+        headers: await _headers(),
+        body: json.encode({'id': id, 'deletedBy': deletedBy}),
+      );
+      final body = json.decode(response.body) as Map<String, dynamic>;
+      final success = response.statusCode == 200 && _r(body, 'success') == true;
+      return (
+        success: success,
+        message:
+            (_r(body, 'message') ??
+                    (success
+                        ? 'Teguran berhasil dihapus.'
+                        : 'Gagal menghapus teguran.'))
+                .toString(),
+      );
+    } catch (e) {
+      return (success: false, message: 'Terjadi kesalahan jaringan: $e');
+    }
+  }
+
   /// Karyawan melihat daftar teguran miliknya sendiri.
   static Future<List<TeguranData>> getMyTeguran(String userId) async {
     try {

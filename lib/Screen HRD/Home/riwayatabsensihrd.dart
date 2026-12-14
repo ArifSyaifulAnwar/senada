@@ -873,7 +873,8 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
     }
     try {
       if (selectedTimeRange == '6 Periode Kerja' &&
-          selectedStatusFilter == 'Tidak Hadir' &&
+          (selectedStatusFilter == 'Tidak Hadir' ||
+              selectedStatusFilter == 'Semua') &&
           customDateRange != null) {
         if (selectedOffice != null) {
           setState(() {
@@ -966,6 +967,10 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
         }
         final data = response.data!;
         for (final item in data.data) {
+          final attendanceDate = _onlyDate(item.attendanceDate);
+          if (attendanceDate.isBefore(start) || attendanceDate.isAfter(end)) {
+            continue;
+          }
           final key = DateFormat('yyyy-MM-dd').format(item.attendanceDate);
           records.putIfAbsent(item.userId, () => {})[key] = item;
         }
@@ -973,6 +978,25 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
       }
 
       final result = <AdminAttendanceData>[];
+      if (selectedStatusFilter == 'Semua') {
+        for (final userRecords in records.values) {
+          for (final record in userRecords.values) {
+            if (selectedEmployee != null &&
+                record.userId != selectedEmployee!.userId)
+              continue;
+            if (selectedDepartment != null &&
+                record.department != selectedDepartment)
+              continue;
+            if (searchTerm.isNotEmpty &&
+                !record.userName.toLowerCase().contains(
+                  searchTerm.toLowerCase(),
+                ) &&
+                !record.userId.toLowerCase().contains(searchTerm.toLowerCase()))
+              continue;
+            result.add(record);
+          }
+        }
+      }
       for (final user in employees) {
         if (!user.isActive || user.userId.isEmpty) continue;
         if (selectedEmployee != null &&
@@ -1013,25 +1037,28 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
             if (record?.checkInTime == null &&
                 !isSickOrPermitted &&
                 dayClosed) {
-              result.add(
-                record ??
-                    AdminAttendanceData(
-                      id: -1,
-                      userId: user.userId,
-                      userName: user.name,
-                      employeeId: user.employeeId,
-                      department: user.department,
-                      attendanceDate: date,
-                      checkInStatus: 'Tidak Hadir',
-                      checkOutStatus: '',
-                      notes: 'Belum ada catatan absensi',
-                      createdAt: date,
-                      updatedAt: date,
-                      displayStatus: 'Tidak Hadir',
-                      formattedCheckIn: '-',
-                      formattedCheckOut: '-',
-                    ),
-              );
+              if (record != null && selectedStatusFilter == 'Tidak Hadir') {
+                result.add(record);
+              }
+              if (record == null)
+                result.add(
+                  AdminAttendanceData(
+                    id: -1,
+                    userId: user.userId,
+                    userName: user.name,
+                    employeeId: user.employeeId,
+                    department: user.department,
+                    attendanceDate: date,
+                    checkInStatus: 'Tidak Hadir',
+                    checkOutStatus: '',
+                    notes: 'Belum ada catatan absensi',
+                    createdAt: date,
+                    updatedAt: date,
+                    displayStatus: 'Tidak Hadir',
+                    formattedCheckIn: '-',
+                    formattedCheckOut: '-',
+                  ),
+                );
             }
           }
           date = date.add(const Duration(days: 1));
@@ -1553,6 +1580,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
       backgroundColor: Colors.transparent,
       builder: (_) => EditAttendanceSheet(
         data: hrdData,
+        onRefresh: () => _loadAttendanceData(refresh: true),
         onSaved:
             ({
               String? checkInTime,
@@ -1561,14 +1589,15 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
               String? checkOutStatus,
               String? notes,
             }) {
-              _updateAttendanceItem(
-                data.id,
-                newCheckInTime: checkInTime,
-                newCheckOutTime: checkOutTime,
-                newCheckInStatus: checkInStatus,
-                newCheckOutStatus: checkOutStatus,
-                newNotes: notes,
-              );
+              if (data.id > 0)
+                _updateAttendanceItem(
+                  data.id,
+                  newCheckInTime: checkInTime,
+                  newCheckOutTime: checkOutTime,
+                  newCheckInStatus: checkInStatus,
+                  newCheckOutStatus: checkOutStatus,
+                  newNotes: notes,
+                );
             },
       ),
     );

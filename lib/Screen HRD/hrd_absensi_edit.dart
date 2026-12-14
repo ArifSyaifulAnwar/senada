@@ -1135,15 +1135,26 @@ class EditAttendanceSheetState extends State<EditAttendanceSheet> {
 
     setState(() => _isSaving = true);
 
-    final res = await HrdAttendanceService.editAttendance(
-      attendanceId: widget.data.id,
-      editReason: _reasonCtrl.text.trim(),
-      checkInTime: newCheckInTime,
-      checkOutTime: newCheckOutTime,
-      checkInStatus: _checkInStatus,
-      checkOutStatus: _checkOutStatus,
-      notes: newNotes,
-    );
+    final res = widget.data.id <= 0
+        ? await HrdAttendanceService.createManualAttendance(
+            targetUserId: widget.data.userId,
+            attendanceDate: widget.data.attendanceDate!,
+            editReason: _reasonCtrl.text.trim(),
+            checkInTime: newCheckInTime,
+            checkOutTime: newCheckOutTime,
+            checkInStatus: _checkInStatus,
+            checkOutStatus: _checkOutStatus,
+            notes: newNotes,
+          )
+        : await HrdAttendanceService.editAttendance(
+            attendanceId: widget.data.id,
+            editReason: _reasonCtrl.text.trim(),
+            checkInTime: newCheckInTime,
+            checkOutTime: newCheckOutTime,
+            checkInStatus: _checkInStatus,
+            checkOutStatus: _checkOutStatus,
+            notes: newNotes,
+          );
 
     // Kalau status yang dipilih itu jenis izin, sekalian auto-insert ke
     // tabel Izin (Approved langsung) — supaya REKAP & fitur Izin lain
@@ -1171,7 +1182,12 @@ class EditAttendanceSheetState extends State<EditAttendanceSheet> {
     setState(() => _isSaving = false);
 
     if (res.success) {
-      _showSnack('Absensi berhasil diperbarui!', isError: false);
+      _showSnack(
+        widget.data.id <= 0
+            ? 'Absensi berhasil dicatat!'
+            : 'Absensi berhasil diperbarui!',
+        isError: false,
+      );
       await Future.delayed(const Duration(milliseconds: 400));
       Navigator.pop(context);
       widget.onSaved?.call(

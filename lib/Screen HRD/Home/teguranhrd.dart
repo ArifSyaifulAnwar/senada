@@ -807,6 +807,7 @@ class _TeguranListCard extends StatefulWidget {
 
 class _TeguranListCardState extends State<_TeguranListCard> {
   bool _downloading = false;
+  bool _deleting = false;
 
   TeguranData get data => widget.data;
 
@@ -821,6 +822,42 @@ class _TeguranListCardState extends State<_TeguranListCard> {
           _EditTeguranSheet(data: data, currentUserId: widget.currentUserId),
     );
     if (updated == true) widget.onUpdated();
+  }
+
+  Future<void> _confirmDelete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus teguran?'),
+        content: Text(
+          'Teguran "${data.judul}" untuk ${data.userName ?? data.userId} '
+          'akan dihapus permanen. Surat teguran ini juga tidak dapat diunduh lagi.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _deleting = true);
+    final result = await TeguranService.deleteTeguran(
+      id: data.id,
+      deletedBy: widget.currentUserId,
+    );
+    if (!mounted) return;
+    setState(() => _deleting = false);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(result.message)));
+    if (result.success) widget.onUpdated();
   }
 
   Future<void> _downloadAndOpenSurat() async {
@@ -1010,10 +1047,27 @@ class _TeguranListCardState extends State<_TeguranListCard> {
               runSpacing: 4,
               children: [
                 TextButton.icon(
-                  onPressed: _showEditSheet,
+                  onPressed: _deleting ? null : _showEditSheet,
                   icon: const Icon(Icons.edit_outlined, size: 16),
                   label: const Text('Edit'),
                   style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _deleting ? null : _confirmDelete,
+                  icon: _deleting
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.delete_outline, size: 16),
+                  label: const Text('Hapus'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.red.shade700,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
