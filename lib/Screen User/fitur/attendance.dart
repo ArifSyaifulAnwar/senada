@@ -67,6 +67,7 @@ class _AbsensiScreenState extends State<AbsensiScreen>
   bool _isCompanyUser = false;
   bool _cameraExceptionEnabled = false;
   bool _cameraExceptionLoading = true;
+  String? _cameraExceptionError;
 
   // Satu pengambilan foto per aksi pengguna. Jika server menolak foto karena
   // kondisi nyata (wajah tidak utuh, liveness, atau pencahayaan), pengguna
@@ -121,19 +122,65 @@ class _AbsensiScreenState extends State<AbsensiScreen>
   }
 
   Future<void> _loadCameraExceptionStatus() async {
+    if (mounted) {
+      setState(() => _cameraExceptionLoading = true);
+    }
     try {
       final status = await CameraExceptionService.getMyStatus();
       if (mounted) {
         setState(() {
           _cameraExceptionEnabled = status.enabled;
           _cameraExceptionLoading = false;
+          _cameraExceptionError = null;
         });
       }
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
-        setState(() => _cameraExceptionLoading = false);
+        setState(() {
+          _cameraExceptionLoading = false;
+          _cameraExceptionError = error.toString().replaceFirst('Bad state: ', '');
+        });
       }
     }
+  }
+
+  Future<void> _refreshAttendanceScreen() async {
+    await _loadCameraExceptionStatus();
+    if (!mounted) return;
+    if (_cameraExceptionEnabled && _cameraController != null) {
+      await _cameraController!.dispose();
+      _cameraController = null;
+      if (mounted) setState(() => _isCameraInitialized = false);
+    } else if (!_cameraExceptionEnabled && _cameraController == null &&
+        _cameraExceptionError == null) {
+      await _initializeCamera();
+    }
+    _refreshLocation();
+  }
+
+  Widget _buildCameraExceptionError() {
+    if (_cameraExceptionError == null) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF3E8),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFF6BF83)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Status pengecualian kamera belum dapat diperiksa',
+          style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text(_cameraExceptionError!),
+        const SizedBox(height: 8),
+        TextButton.icon(
+          onPressed: _refreshAttendanceScreen,
+          icon: const Icon(Icons.refresh),
+          label: const Text('Periksa lagi'),
+        ),
+      ]),
+    );
   }
 
   Future<void> _submitCameraException() async {
@@ -1271,7 +1318,9 @@ class _AbsensiScreenState extends State<AbsensiScreen>
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       title: Text(
-        _isCheckOut ? 'Check Out Face ID' : 'Check In Face ID',
+        _cameraExceptionEnabled
+            ? (_isCheckOut ? 'Check Out Khusus' : 'Check In Khusus')
+            : (_isCheckOut ? 'Check Out Face ID' : 'Check In Face ID'),
         style: const TextStyle(
           color: Color(0xFF142A44),
           fontWeight: FontWeight.w800,
@@ -1294,9 +1343,10 @@ class _AbsensiScreenState extends State<AbsensiScreen>
       actions: [
         IconButton(
           icon: Icon(Icons.refresh, color: const Color(0xFF1769AA)),
-          onPressed: (_isLoadingLocation || _isAutoRetrying)
+          onPressed: (_isLoadingLocation || _isAutoRetrying ||
+                  _cameraExceptionLoading)
               ? null
-              : _refreshLocation,
+              : _refreshAttendanceScreen,
         ),
       ],
     );
@@ -1311,6 +1361,7 @@ class _AbsensiScreenState extends State<AbsensiScreen>
           _buildCheckInIntro(),
           _buildHariBanner(), // ← banner libur/WFH
           _buildLocationInfo(),
+          _buildCameraExceptionError(),
           _buildCameraPreview(),
           _buildRetryIndicator(),
           _buildActionButton(),
@@ -1422,6 +1473,7 @@ class _AbsensiScreenState extends State<AbsensiScreen>
                   ),
                   const SizedBox(height: 16),
                   _buildLocationInfoWeb(),
+                  _buildCameraExceptionError(),
                   const SizedBox(height: 16),
                   if (_faceVerificationMessage.isNotEmpty) ...[
                     _buildVerificationStatusWeb(),
