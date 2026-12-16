@@ -1,6 +1,6 @@
 // screens/halaman_hrd_absensi.dart — FULL REPLACE
 // ignore_for_file: curly_braces_in_flow_control_structures, library_private_types_in_public_api, use_build_context_synchronously, deprecated_member_use
-import 'dart:async' show unawaited;
+import 'dart:async' show Timer, unawaited;
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:absensikaryawan/Services/web_download.dart';
@@ -86,6 +86,54 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
   // Tidak ada entri untuk seorang userId di map = jadwal normal (semua hari).
   Map<String, List<int>> _workDaysMap = {};
   int _companyStartMinutes = 8 * 60;
+  int? _companyEndMinutes;
+  DateTime? _boundaryServerNow;
+  DateTime? _boundaryFetchedAt;
+  Timer? _dayCloseTimer;
+
+  DateTime get _effectiveServerNow {
+    final serverNow = _boundaryServerNow;
+    final fetchedAt = _boundaryFetchedAt;
+    if (serverNow == null || fetchedAt == null) return DateTime.now();
+    return serverNow.add(DateTime.now().difference(fetchedAt));
+  }
+
+  bool _isDayClosed(DateTime date) {
+    final now = _effectiveServerNow;
+    final day = DateTime(date.year, date.month, date.day);
+    final today = DateTime(now.year, now.month, now.day);
+    if (day.isBefore(today)) return true;
+    if (day.isAfter(today) || _companyEndMinutes == null) return false;
+    return now.isAfter(today.add(Duration(minutes: _companyEndMinutes!)));
+  }
+
+  Future<void> _loadDayBoundary() async {
+    _dayCloseTimer?.cancel();
+    try {
+      final boundary = await _adminService.getDayBoundary();
+      if (!mounted) return;
+      setState(() {
+        _companyEndMinutes = boundary?.endMinutes;
+        _boundaryServerNow = boundary?.serverNow;
+        _boundaryFetchedAt = DateTime.now();
+      });
+      if (boundary?.endMinutes != null) {
+        final now = boundary!.serverNow;
+        final closeAt = DateTime(now.year, now.month, now.day)
+            .add(Duration(minutes: boundary.endMinutes!, seconds: 1));
+        final delay = closeAt.difference(now);
+        if (delay > Duration.zero) {
+          _dayCloseTimer = Timer(delay, () {
+            if (!mounted) return;
+            _loadTidakHadirList();
+            _loadDashboardStats();
+          });
+        }
+      }
+    } catch (_) {
+      if (mounted) setState(() => _companyEndMinutes = null);
+    }
+  }
   @override
   void initState() {
     super.initState();
@@ -236,6 +284,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
       _loadDefaultWorkPeriod(),
       _loadAnalyticsPeriods(),
       _loadCompanyStartTime(),
+      _loadDayBoundary(),
     ]);
     await _loadInitialData();
   }
@@ -382,6 +431,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
 
   @override
   void dispose() {
+    _dayCloseTimer?.cancel();
     _searchController.dispose();
     _tabController.dispose();
     super.dispose();
@@ -669,12 +719,15 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
     if (employees.isEmpty) return;
 
     try {
-      final now = DateTime.now();
+      final now = _effectiveServerNow;
       final targetDate = _dashboardDate ?? now;
       final targetStr = DateFormat('yyyy-MM-dd').format(targetDate);
       final isToday = targetStr == DateFormat('yyyy-MM-dd').format(now);
-      final jamSekarang = now.hour * 60 + now.minute;
-      final jam17 = 17 * 60;
+      if (DateTime(targetDate.year, targetDate.month, targetDate.day)
+          .isAfter(DateTime(now.year, now.month, now.day))) {
+        if (mounted) setState(() => _tidakHadirList = []);
+        return;
+      }
 
       // Load data absensi untuk tanggal yang dipilih
       final attendanceFuture = _adminService.getAllAttendanceData(
@@ -682,7 +735,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
         startDate: isToday ? null : targetDate,
         endDate: isToday ? null : targetDate,
         page: 1,
-        pageSize: 500,
+        pageSize: 10000,
       );
       final timeOffFuture = TimeOffAdminService.getAllTimeOffs(
         adminId: _currentUserId ?? '',
@@ -690,17 +743,33 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
         monthFilter: targetDate.month,
       );
       final r = await attendanceFuture;
+      final izinRes = await timeOffFuture;
+      if (!r.success || !izinRes.success || izinRes.data == null) {
+        if (mounted) setState(() => _tidakHadirList = []);
+        return;
+      }
+
+      final calendar = targetDate.year == _analyticsYear
+          ? _analyticsCalendarEvents
+          : await CompanyCalendarService.getByYear(
+              targetDate.year, userId: _currentUserId ?? '');
+      if (_isLiburExport(targetDate, calendar)) {
+        if (mounted) setState(() => _tidakHadirList = []);
+        return;
+      }
+      final joinDates = isToday ? <String, DateTime>{} : await _getJoinDateMap();
 
       final hadirUserIds = (r.data?.data ?? [])
           .where(
             (d) =>
-                DateFormat('yyyy-MM-dd').format(d.attendanceDate) == targetStr,
+                DateFormat('yyyy-MM-dd').format(d.attendanceDate) == targetStr &&
+                d.checkInTime != null,
           )
           .map((d) => d.userId)
           .toSet();
 
-      // Label: kalau hari ini sebelum jam 17 → "Belum Absen", lainnya → "Tidak Hadir"
-      final label = (isToday && jamSekarang < jam17)
+      // Sebelum jam Pulang perusahaan: Belum Absen; setelahnya: Tidak Hadir.
+      final label = !_isDayClosed(targetDate)
           ? 'Belum Absen'
           : 'Tidak Hadir';
 
@@ -714,7 +783,6 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
       // karena izin, bukan lupa/bolos.
       final izinUserIds = <String>{};
       try {
-        final izinRes = await timeOffFuture;
         if (izinRes.success && izinRes.data != null) {
           for (final izin in izinRes.data!) {
             // Izin yang masih diajukan/Pending tetap membebaskan karyawan
@@ -755,6 +823,8 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
       final tidakHadir = employees
           .where((e) => e.isActive && !hadirUserIds.contains(e.userId))
           .where((e) => !izinUserIds.contains(e.userId))
+          .where((e) => joinDates[e.userId] == null ||
+              !targetDate.isBefore(joinDates[e.userId]!))
           .where((e) {
             final customDays = _workDaysMap[e.userId];
             return customDays == null || customDays.contains(targetIsoWeekday);
@@ -777,26 +847,10 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
 
   Future<void> _loadDashboardStats() async {
     try {
-      String? timeRangeToSend;
-      DateTime? startDateToSend, endDateToSend;
-
-      if (_dashboardDate != null) {
-        // ← Filter dari date picker dashboard
-        startDateToSend = _dashboardDate;
-        endDateToSend = _dashboardDate;
-      } else if ((selectedTimeRange == 'Pilih Periode' ||
-              selectedTimeRange == '6 Periode Kerja') &&
-          customDateRange != null) {
-        startDateToSend = customDateRange!.start;
-        endDateToSend = customDateRange!.end;
-      } else if (selectedTimeRange != 'Semua Data') {
-        timeRangeToSend = selectedTimeRange;
-      }
-
+      final dashboardDay = _dashboardDate ?? _effectiveServerNow;
       final r = await _adminService.getDashboardStats(
-        timeRange: timeRangeToSend,
-        startDate: startDateToSend,
-        endDate: endDateToSend,
+        startDate: dashboardDay,
+        endDate: dashboardDay,
       );
       if (!mounted) return;
       if (r.success) setState(() => stats = r.data ?? AdminAttendanceStats());
@@ -1040,9 +1094,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                 hasFullDayLeave ||
                 (approved.isEmpty &&
                     (status.contains('izin') || status.contains('cuti')));
-            final dayClosed =
-                date.isBefore(today) ||
-                (date.isAtSameMomentAs(today) && DateTime.now().hour >= 17);
+            final dayClosed = _isDayClosed(date);
             if (record?.checkInTime == null &&
                 !isSickOrPermitted &&
                 dayClosed) {
@@ -2160,8 +2212,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                   (approved.isEmpty &&
                       (status.contains('izin') || status.contains('cuti')))) {
                 permit++;
-              } else if (date.isBefore(today) ||
-                  (date.isAtSameMomentAs(today) && DateTime.now().hour >= 17)) {
+              } else if (_isDayClosed(date)) {
                 absent++;
               } else {
                 work--; // Hari ini belum selesai, jangan dinilai alpa.
@@ -2815,19 +2866,8 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
 
   Widget _buildTidakHadirSection({double? height}) {
     if (_tidakHadirList.isEmpty) return const SizedBox.shrink();
-
-    final now = DateTime.now();
-    final jamSekarang = now.hour * 60 + now.minute;
-    final jam17 = 17 * 60;
-
-    final targetDate = _dashboardDate ?? now;
-    final isToday =
-        DateFormat('yyyy-MM-dd').format(targetDate) ==
-        DateFormat('yyyy-MM-dd').format(now);
-
-    // Sebelum jam 17:00 = Belum Absen
-    // Setelah jam 17:00 = Tidak Hadir
-    final isBelumAbsen = isToday && jamSekarang < jam17;
+    final targetDate = _dashboardDate ?? _effectiveServerNow;
+    final isBelumAbsen = !_isDayClosed(targetDate);
 
     final mainColor = isBelumAbsen
         ? const Color(0xFFF59E0B)
@@ -4913,13 +4953,13 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
   Widget _buildHRDStatsGrid() {
     final s = stats ?? AdminAttendanceStats();
 
-    // ── Label dinamis: sebelum jam 17:00 = Belum Absen, sesudah = Tidak Hadir ──
-    final now = DateTime.now();
+    // Status mengikuti jam Pulang perusahaan, bukan batas jam tetap.
+    final now = _effectiveServerNow;
     final targetDate = _dashboardDate ?? now;
     final isToday =
         DateFormat('yyyy-MM-dd').format(targetDate) ==
         DateFormat('yyyy-MM-dd').format(now);
-    final isBelumAbsen = isToday && (now.hour * 60 + now.minute) < 17 * 60;
+    final isBelumAbsen = !_isDayClosed(targetDate);
     final tidakHadirLabel = isBelumAbsen ? 'Belum Absen' : 'Tidak Hadir';
     final tidakHadirIcon = isBelumAbsen ? Icons.access_time : Icons.cancel;
     final tidakHadirColor = isBelumAbsen
@@ -4964,10 +5004,10 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                 // ── Card dinamis ──
                 _statCard(
                   tidakHadirLabel,
-                  s.tidakHadir.toString(),
+                  _tidakHadirList.length.toString(),
                   tidakHadirIcon,
                   tidakHadirColor,
-                  warn: !isBelumAbsen && s.tidakHadir > 3,
+                  warn: !isBelumAbsen && _tidakHadirList.length > 3,
                   onTap: () => _scrollToTidakHadir(),
                 ),
               ],

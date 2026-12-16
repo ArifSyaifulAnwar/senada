@@ -168,6 +168,17 @@ class _SignInScreenState extends State<SignInScreen>
 
                 _navigateByRole(role);
               }
+            } else if (loginResponse.statusCode == 423 ||
+                responseData['lockedAccount'] == true ||
+                responseData['code'] == 'ACCOUNT_LOCKED') {
+              if (mounted) {
+                setState(() {
+                  _isAccountLocked = true;
+                  _isOtpMode = false;
+                  _currentEmail = responseData['email']?.toString();
+                });
+              }
+              _showLockedAccountDialog();
             } else if (loginResponse.statusCode == 400 ||
                 loginResponse.statusCode == 401) {
               if (responseData['requireOTP'] == true) {
@@ -183,11 +194,15 @@ class _SignInScreenState extends State<SignInScreen>
               } else {
                 _showDialog(
                   responseData['message'] ??
+                      responseData['Message'] ??
                       'Password atau email yang anda masukkan salah.',
                 );
               }
             } else if (loginResponse.statusCode == 403) {
-              _showDialog('Akun anda terkunci. Silakan hubungi administrator.');
+              _showDialog(
+                responseData['message']?.toString() ??
+                    'Akun tidak dapat digunakan. Hubungi administrator.',
+              );
             } else {
               _showDialog(
                 responseData['message'] ??
@@ -275,6 +290,35 @@ class _SignInScreenState extends State<SignInScreen>
     );
   }
 
+  void _showLockedAccountDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Akun terkunci'),
+        content: const Text(
+          'Verifikasi alamat email akun Anda dengan OTP, kemudian buat password baru untuk memulihkan akses.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Nanti'),
+          ),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _showForgotPasswordDialog(
+                initialEmail: _currentEmail ?? _emailController.text.trim(),
+                lockedRecovery: true,
+              );
+            },
+            icon: const Icon(Icons.lock_reset_rounded),
+            label: const Text('Aktifkan Ulang'),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ── Dialog Tentang Aplikasi ──────────────────────────────────────────────
   void _showAboutDialog() {
     showDialog(
@@ -335,8 +379,14 @@ class _SignInScreenState extends State<SignInScreen>
     );
   }
 
-  void _showForgotPasswordDialog() {
-    final TextEditingController emailController = TextEditingController();
+  void _showForgotPasswordDialog({
+    String? initialEmail,
+    bool lockedRecovery = false,
+  }) {
+    final candidate = initialEmail ?? _emailController.text.trim();
+    final TextEditingController emailController = TextEditingController(
+      text: candidate.contains('@') ? candidate : '',
+    );
 
     showDialog(
       context: context,
@@ -369,8 +419,8 @@ class _SignInScreenState extends State<SignInScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Lupa kata sandi?',
+                Text(
+                  lockedRecovery ? 'Aktifkan ulang akun' : 'Lupa kata sandi?',
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
@@ -423,7 +473,10 @@ class _SignInScreenState extends State<SignInScreen>
                         ),
                         onPressed: () {
                           if (emailController.text.isNotEmpty) {
-                            _resetPassword(emailController.text.trim());
+                            _resetPassword(
+                              emailController.text.trim(),
+                              lockedRecovery: lockedRecovery,
+                            );
                             Navigator.pop(context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -447,7 +500,10 @@ class _SignInScreenState extends State<SignInScreen>
     );
   }
 
-  Future<void> _resetPassword(String email) async {
+  Future<void> _resetPassword(
+    String email, {
+    bool lockedRecovery = false,
+  }) async {
     try {
       final tokenResponse = await http.post(
         Uri.parse('$baseURL/api/auth/token'),
@@ -468,7 +524,9 @@ class _SignInScreenState extends State<SignInScreen>
       if (accessToken == null) throw Exception('Token tidak valid');
 
       final response = await http.post(
-        Uri.parse('$baseURL/api/asn/PermintaanResetPassword'),
+        Uri.parse(
+          '$baseURL/api/asn/${lockedRecovery ? 'PermintaanPemulihanAkunTerkunci' : 'PermintaanResetPassword'}',
+        ),
         headers: {
           'Authorization': 'Bearer $accessToken',
           'Content-Type': 'application/json',
@@ -479,8 +537,12 @@ class _SignInScreenState extends State<SignInScreen>
       if (response.statusCode == 200) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Kode verifikasi telah dikirim ke email Anda.'),
+            SnackBar(
+              content: Text(
+                lockedRecovery
+                    ? 'Jika email akun terkunci terdaftar, kode pemulihan dikirim. Periksa inbox dan spam.'
+                    : 'Kode verifikasi telah dikirim ke email Anda.',
+              ),
               backgroundColor: Colors.green,
             ),
           );
@@ -492,7 +554,11 @@ class _SignInScreenState extends State<SignInScreen>
           );
           await Future.delayed(const Duration(seconds: 2));
           Navigator.pop(context);
-          _showVerificationDialog(email, accessToken);
+          _showVerificationDialog(
+            email,
+            accessToken,
+            lockedRecovery: lockedRecovery,
+          );
         }
       } else {
         String? apiMessage;
@@ -538,11 +604,14 @@ class _SignInScreenState extends State<SignInScreen>
     String verificationCode,
     String newPassword,
     String confirmPassword,
-    String accessToken,
-  ) async {
+    String accessToken, {
+    bool lockedRecovery = false,
+  }) async {
     try {
       final response = await http.post(
-        Uri.parse('$baseURL/api/asn/VerifikasiResetPassword'),
+        Uri.parse(
+          '$baseURL/api/asn/${lockedRecovery ? 'VerifikasiPemulihanAkunTerkunci' : 'VerifikasiResetPassword'}',
+        ),
         headers: {
           'Authorization': 'Bearer $accessToken',
           'Content-Type': 'application/json',
@@ -560,9 +629,17 @@ class _SignInScreenState extends State<SignInScreen>
 
       switch (response.statusCode) {
         case 200:
-          message =
-              'Password berhasil direset. Silakan login dengan password baru Anda.';
+          message = lockedRecovery
+              ? 'Akun aktif kembali. Silakan login dengan password baru.'
+              : 'Password berhasil direset. Silakan login dengan password baru Anda.';
           isSuccess = true;
+          if (lockedRecovery && mounted) {
+            setState(() {
+              _isAccountLocked = false;
+              _isOtpMode = false;
+              _otpController.clear();
+            });
+          }
           break;
         case 400:
           final errorData = json.decode(response.body);
@@ -598,7 +675,11 @@ class _SignInScreenState extends State<SignInScreen>
     }
   }
 
-  void _showVerificationDialog(String email, String accessToken) {
+  void _showVerificationDialog(
+    String email,
+    String accessToken, {
+    bool lockedRecovery = false,
+  }) {
     final codeController = TextEditingController();
     final passController = TextEditingController();
     final confirmPassController = TextEditingController();
@@ -732,6 +813,7 @@ class _SignInScreenState extends State<SignInScreen>
                                 passController.text,
                                 confirmPassController.text,
                                 accessToken,
+                                lockedRecovery: lockedRecovery,
                               );
                             },
                             child: const Text('Reset Password'),
@@ -867,7 +949,7 @@ class _SignInScreenState extends State<SignInScreen>
                             ),
 
                             // Account locked warning
-                            if (_isOtpMode && _isAccountLocked)
+                            if (_isAccountLocked)
                               Padding(
                                 padding: EdgeInsets.only(top: isWeb ? 16 : 12),
                                 child: Container(
@@ -876,13 +958,25 @@ class _SignInScreenState extends State<SignInScreen>
                                     color: Colors.red.withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
-                                  child: Text(
-                                    'Akun anda terkunci. Silakan verifikasi dengan OTP.',
-                                    style: TextStyle(
-                                      color: Colors.red.shade700,
-                                      fontSize: isWeb ? 14 : 12,
-                                    ),
-                                    textAlign: TextAlign.center,
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        'Akun terkunci. Verifikasi email dan buat password baru.',
+                                        style: TextStyle(
+                                          color: Colors.red.shade700,
+                                          fontSize: isWeb ? 14 : 12,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      TextButton(
+                                        onPressed: () =>
+                                            _showForgotPasswordDialog(
+                                              initialEmail: _currentEmail,
+                                              lockedRecovery: true,
+                                            ),
+                                        child: const Text('Aktifkan Ulang'),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),

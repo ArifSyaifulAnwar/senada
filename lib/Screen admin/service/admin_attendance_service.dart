@@ -682,6 +682,26 @@ class AdminAttendanceService {
     }
   }
 
+  Future<({DateTime serverNow, int? endMinutes})?> getDayBoundary() async {
+    final adminUserId = await _getUserId();
+    if (adminUserId == null) return null;
+    final response = await TokenService.authorizedPost(
+      Uri.parse('$baseURL/api/admin/attendance/day-boundary'),
+      body: jsonEncode({'adminUserId': adminUserId}),
+    );
+    if (response.statusCode != 200) return null;
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    final serverNow = DateTime.tryParse(data['serverNow']?.toString() ?? '');
+    if (serverNow == null) return null;
+    final rawEnd = data['endTime']?.toString();
+    final parts = rawEnd?.split(':');
+    final hour = parts == null || parts.length < 2 ? null : int.tryParse(parts[0]);
+    final minute = parts == null || parts.length < 2 ? null : int.tryParse(parts[1]);
+    final endMinutes = hour == null || minute == null || hour > 23 || minute > 59
+        ? null : hour * 60 + minute;
+    return (serverNow: serverNow, endMinutes: endMinutes);
+  }
+
   Future<ApiResponse<String>> exportAttendanceData({
     String? filterUserId,
     String? timeRange,
