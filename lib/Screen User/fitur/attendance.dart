@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:absensikaryawan/Services/attendance_reminder_service.dart';
+import 'package:absensikaryawan/Services/camera_exception_service.dart';
 import 'package:absensikaryawan/Services/config.dart';
 import 'package:absensikaryawan/Services/face_recognition_service.dart';
 import 'package:absensikaryawan/Services/token_service.dart';
@@ -64,6 +65,8 @@ class _AbsensiScreenState extends State<AbsensiScreen>
   String _faceVerificationMessage = "";
   bool _isAttendanceSubmitted = false;
   bool _isCompanyUser = false;
+  bool _cameraExceptionEnabled = false;
+  bool _cameraExceptionLoading = true;
 
   // Satu pengambilan foto per aksi pengguna. Jika server menolak foto karena
   // kondisi nyata (wajah tidak utuh, liveness, atau pencahayaan), pengguna
@@ -108,8 +111,71 @@ class _AbsensiScreenState extends State<AbsensiScreen>
     ).animate(_pulseController);
 
     _checkHariIni();
-    _initializeApp();
+    _startAttendanceScreen();
     _detectUserMode();
+  }
+
+  Future<void> _startAttendanceScreen() async {
+    await _loadCameraExceptionStatus();
+    if (mounted) await _initializeApp();
+  }
+
+  Future<void> _loadCameraExceptionStatus() async {
+    try {
+      final status = await CameraExceptionService.getMyStatus();
+      if (mounted) {
+        setState(() {
+          _cameraExceptionEnabled = status.enabled;
+          _cameraExceptionLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _cameraExceptionLoading = false);
+      }
+    }
+  }
+
+  Future<void> _submitCameraException() async {
+    if (_isProcessingFace || _isAttendanceSubmitted || !_isLocationKnown ||
+        _currentPosition == null) {
+      return;
+    }
+    setState(() {
+      _isProcessingFace = true;
+      _faceVerificationMessage = 'Mencatat absensi dan memeriksa lokasi...';
+    });
+    try {
+      final result = await CameraExceptionService.submit(
+        attendanceType: _isCheckOut ? 'checkout' : 'checkin',
+        latitude: _currentPosition!.latitude,
+        longitude: _currentPosition!.longitude,
+        accuracyMeters: _currentPosition!.accuracy,
+      ).timeout(const Duration(seconds: 45));
+      if (!mounted) return;
+      if (!_isCheckOut) AttendanceReminderService.cancel();
+      setState(() {
+        _isProcessingFace = false;
+        _isAttendanceSubmitted = true;
+        _faceVerificationMessage = result['message']?.toString() ?? 'Absensi berhasil';
+      });
+      _showSuccessDialog(result);
+    } catch (error) {
+      if (!mounted) return;
+      final message = error.toString().replaceFirst('Bad state: ', '');
+      if (_isUncertainAttendanceFailure(message)) {
+        final prefs = await SharedPreferences.getInstance();
+        final userId = prefs.getString('UserID') ?? '';
+        if (userId.isNotEmpty && mounted) {
+          await _checkAttendanceAfterConnectionFailure(userId);
+          return;
+        }
+      }
+      setState(() {
+        _isProcessingFace = false;
+        _faceVerificationMessage = message;
+      });
+    }
   }
 
   // ── Cek hari ini dari company calendar ───────────────────────────
@@ -187,7 +253,9 @@ class _AbsensiScreenState extends State<AbsensiScreen>
       _cameraController = null;
       if (mounted) setState(() => _isCameraInitialized = false);
     } else if (state == AppLifecycleState.resumed) {
-      _initializeCamera(cameraIndex: _selectedCameraIndex);
+      if (!_cameraExceptionEnabled) {
+        _initializeCamera(cameraIndex: _selectedCameraIndex);
+      }
     }
   }
 
@@ -197,8 +265,10 @@ class _AbsensiScreenState extends State<AbsensiScreen>
       await _checkPermissions();
       // Status ini hanya untuk informasi UI. Endpoint verify-attendance sudah
       // menangani registrasi pertama, jadi jangan menahan pembukaan kamera.
-      unawaited(_checkFaceRegistration());
-      await _initializeCamera();
+      if (!_cameraExceptionEnabled) {
+        unawaited(_checkFaceRegistration());
+        await _initializeCamera();
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -1044,9 +1114,12 @@ class _AbsensiScreenState extends State<AbsensiScreen>
         locationStatus = await Permission.location.request();
       }
 
-      var cameraStatus = await Permission.camera.status;
-      if (!cameraStatus.isGranted) {
-        cameraStatus = await Permission.camera.request();
+      var cameraStatus = PermissionStatus.granted;
+      if (!_cameraExceptionEnabled) {
+        cameraStatus = await Permission.camera.status;
+        if (!cameraStatus.isGranted) {
+          cameraStatus = await Permission.camera.request();
+        }
       }
 
       if (locationStatus.isGranted && cameraStatus.isGranted) {
@@ -1054,7 +1127,9 @@ class _AbsensiScreenState extends State<AbsensiScreen>
       } else {
         if (mounted) {
           setState(() {
-            _locationInfo = "Izin diperlukan untuk akses lokasi dan kamera";
+            _locationInfo = _cameraExceptionEnabled
+                ? 'Izin lokasi diperlukan untuk absensi'
+                : 'Izin diperlukan untuk akses lokasi dan kamera';
             _isLoadingLocation = false;
           });
         }
@@ -1366,9 +1441,54 @@ class _AbsensiScreenState extends State<AbsensiScreen>
   }
 
   Widget _buildWebCameraArea() =>
+      _cameraExceptionEnabled ? _buildCameraExceptionPanel() :
       (_capturedImage != null || _capturedImageBytes != null)
       ? _buildWebCapturedView()
       : _buildWebLiveCameraView();
+
+  Widget _buildCameraExceptionPanel() => Container(
+    width: double.infinity,
+    constraints: const BoxConstraints(minHeight: 220),
+    margin: const EdgeInsets.symmetric(horizontal: 16),
+    padding: const EdgeInsets.all(24),
+    decoration: BoxDecoration(
+      color: const Color(0xFFEAF4FF),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFB9D8F5)),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.verified_user_outlined, size: 54, color: Color(0xFF1769AA)),
+        const SizedBox(height: 14),
+        const Text('Absensi khusus aktif',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        const Text('HRD mengaktifkan absensi tanpa verifikasi kamera untuk akun ini. Lokasi, jam kerja, dan status absensi tetap diperiksa.',
+          textAlign: TextAlign.center),
+      ],
+    ),
+  );
+
+  Widget _buildCameraExceptionButton() => SizedBox(
+    width: double.infinity,
+    child: ElevatedButton.icon(
+      onPressed: _cameraExceptionLoading || !_isLocationKnown ||
+              _isProcessingFace || _isAttendanceSubmitted
+          ? null : _submitCameraException,
+      icon: Icon(_isProcessingFace ? Icons.hourglass_top : Icons.touch_app),
+      label: Text(_isProcessingFace ? 'Memproses...' :
+          _isAttendanceSubmitted ? 'Absensi tercatat' :
+          _isCheckOut ? 'Catat Check Out' : 'Catat Check In'),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFF1769AA),
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+  );
 
   Widget _buildWebCapturedView() {
     return Stack(
@@ -1585,6 +1705,7 @@ class _AbsensiScreenState extends State<AbsensiScreen>
   }
 
   Widget _buildActionButtonWeb(Color accentColor) {
+    if (_cameraExceptionEnabled) return _buildCameraExceptionButton();
     final bool isInside =
         _locationInfo.contains("Dalam") || _locationInfo.contains("✅");
     // Hari libur (termasuk weekend, _isHariLibur juga true untuk Sabtu/Minggu
@@ -1808,6 +1929,7 @@ class _AbsensiScreenState extends State<AbsensiScreen>
   }
 
   Widget _buildCameraPreview() {
+    if (_cameraExceptionEnabled) return _buildCameraExceptionPanel();
     final screenWidth = MediaQuery.of(context).size.width;
     return Container(
       width: screenWidth,
@@ -2090,6 +2212,12 @@ class _AbsensiScreenState extends State<AbsensiScreen>
   }
 
   Widget _buildActionButton() {
+    if (_cameraExceptionEnabled) {
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: _buildCameraExceptionButton(),
+      );
+    }
     final screenWidth = MediaQuery.of(context).size.width;
     final bool isInside =
         _locationInfo.contains("Dalam") || _locationInfo.contains("✅");

@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:absensikaryawan/models/employee_models.dart';
+import 'package:absensikaryawan/Services/camera_exception_service.dart';
 import 'package:absensikaryawan/widget/employee_profile_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -39,6 +40,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
   String _sortBy = 'name_asc';
 
   List<EmployeeData> _employees = [];
+  Map<String, DateTime> _activeCameraExceptions = {};
   EmployeeStats? _stats;
   int _currentPage = 1;
 
@@ -92,11 +94,22 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
         _stats = res.data!.stats;
         _isLoading = false;
       });
+      await _loadCameraExceptionBadges();
     } else {
       setState(() {
         _errorMessage = res.message;
         _isLoading = false;
       });
+    }
+  }
+
+  Future<void> _loadCameraExceptionBadges() async {
+    try {
+      final active = await CameraExceptionService.getActiveEmployees();
+      if (mounted) setState(() => _activeCameraExceptions = active);
+    } catch (_) {
+      // Daftar karyawan tetap dapat dipakai jika layanan pengaturan belum tersedia.
+      if (mounted) setState(() => _activeCameraExceptions = {});
     }
   }
 
@@ -864,6 +877,7 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
 
   Widget _buildEmployeeCard(EmployeeData emp, {required bool isWeb}) {
     final isSelected = isWeb && _selectedEmployee?.id == emp.id;
+    final cameraExceptionActive = _activeCameraExceptions.containsKey(emp.userId);
 
     return Container(
       margin: EdgeInsets.only(bottom: isWeb ? 8 : 12),
@@ -937,6 +951,14 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
+                        if (cameraExceptionActive)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 4),
+                            child: Text('● Absensi khusus aktif',
+                              style: TextStyle(fontSize: 11,
+                                color: Color(0xFF0F766E),
+                                fontWeight: FontWeight.w700)),
+                          ),
                       ],
                     ),
                   ),
@@ -979,6 +1001,12 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
+                    _actionBtn(cameraExceptionActive
+                        ? Icons.verified_user_rounded : Icons.no_photography_outlined,
+                        cameraExceptionActive
+                            ? const Color(0xFF0F766E) : const Color(0xFF1769AA),
+                        () => _showCameraExceptionDialog(emp)),
+                    const SizedBox(width: 8),
                     _actionBtn(
                       Icons.edit_outlined,
                       const Color(0xFF1769AA),
@@ -1012,6 +1040,125 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
         child: Icon(icon, size: 18, color: color),
       ),
     );
+  }
+
+  Future<void> _showCameraExceptionDialog(EmployeeData emp) async {
+    CameraExceptionStatus status;
+    try {
+      status = await CameraExceptionService.getForEmployee(emp.userId);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal memuat pengaturan: $error')));
+      }
+      return;
+    }
+    if (!mounted) return;
+    final reason = TextEditingController(text: status.reason ?? '');
+    var enabled = status.enabled;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    var validUntil = status.validUntil ?? today.add(const Duration(days: 6));
+    if (validUntil.isBefore(today)) {
+      validUntil = today.add(const Duration(days: 6));
+    }
+    var saving = false;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, refresh) => AlertDialog(
+          title: Text(status.enabled
+              ? 'Ubah pengecualian kamera' : 'Atur pengecualian kamera'),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(emp.nama, style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                const Text('Hanya untuk perangkat berkamera bermasalah. Absensi tetap wajib dari lokasi kantor dan mengikuti jam kerja.'),
+                const SizedBox(height: 12),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Izinkan tanpa verifikasi wajah'),
+                  value: enabled,
+                  onChanged: saving ? null : (value) => refresh(() => enabled = value),
+                ),
+                if (enabled) ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.event_outlined),
+                  title: const Text('Berlaku sampai'),
+                  subtitle: Text(DateFormat('dd MMM yyyy').format(validUntil)),
+                  trailing: const Icon(Icons.edit_calendar_outlined),
+                  onTap: saving ? null : () async {
+                    final picked = await showDatePicker(
+                      context: dialogContext,
+                      initialDate: validUntil.isAfter(today.add(const Duration(days: 30)))
+                          ? today.add(const Duration(days: 30)) : validUntil,
+                      firstDate: today,
+                      lastDate: today.add(const Duration(days: 30)),
+                    );
+                    if (picked != null && dialogContext.mounted) {
+                      refresh(() => validUntil = picked);
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: reason,
+                  maxLength: 500,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Alasan HRD',
+                    hintText: 'Contoh: kamera ponsel buram',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: saving ? null : () => Navigator.pop(dialogContext),
+                child: const Text('Batal')),
+            FilledButton(
+              onPressed: saving ? null : () async {
+                final note = reason.text.trim();
+                if (note.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('Alasan HRD wajib diisi.')));
+                  return;
+                }
+                refresh(() => saving = true);
+                try {
+                  await CameraExceptionService.setForEmployee(
+                    userId: emp.userId, enabled: enabled,
+                    reason: note, validUntil: enabled ? validUntil : null);
+                  await _loadCameraExceptionBadges();
+                  if (dialogContext.mounted) {
+                    Navigator.pop(dialogContext);
+                  }
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(enabled
+                        ? 'Pengecualian kamera diaktifkan untuk ${emp.nama}.'
+                        : 'Pengecualian kamera dinonaktifkan.')));
+                  }
+                } catch (error) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Gagal menyimpan: $error')));
+                  }
+                  if (dialogContext.mounted) {
+                    refresh(() => saving = false);
+                  }
+                }
+              },
+              child: Text(status.enabled ? 'Simpan Perubahan' : 'Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+    reason.dispose();
   }
 
   // ─── DETAIL PANEL (WEB) ──────────────────────────────────────────────────────
@@ -1095,12 +1242,24 @@ class _HrdListKaryawanPageState extends State<HrdListKaryawanPage> {
                     ),
                     const SizedBox(height: 6),
                     _buildStatusBadge(emp.status),
+                    if (_activeCameraExceptions.containsKey(emp.userId)) ...[
+                      const SizedBox(height: 6),
+                      Text('Absensi khusus sampai ${DateFormat('dd MMM yyyy').format(_activeCameraExceptions[emp.userId]!)}',
+                        style: const TextStyle(color: Color(0xFF0F766E),
+                          fontSize: 12, fontWeight: FontWeight.w600)),
+                    ],
                   ],
                 ),
               ),
               // Edit & Delete buttons
               Column(
                 children: [
+                  _actionBtn(_activeCameraExceptions.containsKey(emp.userId)
+                          ? Icons.verified_user_rounded : Icons.no_photography_outlined,
+                      _activeCameraExceptions.containsKey(emp.userId)
+                          ? const Color(0xFF0F766E) : const Color(0xFF1769AA),
+                      () => _showCameraExceptionDialog(emp)),
+                  const SizedBox(height: 6),
                   _actionBtn(Icons.edit, Colors.blue, () {
                     _openForm(employee: emp);
                   }),

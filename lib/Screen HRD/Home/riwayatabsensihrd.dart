@@ -77,6 +77,8 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
   int _webTabIndex = 0;
   String? _currentUserId;
   Map<String, String> _doaMap = {};
+  String? _doaLoadError;
+  int _attendanceLoadGeneration = 0;
   Employee? _selectedAnalyticsEmployee;
   List<CompanyCalendarEvent> _analyticsCalendarEvents = [];
   // Karyawan dengan jadwal kerja kustom (mis. hanya Senin-Rabu) tidak boleh
@@ -864,13 +866,17 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
 
   Future<void> _loadAttendanceData({bool refresh = false}) async {
     if (refresh) {
+      _attendanceLoadGeneration++;
       setState(() {
         isLoading = true;
         errorMessage = '';
+        _doaLoadError = null;
+        _doaMap = {};
         currentPage = 1;
         attendanceData.clear();
       });
     }
+    final generation = _attendanceLoadGeneration;
     try {
       if (selectedTimeRange == '6 Periode Kerja' &&
           (selectedStatusFilter == 'Tidak Hadir' ||
@@ -884,7 +890,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
           });
           return;
         }
-        await _loadSixPeriodAbsences();
+        await _loadSixPeriodAbsences(generation);
         return;
       }
       String? timeRangeToSend;
@@ -910,7 +916,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
         page: currentPage,
         pageSize: 50,
       );
-      if (!mounted) return;
+      if (!mounted || generation != _attendanceLoadGeneration) return;
       if (r.success) {
         setState(() {
           if (refresh)
@@ -919,12 +925,15 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
             attendanceData.addAll(r.data?.data ?? []);
           totalPages = r.data?.totalPages ?? 1;
           hasMoreData = currentPage < totalPages;
-          isLoading = false;
+          if (!refresh) isLoading = false;
           errorMessage = '';
         });
         if (refresh) {
           await _loadHRDAnalytics();
-          await _loadDoaMap(); // ← TAMBAH: load doa otomatis setelah absensi
+          await _loadDoaMap(generation: generation);
+          if (mounted && generation == _attendanceLoadGeneration) {
+            setState(() => isLoading = false);
+          }
         }
       } else {
         setState(() {
@@ -933,7 +942,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
         });
       }
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _attendanceLoadGeneration) return;
       setState(() {
         isLoading = false;
         errorMessage = 'Terjadi kesalahan: $e';
@@ -944,7 +953,7 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
   // API status "Tidak Hadir" hanya mengembalikan baris yang tersimpan. Rekap
   // Excel juga menghitung hari kerja tanpa baris sama sekali, jadi untuk
   // rentang enam periode view harus menghitung gap dari data terbaru.
-  Future<void> _loadSixPeriodAbsences() async {
+  Future<void> _loadSixPeriodAbsences(int generation) async {
     final range = customDateRange!;
     try {
       final start = _onlyDate(range.start);
@@ -1065,17 +1074,20 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
         }
       }
       result.sort((a, b) => b.attendanceDate.compareTo(a.attendanceDate));
-      if (!mounted) return;
+      if (!mounted || generation != _attendanceLoadGeneration) return;
       setState(() {
         attendanceData = result;
         currentPage = 1;
         totalPages = 1;
         hasMoreData = false;
-        isLoading = false;
         errorMessage = '';
       });
+      await _loadDoaMap(generation: generation);
+      if (mounted && generation == _attendanceLoadGeneration) {
+        setState(() => isLoading = false);
+      }
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _attendanceLoadGeneration) return;
       setState(() {
         isLoading = false;
         errorMessage = 'Daftar alpa belum dapat dimuat: $e';
@@ -1117,56 +1129,71 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
   }
 
   // ── TAMBAH: Load doa map otomatis ────────────────────────────────────
-  Future<void> _loadDoaMap() async {
-    if (_currentUserId == null || attendanceData.isEmpty) return;
-
-    final uniqueDates =
-        attendanceData
-            .map(
-              (d) => DateTime(
-                d.attendanceDate.year,
-                d.attendanceDate.month,
-                d.attendanceDate.day,
-              ),
-            )
-            .toSet()
-            .toList()
-          ..sort();
-
-    final newMap = <String, String>{};
-
-    const batchSize = 6;
-    for (var offset = 0; offset < uniqueDates.length; offset += batchSize) {
-      final end = (offset + batchSize < uniqueDates.length)
-          ? offset + batchSize
-          : uniqueDates.length;
-      final batch = uniqueDates.sublist(offset, end);
-      final results = await Future.wait(
-        batch.map((tanggal) async {
-          try {
-            return await DoaService.getDoaByTanggal(_currentUserId!, tanggal);
-          } catch (_) {
-            return <DoaRecord>[];
-          }
-        }),
-      );
-
-      for (final records in results) {
-        for (final rec in records) {
-          final tStr = DateFormat('yyyy-MM-dd').format(
-            DateTime(rec.tanggal.year, rec.tanggal.month, rec.tanggal.day),
+  Future<List<DoaRecord>> _fetchDoaForAttendance(
+    List<AdminAttendanceData> rows,
+  ) async {
+    if (_currentUserId == null || rows.isEmpty) return [];
+    final dates = rows.map((row) => _onlyDate(row.attendanceDate)).toList()
+      ..sort();
+    final last = dates.last;
+    var start = dates.first;
+    final records = <DoaRecord>[];
+    while (!start.isAfter(last)) {
+      final chunkEnd = start.add(const Duration(days: 365));
+      final end = chunkEnd.isBefore(last) ? chunkEnd : last;
+      for (var attempt = 0; ; attempt++) {
+        try {
+          records.addAll(
+            await DoaService.getDoaByRange(_currentUserId!, start, end),
           );
-          newMap['${tStr}_${rec.pemimpinDoaId.toLowerCase()}'] = 'ikut';
-          for (final uid in rec.pesertaIds) {
-            newMap['${tStr}_${uid.toLowerCase()}'] = 'ikut';
-          }
+          break;
+        } catch (_) {
+          if (attempt >= 1) rethrow;
+          await Future.delayed(const Duration(milliseconds: 400));
         }
+      }
+      start = end.add(const Duration(days: 1));
+    }
+    return records;
+  }
+
+  Future<void> _loadDoaMap({int? generation}) async {
+    if (_currentUserId == null || attendanceData.isEmpty) {
+      if (mounted &&
+          (generation == null || generation == _attendanceLoadGeneration))
+        setState(() {
+          _doaMap = {};
+          _doaLoadError = null;
+        });
+      return;
+    }
+
+    final rows = List<AdminAttendanceData>.of(attendanceData);
+    List<DoaRecord> records;
+    try {
+      records = await _fetchDoaForAttendance(rows);
+    } catch (error) {
+      if (mounted &&
+          (generation == null || generation == _attendanceLoadGeneration)) {
+        setState(() {
+          _doaMap = {};
+          _doaLoadError = 'Status doa gagal dimuat. Coba muat ulang.';
+        });
+      }
+      return;
+    }
+    final newMap = <String, String>{};
+    for (final rec in records) {
+      final tStr = DateFormat('yyyy-MM-dd').format(rec.tanggal);
+      newMap['${tStr}_${rec.pemimpinDoaId.trim().toLowerCase()}'] = 'ikut';
+      for (final uid in rec.pesertaIds) {
+        newMap['${tStr}_${uid.trim().toLowerCase()}'] = 'ikut';
       }
     }
 
     // Karyawan yang HADIR tapi tidak ikut doa → 'tidak'
     final hariAdaDoa = newMap.keys.map((k) => k.split('_').first).toSet();
-    for (final d in attendanceData) {
+    for (final d in rows) {
       // Skip yang tidak hadir — tidak dihitung doa
       final status = d.displayStatus.toLowerCase();
       if (status.contains('tidak hadir') ||
@@ -1187,7 +1214,13 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
       }
     }
 
-    if (mounted) setState(() => _doaMap = newMap);
+    if (mounted &&
+        (generation == null || generation == _attendanceLoadGeneration)) {
+      setState(() {
+        _doaMap = newMap;
+        _doaLoadError = null;
+      });
+    }
   }
 
   Future<Map<String, String>> _getDoaMapForExport(
@@ -1197,37 +1230,15 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
       return <String, String>{};
     }
 
-    final uniqueDates = exportData
-        .map(
-          (d) => DateTime(
-            d.attendanceDate.year,
-            d.attendanceDate.month,
-            d.attendanceDate.day,
-          ),
-        )
-        .toSet()
-        .toList();
-
-    final recordsByDate = await Future.wait(
-      uniqueDates.map((tanggal) async {
-        try {
-          return await DoaService.getDoaByTanggal(_currentUserId!, tanggal);
-        } catch (_) {
-          return <DoaRecord>[];
-        }
-      }),
-    );
-
+    final records = await _fetchDoaForAttendance(exportData);
     final result = <String, String>{};
-    for (final records in recordsByDate) {
-      for (final rec in records) {
-        final dateKey = DateFormat('yyyy-MM-dd').format(
-          DateTime(rec.tanggal.year, rec.tanggal.month, rec.tanggal.day),
-        );
-        result['${dateKey}_${rec.pemimpinDoaId.toLowerCase()}'] = 'ikut';
-        for (final userId in rec.pesertaIds) {
-          result['${dateKey}_${userId.toLowerCase()}'] = 'ikut';
-        }
+    for (final rec in records) {
+      final dateKey = DateFormat(
+        'yyyy-MM-dd',
+      ).format(DateTime(rec.tanggal.year, rec.tanggal.month, rec.tanggal.day));
+      result['${dateKey}_${rec.pemimpinDoaId.toLowerCase()}'] = 'ikut';
+      for (final userId in rec.pesertaIds) {
+        result['${dateKey}_${userId.toLowerCase()}'] = 'ikut';
       }
     }
 
@@ -3134,7 +3145,19 @@ class _HalamanHRDAbsensiState extends State<HalamanHRDAbsensi>
                   ],
                 ),
                 const SizedBox(height: 16),
-                if (isLoading && attendanceData.isEmpty)
+                if (_doaLoadError != null && !isLoading) ...[
+                  MaterialBanner(
+                    content: Text(_doaLoadError!),
+                    actions: [
+                      TextButton(
+                        onPressed: () => _loadDoaMap(),
+                        child: const Text('Coba lagi'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (isLoading)
                   _buildLoadingWidget()
                 else if (errorMessage.isNotEmpty && attendanceData.isEmpty)
                   _buildErrorWidget()

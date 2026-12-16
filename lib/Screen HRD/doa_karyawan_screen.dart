@@ -106,6 +106,35 @@ class DoaRecord {
 // ══════════════════════════════════════════════════════════════════════════════
 
 class DoaService {
+  static Future<List<DoaRecord>> getDoaByRange(
+    String hrdUserId,
+    DateTime start,
+    DateTime end,
+  ) async {
+    final res = await TokenService.authorizedPost(
+      Uri.parse('$baseURL/api/employee/doa-list-range'),
+      body: json.encode({
+        'hrdUserId': hrdUserId,
+        'startDate': DateFormat('yyyy-MM-dd').format(start),
+        'endDate': DateFormat('yyyy-MM-dd').format(end),
+      }),
+    );
+    if (res.statusCode != 200) {
+      throw StateError('Gagal memuat riwayat doa (HTTP ${res.statusCode}).');
+    }
+    final body = json.decode(res.body) as Map<String, dynamic>;
+    if ((body['success'] ?? body['Success']) != true) {
+      throw StateError(
+        (body['message'] ?? body['Message'] ?? 'Gagal memuat riwayat doa.')
+            .toString(),
+      );
+    }
+    final data = body['data'] ?? body['Data'] ?? [];
+    return (data as List)
+        .map((e) => DoaRecord.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   // Ambil dropdown karyawan
   static Future<List<DoaKaryawanItem>> getKaryawan(
     String hrdUserId, {
